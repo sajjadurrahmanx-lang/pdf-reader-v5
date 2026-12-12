@@ -126,3 +126,7 @@ Audit-e pawa somossha fix: (1) page rotate kora thakle Crop box vul jayga-y bosh
 --- v17 (install fix) ---
 Install menu na ashar karon: pdf.js CDN-theke load na hole (net slow/block) app-er main script pore-i crash korto, tai install button o offline (service worker) setup-i chalu hoto na. Ekhon app CDN chhara-o chalu hoy, file kholar somoy pdf.js abar load kore, ar Install button shob somoy dekhay (browser prompt na dile ⋮ menu theke "Install app" bole dey).
 Install na ashle: Chrome-e site-ti kholar por 1-2 bar page reload korun; theek na hole ⋮ menu -> "Install app" / "Add to Home screen".
+
+--- v18 ---
+1) OCR kora (chobi/scan) page PDF->Word: ekhon protita line alada line, 11pt, A4 page-e jay (agey line gola mishe jeto, size ulta-palta hoto). Table shudhu 3+ row hole.
+2) Mobile "Open with": Android Chrome-e web app/PWA "Open with" list-e ashte pare na (shudhu laptop-e pare). Mobile-e: file manager/Drive/WhatsApp-e PDF-te "Share" chapun -> "PDF Reader" select korun (app install kora thakte hobe; manifest bodlale app abar install/update lage).

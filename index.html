@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-kZcOOTe1R4NLtjVlmrMSCENmY3aiuBrLN/8On7zpWrc=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-ssi32mB/PwjsaFWDQ+WWp6eqV6eDyY46NErZxZs8k2w=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1630,12 +1630,18 @@ function toolPdf2Word() {
     for (const n of sel) {
       showLoading(true, 'Reading page ' + n + ' / ' + S.numPages + '…');
       const pg = await S.pdf.getPage(n), vp = pg.getViewport({ scale: 1 });
-      let blocks;
-      if (mode.value === 'smart') blocks = itemsToBlocks(await pageTextItems(n));
+      let blocks, scanned = false;
+      if (mode.value === 'smart') { const its = await pageTextItems(n); scanned = !!its.ocr; blocks = itemsToBlocks(its, scanned); }
       else blocks = (await pageParagraphs(await pgOf(n))).map(t => ({ type: 'p', text: t, fs: 11 }));
       if (!blocks.length) { empty++; pages.push({ w: vp.width, h: vp.height, blocks: [] }); continue; }
       const t = blocks.filter(b => b.type === 'table').length; tables += t;
-      pages.push({ w: vp.width, h: vp.height, blocks }); rep.push('Page ' + n + ': ' + blocks.filter(b => b.type === 'p').length + ' paragraphs, ' + t + ' table(s)');
+      let pw = vp.width, ph = vp.height;
+      if (scanned) {                                   // text read from a picture: normal 11 pt text on an A4 page, scaled to fit
+        const fss = blocks.map(b => b.fs).filter(Boolean).sort((a, b) => a - b), k = 11 / (fss[fss.length >> 1] || 11);
+        blocks.forEach(b => { b.fs = b.head && b.fs >= 1.35 * (fss[fss.length >> 1] || 11) ? b.fs * k : 11; b.head = b.head && b.fs > 12.5; if (b.type === 'table') { b.colX = b.colX.map(x => x * k); b.left *= k; b.right *= k; } });
+        pw = 595; ph = 842;
+      }
+      pages.push({ w: pw, h: ph, blocks }); rep.push('Page ' + n + ': ' + blocks.filter(b => b.type === 'p').length + ' paragraphs, ' + t + ' table(s)');
     }
     if (pages.every(p => !p.blocks.length)) { status.textContent = NO_TEXT; return; }
     showLoading(true, 'Creating the Word file…'); await loadLib('docx');
@@ -1658,7 +1664,13 @@ function toolPdf2Word() {
       if (!kids.length) kids.push(new Paragraph({ children: [] }));
       return { properties: { page: { size: { width: W, height: Hh }, margin: { top: M, bottom: M, left: M, right: M } } }, children: kids };
     });
-    const blob = await Packer.toBlob(new Document({ creator: 'PDF Reader', title: baseName(), sections }));
+    let blob;
+    try { blob = await Packer.toBlob(new Document({ creator: 'PDF Reader', title: baseName(), sections })); }
+    catch (e) {                                        // layout could not be built: fall back to plain paragraphs so the person still gets a Word file
+      const flat = pages.map(pgx => ({ properties: { page: { size: { width: Math.round(pgx.w * 20), height: Math.round(pgx.h * 20) } } },
+        children: pgx.blocks.flatMap(b => b.type === 'p' ? [new Paragraph({ children: [new TextRun(b.text)] })] : b.rows.map(r => new Paragraph({ children: [new TextRun(r.join('    '))] }))).concat([new Paragraph({ children: [] })]) }));
+      blob = await Packer.toBlob(new Document({ creator: 'PDF Reader', title: baseName(), sections: flat })); rep.push('(layout fallback used: ' + String(e && e.message).slice(0, 60) + ')');
+    }
     status.textContent = rep.slice(0, 12).join('\n') + (rep.length > 12 ? '\n…' : '') + (empty ? '\n' + empty + ' page(s) had no text (scanned pages: run OCR first).' : '') + '\nTables found: ' + tables + '. Open the file in Word and check the result: complex layouts may need small fixes.';
     const dl = h('button', { className: 'btn-primary', textContent: '⬇ Download Word file (.docx, ' + fmtSize(blob.size) + ')' }); dl.onclick = () => { saveBlob(blob, baseName() + '.docx'); toast('Word file saved'); };
     res.append(dl);
@@ -2230,10 +2242,13 @@ async function renderForOcr(page) {
   return c;
 }
 function extractWords(data) {
-  let list = Array.isArray(data.words) && data.words.length ? data.words : [];
-  if (!list.length && Array.isArray(data.blocks)) data.blocks.forEach(b => (b.paragraphs || []).forEach(pa => (pa.lines || []).forEach(l => (l.words || []).forEach(w => list.push(w)))));
+  const list = []; let ln = 0;
+  if (Array.isArray(data.blocks) && data.blocks.length) {          // keep which line of text each word belongs to
+    data.blocks.forEach(b => (b.paragraphs || []).forEach(pa => (pa.lines || []).forEach(l => { ln++; (l.words || []).forEach(w => { w.__ln = ln; list.push(w); }); })));
+  }
+  if (!list.length && Array.isArray(data.words)) data.words.forEach(w => list.push(w));
   return list.filter(w => w && w.bbox && typeof w.text === 'string' && w.text.trim()).slice(0, 5000).map(w => ({
-    t: w.text.trim().slice(0, 100), x0: +w.bbox.x0, y0: +w.bbox.y0, x1: +w.bbox.x1, y1: +w.bbox.y1, c: Math.round(+w.confidence || 0)
+    t: w.text.trim().slice(0, 100), x0: +w.bbox.x0, y0: +w.bbox.y0, x1: +w.bbox.x1, y1: +w.bbox.y1, c: Math.round(+w.confidence || 0), ln: w.__ln || 0
   }));
 }
 function ocrParagraphs(o) {
@@ -4540,9 +4555,14 @@ async function pageTextItems(n) {                    // [{x, y (baseline, from t
   }
   if (!out.length && S.ocr[n] && S.ocr[n].words) {     // scanned page: use the OCR words
     const o = S.ocr[n], kx = vp.width / o.w, ky = vp.height / o.h;
-    for (const w of o.words) out.push({ x: w.x0 * kx, y: w.y1 * ky, w: (w.x1 - w.x0) * kx, fs: Math.max(4, (w.y1 - w.y0) * ky), str: w.t });
+    const byLn = {};
+    for (const w of o.words) if (w.ln) (byLn[w.ln] = byLn[w.ln] || []).push(w);
+    const lineY = {}, lineFs = {};                      // one steady baseline and one size per OCR line
+    for (const k in byLn) { const ws = byLn[k]; lineY[k] = ws.map(w => w.y1).sort((a, b) => a - b)[ws.length >> 1] * ky; lineFs[k] = Math.max(4, ws.map(w => w.y1 - w.y0).sort((a, b) => a - b)[ws.length >> 1] * ky * 0.8); }
+    for (const w of o.words) out.push({ x: w.x0 * kx, y: w.ln ? lineY[w.ln] : w.y1 * ky, w: (w.x1 - w.x0) * kx, fs: w.ln ? lineFs[w.ln] : Math.max(4, (w.y1 - w.y0) * ky), str: w.t, ln: w.ln || 0 });
+    out.ocr = true;
   }
-  return out.slice(0, 60000);
+  const res = out.slice(0, 60000); res.ocr = !!out.ocr; return res;
 }
 function itemsToGrid(items, asTable) {
   if (!items.length) return [];
@@ -4612,15 +4632,17 @@ const csvCell = v => { let t = String(v).replace(/[\u0000-\u0008\u000B\u000C\u00
 
 
 /* ---------- text + tables for the Word export: finds table blocks and ordinary paragraphs on a page ---------- */
-function itemsToBlocks(items) {
+function itemsToBlocks(items, scanned) {
   if (!items.length) return [];
   items = items.slice().sort((a, b) => a.y - b.y || a.x - b.x);
-  const lines = [];
-  for (const it of items) {                           // 1. group into lines by baseline
+  const lines = [], byLn = new Map();
+  for (const it of items) {                           // 1. group into lines (by the OCR line number when there is one, else by baseline)
+    if (it.ln) { let r = byLn.get(it.ln); if (!r) { r = { y: it.y, fs: it.fs, items: [] }; byLn.set(it.ln, r); lines.push(r); } r.items.push(it); r.fs = Math.max(r.fs, it.fs); continue; }
     const r = lines[lines.length - 1];
-    if (r && Math.abs(it.y - r.y) <= 0.55 * Math.min(it.fs, r.fs)) { r.items.push(it); r.fs = Math.max(r.fs, it.fs); }
+    if (r && !r.fixed && Math.abs(it.y - r.y) <= 0.55 * Math.min(it.fs, r.fs)) { r.items.push(it); r.fs = Math.max(r.fs, it.fs); }
     else lines.push({ y: it.y, fs: it.fs, items: [it] });
   }
+  lines.sort((a, b) => a.y - b.y);
   const fsList = lines.map(l => l.fs).sort((a, b) => a - b), med = fsList[fsList.length >> 1] || 10;
   for (const l of lines) {                            // 2. cells inside a line = pieces separated by a visible gap
     l.items.sort((a, b) => a.x - b.x); l.cells = [];
@@ -4637,7 +4659,7 @@ function itemsToBlocks(items) {
     if (l.cells.length >= 2) {
       let j = i + 1;
       while (j < lines.length && lines[j].cells.length >= 2 && lines[j].y - lines[j - 1].y < 3.2 * Math.max(lines[j].fs, med) && aligned(lines[j - 1], lines[j])) j++;
-      if (j - i >= 2) {
+      if (j - i >= (scanned ? 3 : 2)) {                // pictures give noisy columns: need more rows before calling it a table
         const part = lines.slice(i, j), grid = itemsToGrid(part.flatMap(x => x.items), true), n = grid.colX.length;
         grid.forEach(r => { while (r.length < n) r.push(''); });
         const right = Math.max(...part.map(x => x.right));
@@ -4654,7 +4676,7 @@ function itemsToBlocks(items) {
   for (const b of blocks) {
     if (b.type === 'table') { flush(); out.push(b); continue; }
     const l = b.l, head = l.fs >= 1.25 * med;
-    if (cur && !cur.head && !head && Math.abs(l.fs - cur.fs) < 0.2 * med && l.y - cur.y < 1.55 * l.fs && cur.right >= pageRight - 4 * med && Math.abs(l.left - cur.left) < 3 * med) { cur.text += ' ' + l.text; cur.y = l.y; cur.right = l.right; }
+    if (!scanned && cur && !cur.head && !head && Math.abs(l.fs - cur.fs) < 0.2 * med && l.y - cur.y < 1.55 * l.fs && cur.right >= pageRight - 4 * med && Math.abs(l.left - cur.left) < 3 * med) { cur.text += ' ' + l.text; cur.y = l.y; cur.right = l.right; }
     else { flush(); cur = { text: l.text, fs: l.fs, y: l.y, left: l.left, right: l.right, head }; }
     if (head) flush();
   }
