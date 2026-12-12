@@ -133,3 +133,6 @@ Install na ashle: Chrome-e site-ti kholar por 1-2 bar page reload korun; theek n
 
 --- v19 ---
 Design: toolbar button o Tools menu ekhon Android app-icon-er moto - sada rounded box, bhitore rongin icon, niche naam (Tools menu 3/4 column grid). Description hover/long-press-e ar screen reader-e thake.
+
+--- v20 ---
+Page numbers: toolbar-e 🔢 button ar Tools-e "Page numbers". Jaygа (6ta: upore/niche x bam/majh/dan) na bachle kono number boshe na. Style: 1 2 3, a b c, A B C, i ii iii, I II III, ১ ২ ৩, ক খ গ. Text: shudhu number / Page 1 / Page 1 of N / 1 / N / - 1 -. Start number, size, color, bold, first page (cover) bad, page range.

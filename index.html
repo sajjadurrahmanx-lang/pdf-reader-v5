@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-eip6P2/uJkAMmuJ6wZ1NWn/pgobTU85h/G+u1MVn9gI=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-IaNqGS29qe1a3mia+gP4ty6Feqa3WSEzYslK58WYA88=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -420,6 +420,15 @@ body:has(#cropBar:not([hidden])) #toast{bottom:190px}
 .tile .tl{font-size:12.5px;font-weight:600;text-align:center;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
 .tile.off{opacity:.5}
 @media (min-width:560px){.tgrid{grid-template-columns:repeat(4,1fr)}}
+.pnWrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin:8px 0}
+.pnGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1;min-width:230px}
+.pnPos{min-height:44px;border:2px solid var(--border);background:var(--panel);color:var(--text,inherit);border-radius:12px;font-size:12.5px;font-weight:600;cursor:pointer;padding:4px}
+.pnPos.on{border-color:#6d4aff;background:#efeaff;color:#4a3fd0}
+.pnPrev{position:relative;width:96px;height:128px;background:#fff;border:1px solid #cfcfe0;border-radius:6px;box-shadow:0 3px 10px rgba(40,30,100,.2);flex:none;
+  background-image:repeating-linear-gradient(#fff 0 10px,#e9e9f2 10px 12px);background-size:70% 80%;background-repeat:no-repeat;background-position:center}
+.pnLab{position:absolute;font-size:10px;white-space:nowrap;background:#fff;padding:0 2px}
+.pnLab.tl,.pnLab.tc,.pnLab.tr{top:4px}.pnLab.bl,.pnLab.bc,.pnLab.br{bottom:4px}
+.pnLab.tl,.pnLab.bl{left:6px}.pnLab.tr,.pnLab.br{right:6px}.pnLab.tc,.pnLab.bc{left:50%;transform:translateX(-50%)}
 </style>
 </head>
 <body>
@@ -464,6 +473,7 @@ body:has(#cropBar:not([hidden])) #toast{bottom:190px}
   <button class="btn" id="btnNoteTool" title="Place a sticky note on the page">🗒</button>
   <button class="btn" id="btnMark" title="Draw, type text and sign">✍</button>
   <button class="btn" id="btnSpeak" title="Read aloud">🔊</button>
+  <button class="btn" id="btnPageNum" title="Page numbers">🔢</button>
   <button class="btn" id="btnTranslate" title="Translate this page">🌐</button>
   <button class="btn" id="btnShare" title="Share this PDF (Gmail, WhatsApp…)">📤</button>
   <button class="btn" id="btnForm" title="Fill form: save, flatten or clear" hidden>📋<span class="hide-sm">Form</span></button>
@@ -1419,6 +1429,7 @@ function toolHome() {
     ['📉', 'Compress PDF', 'Make the file smaller for email or WhatsApp', toolCompress, true],
     ['🔐', 'Protect with password', 'Lock the PDF with strong AES-256 encryption', toolProtect, true],
     ['🔓', 'Unlock (remove password)', 'Make a copy that needs no password', toolUnlock, true],
+    ['🔢', 'Page numbers', 'Add numbers like Word: choose the place and style (1 2 3, a b c, I II III, ১ ২ ৩)', toolPageNum, true],
     ['💧', 'Watermark & page numbers', 'Stamp text on pages, number the pages (Bengali digits too)', toolStamp, true],
     ['📏', 'Crop pages', 'Cut white borders automatically or by margins', toolCrop, true],
     ['⬛', 'Redact (black out)', 'Permanently hide names, numbers or any area', toolRedact, true],
@@ -4989,6 +5000,82 @@ function startCrop() {
 }
 
 /* =====================================================================
+   4r. PAGE NUMBERS (like Word): choose where the number goes and how it looks. Nothing is numbered until a position is chosen.
+   ===================================================================== */
+const PN_FORMATS = [['1', '1, 2, 3'], ['a', 'a, b, c'], ['A', 'A, B, C'], ['i', 'i, ii, iii (roman)'], ['I', 'I, II, III (roman)'], ['bn', '১, ২, ৩ (Bengali digits)'], ['bl', 'ক, খ, গ (Bengali letters)']];
+const BN_LETTERS = Array.from('কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ');
+function pnLetters(n, list) { let s = ''; n = Math.max(1, Math.floor(n)); while (n > 0) { n--; s = list[n % list.length] + s; n = Math.floor(n / list.length); } return s; }
+function pnRoman(n) { n = Math.floor(n); if (n < 1 || n > 3999) return String(n); let r = ''; [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].forEach(([v, t]) => { while (n >= v) { r += t; n -= v; } }); return r; }
+function pnFormat(n, kind) {
+  switch (kind) {
+    case 'a': return pnLetters(n, 'abcdefghijklmnopqrstuvwxyz'.split(''));
+    case 'A': return pnLetters(n, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''));
+    case 'i': return pnRoman(n);
+    case 'I': return pnRoman(n).toUpperCase();
+    case 'bn': return BN_DIGITS(n);
+    case 'bl': return pnLetters(n, BN_LETTERS);
+    default: return String(n);
+  }
+}
+function pnText(n, total, kind, style) {
+  const x = pnFormat(n, kind), t = pnFormat(total, kind), bn = kind === 'bn' || kind === 'bl', word = bn ? 'পৃষ্ঠা' : 'Page';
+  return style === 'page' ? word + ' ' + x : style === 'of' ? word + ' ' + x + (bn ? ' / ' : ' of ') + t : style === 'slash' ? x + ' / ' + t : style === 'dash' ? '– ' + x + ' –' : x;
+}
+function toolPageNum() {
+  if (!pdfNeeded()) return;
+  toolTitle.textContent = 'Page numbers';
+  let pos = '';                                       // nothing chosen = no numbers
+  const POS = [['tl', 'Top left'], ['tc', 'Top center'], ['tr', 'Top right'], ['bl', 'Bottom left'], ['bc', 'Bottom center'], ['br', 'Bottom right']];
+  const fmt = h('select', {}, ...PN_FORMATS.map(([v, l]) => opt(v, l)));
+  const style = h('select', {}, opt('n', 'Number only'), opt('page', 'Page 1'), opt('of', 'Page 1 of 10'), opt('slash', '1 / 10'), opt('dash', '– 1 –'));
+  const start = h('input', { type: 'number', value: '1', min: '0', max: '9999' }), size = h('input', { type: 'number', value: '12', min: '6', max: '40' });
+  const color = h('select', {}, opt('#333333', 'Dark gray'), opt('#000000', 'Black'), opt('#1d4ed8', 'Blue'), opt('#dc2626', 'Red'), opt('#6b7280', 'Light gray'));
+  const bold = chk('Bold', false), skip1 = chk('Do not number the first page (cover)', false), fromFirst = chk('Start counting from the first numbered page', false);
+  const range = h('input', { type: 'text', placeholder: 'All pages, or e.g. 2-10' });
+  const prev = h('div', { className: 'pnPrev' }), pvLabel = h('div', { className: 'pnLab' }); prev.append(pvLabel);
+  const grid = h('div', { className: 'pnGrid' }), btns = {};
+  const total = () => Math.max(1, (+start.value || 1) + S.numPages - 1);
+  const sample = () => pnText(Math.max(1, +start.value || 1), total(), fmt.value, style.value);
+  const refresh = () => {
+    Object.entries(btns).forEach(([k, b]) => b.classList.toggle('on', k === pos));
+    pvLabel.hidden = !pos; pvLabel.textContent = sample(); pvLabel.className = 'pnLab ' + pos; pvLabel.style.color = color.value; pvLabel.style.fontWeight = bold.input.checked ? '700' : '400';
+    go.disabled = !pos; hint.textContent = pos ? '' : 'Choose where the number goes. Without a position no page numbers are added.';
+  };
+  POS.forEach(([k, l]) => { const b = h('button', { type: 'button', className: 'pnPos', textContent: l, title: l }); b.setAttribute('aria-pressed', 'false'); b.onclick = () => { pos = pos === k ? '' : k; Object.values(btns).forEach(x => x.setAttribute('aria-pressed', 'false')); if (pos) btns[pos].setAttribute('aria-pressed', 'true'); refresh(); }; btns[k] = b; grid.append(b); });
+  const hint = h('div', { className: 'tool-hint' }), res = h('div');
+  const go = h('button', { className: 'btn-primary', textContent: 'Add page numbers' });
+  [fmt, style, start, size, color].forEach(e => e.addEventListener('input', refresh)); bold.input.addEventListener('change', refresh);
+  go.onclick = guarded(async () => {
+    res.replaceChildren();
+    if (!pos) { toast('Choose where the page number goes'); return; }
+    const sel = parseRange(range.value, S.numPages); if (!sel || !sel.length) { toast('Invalid page range (document has ' + S.numPages + ' pages)'); return; }
+    const todo = sel.filter(n => !(skip1.input.checked && n === 1));
+    if (!todo.length) { toast('No page left to number'); return; }
+    await loadLib('pdflib'); showLoading(true, 'Adding page numbers…');
+    const { doc } = await prepareDoc(), pages = doc.getPages(), { rgb, degrees, StandardFonts } = PDFLib;
+    const font = await doc.embedFont(bold.input.checked ? StandardFonts.HelveticaBold : StandardFonts.Helvetica), imgCache = {};
+    const hex = color.value, col = rgb(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)), ps = Math.min(40, Math.max(6, +size.value || 12)), st = Math.max(0, Math.floor(+start.value || 0));
+    const first = fromFirst.input.checked ? 0 : 1, last = fromFirst.input.checked ? todo.length : S.numPages;
+    for (let i = 0; i < todo.length; i++) {
+      const n = todo[i], page = pages[n - 1], b = pageBox(page), num = fromFirst.input.checked ? st + i : st + n - 1, tot = fromFirst.input.checked ? st + todo.length - 1 : st + S.numPages - 1;
+      const t = pnText(num, tot, fmt.value, style.value), bigk = Math.max(1, Math.min(b.Vw, b.Vh) / 595), pss = ps * bigk;
+      let tw, tt, im = null;
+      if (/^[\x20-\x7E]*$/.test(t)) { tw = font.widthOfTextAtSize(t, pss); tt = pss * 0.72; }
+      else { const k = t + '|' + pss; if (!imgCache[k]) { const r = await textPngBytes(t, pss * 3, hex); imgCache[k] = { img: await doc.embedPng(r.bytes), w: r.w / 3, h: r.h / 3 }; } im = imgCache[k]; tw = im.w; tt = im.h; }
+      const m = 24 * bigk, vx = pos[1] === 'l' ? m : pos[1] === 'r' ? b.Vw - m - tw : (b.Vw - tw) / 2, vy = pos[0] === 'b' ? m : b.Vh - m - tt, [x, y] = visToPage(b, vx, vy);
+      if (im) page.drawImage(im.img, { x, y, width: im.w, height: im.h, rotate: degrees(b.rot) });
+      else page.drawText(t, { x, y, size: pss, font, color: col, rotate: degrees(b.rot) });
+    }
+    showLoading(false);
+    res.append(resultBox(await doc.save(), baseName() + '-numbered.pdf', 'Numbered ' + todo.length + ' page(s). Example: ' + sample()));
+  });
+  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Add numbers to the pages, like Word. 1) Choose the place, 2) choose the style, 3) press the button.' }),
+    h('div', { className: 'pnWrap' }, grid, prev), frow('Number style', fmt), frow('Text', style), frow('Start at', start), frow('Size', size), frow('Color', color), bold.row,
+    skip1.row, fromFirst.row, frow('Pages', range), hint, go, res);
+  refresh();
+}
+
+/* =====================================================================
    5. SEARCH  (whole document, highlights, next/previous)
    ===================================================================== */
 let searchToken = 0;
@@ -5231,6 +5318,7 @@ let installEvt = null;
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 if (!isStandalone()) $('btnInstall').hidden = false;           // always offer a way to install; the button explains what to do if the browser has not offered it
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('btnInstall').hidden = false; });
+$('btnPageNum').onclick = () => { if (!pdfNeeded()) return; openTools(); toolPageNum(); };
 $('btnTranslate').onclick = () => { if (!pdfNeeded()) return; openTools(); toolTranslate(); };
 addEventListener('appinstalled', () => { installEvt = null; $('btnInstall').hidden = true; toast('App installed'); });
 $('btnInstall').onclick = async () => {
