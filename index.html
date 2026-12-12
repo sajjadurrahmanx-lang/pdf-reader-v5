@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-ryClPzTWG/esTa1+iAJLYhu229dOFSYEAT2IcBiKDQk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-wD/7g0mJZEs0xPmKeBJCfS2+w9A8G60Znp8hEm8Cb3M=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -335,9 +335,9 @@ body.mk-select .markLayer .mk .hit,body.mk-erase .markLayer .mk .hit{pointer-eve
 body.mk-select .markLayer,body.mk-erase .markLayer{touch-action:none}
 body.mk-draw .textLayer,body.mk-draw .formLayer,body.mk-draw .formLayer .fld,body.mk-draw .annLayer,body.mk-draw .pin{pointer-events:none!important}
 body.mk-draw .page{touch-action:none;cursor:crosshair}
-#markBar,#ttsBar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:60;background:var(--panel);color:var(--text);
+#markBar,#ttsBar,#cropBar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:60;background:var(--panel);color:var(--text);
   border:1px solid var(--border);border-radius:18px;padding:8px;box-shadow:0 10px 34px rgba(30,20,90,.35);max-width:96vw;display:flex;flex-direction:column;gap:6px}
-#markBar[hidden],#ttsBar[hidden],#markPop[hidden]{display:none}
+#markBar[hidden],#ttsBar[hidden],#markPop[hidden],#cropBar[hidden]{display:none}
 .mrow{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
 .mt{min-width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--bg);font-size:18px;cursor:pointer;color:var(--text);transition:transform .12s}
 .mt:active{transform:scale(.93)}
@@ -345,7 +345,7 @@ body.mk-draw .page{touch-action:none;cursor:crosshair}
 .mt.done{background:var(--accent);color:#fff;padding:0 12px;font-size:15px;font-weight:700}
 .mc{width:28px;height:28px;border-radius:50%;border:2px solid rgba(0,0,0,.25);cursor:pointer;padding:0}
 .mc.on{outline:3px solid var(--accent);outline-offset:1px}
-#markBar select,#ttsBar select{height:38px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);max-width:48vw}
+#markBar select,#ttsBar select,#cropBar select,#cropBar input{height:38px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);max-width:48vw}
 .tstat{font-size:12px;max-width:min(420px,90vw);text-align:center;white-space:normal}
 #markPop{position:fixed;z-index:61;display:flex;gap:4px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:4px;box-shadow:0 6px 20px rgba(30,20,90,.3)}
 #markPop button{width:38px;height:38px;border-radius:9px;border:0;background:transparent;font-size:17px;cursor:pointer;color:var(--text)}
@@ -379,6 +379,22 @@ body:has(#markBar:not([hidden])) #toast,body:has(#ttsBar:not([hidden])) #toast{b
 .rtxt small{color:var(--muted)}
 .rdel{width:38px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer}
 .rfoot{margin-top:6px;display:flex;flex-direction:column;gap:6px}
+#shareChip{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;max-width:min(94vw,560px);
+  background:var(--panel,#fff);color:var(--text,#1c1b3a);border:2px solid var(--accent,#6d4aff);border-radius:16px;padding:8px 10px;box-shadow:0 10px 30px rgba(60,40,160,.3)}
+#shareChip[hidden]{display:none}
+#shareChip .sc-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#shareChip .sc-btn{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(90deg,var(--g1,#5b4bff),var(--g2,#b13bd8));cursor:pointer;min-height:44px}
+#shareChip .sc-x{border:0;background:transparent;font-size:18px;cursor:pointer;min-width:44px;min-height:44px;color:inherit}
+body:has(#markBar:not([hidden])) #shareChip,body:has(#ttsBar:not([hidden])) #shareChip,body:has(#cropBar:not([hidden])) #shareChip{bottom:210px}
+#toolBody textarea{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border:2px solid var(--line,#ddd8ff);border-radius:12px;font:inherit;background:var(--panel,#fff);color:inherit;resize:vertical}
+.cropOverlay{position:absolute;inset:-18px;overflow:hidden;z-index:9;pointer-events:none}
+.cropArea{position:absolute;inset:18px}
+.cropBox{position:absolute;border:2px solid var(--accent,#6d4aff);box-shadow:0 0 0 9999px rgba(20,16,60,.5);pointer-events:auto;cursor:move;touch-action:none;box-sizing:border-box}
+.cropH{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;border:3px solid var(--accent,#6d4aff);box-sizing:border-box;touch-action:none;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.cropH[data-h=nw],.cropH[data-h=se]{cursor:nwse-resize}.cropH[data-h=ne],.cropH[data-h=sw]{cursor:nesw-resize}.cropH[data-h=n],.cropH[data-h=s]{cursor:ns-resize}.cropH[data-h=e],.cropH[data-h=w]{cursor:ew-resize}
+.cropInfo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,16,60,.75);color:#fff;border-radius:8px;padding:3px 10px;font-size:13px;pointer-events:none;white-space:nowrap}
+#cropBar input{height:38px;padding:0 10px;min-width:0;width:40vw}
+body:has(#cropBar:not([hidden])) #toast{bottom:190px}
 @media (max-width:1320px){.brand span{display:none}}
 @media (max-width:760px){.toolbar{gap:2px;padding:6px}.toolbar .sep{display:none}.toolbar .btn{height:38px;min-width:36px;padding:0 4px}}
 @media (max-width:1060px){.hide-sm{display:none}}
@@ -427,6 +443,8 @@ body:has(#markBar:not([hidden])) #toast,body:has(#ttsBar:not([hidden])) #toast{b
   <button class="btn" id="btnNoteTool" title="Place a sticky note on the page">🗒</button>
   <button class="btn" id="btnMark" title="Draw, type text and sign">✍</button>
   <button class="btn" id="btnSpeak" title="Read aloud">🔊</button>
+  <button class="btn" id="btnTranslate" title="Translate this page">🌐</button>
+  <button class="btn" id="btnShare" title="Share this PDF (Gmail, WhatsApp…)">📤</button>
   <button class="btn" id="btnForm" title="Fill form: save, flatten or clear" hidden>📋<span class="hide-sm">Form</span></button>
   <button class="btn" id="btnTools" title="Tools &amp; converters">🧰<span class="hide-sm">Tools</span></button>
   <button class="btn" id="btnInstall" title="Install as an app" hidden>📲<span class="hide-sm">Install</span></button>
@@ -476,10 +494,10 @@ body:has(#markBar:not([hidden])) #toast,body:has(#ttsBar:not([hidden])) #toast{b
 </div>
 
 <div id="selPop" hidden>
-  <button class="dot y" data-color="#ffd400" title="Highlight yellow"></button>
-  <button class="dot g" data-color="#5bd75b" title="Highlight green"></button>
-  <button class="dot b" data-color="#4cc2ff" title="Highlight blue"></button>
-  <button class="dot p" data-color="#ff7ab8" title="Highlight pink"></button>
+  <button class="dot y" data-color="#ffd400" title="Highlight yellow" aria-label="Highlight yellow"></button>
+  <button class="dot g" data-color="#5bd75b" title="Highlight green" aria-label="Highlight green"></button>
+  <button class="dot b" data-color="#4cc2ff" title="Highlight blue" aria-label="Highlight blue"></button>
+  <button class="dot p" data-color="#ff7ab8" title="Highlight pink" aria-label="Highlight pink"></button>
   <button class="ab" id="selUnderline" title="Underline"><u>U</u></button>
   <button class="ab" id="selNote" title="Highlight with note">📝</button>
   <button class="ab" id="selCopy" title="Copy text">⧉</button>
@@ -537,7 +555,12 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + '/build/pdf.worker.min.js';
 const CSS_UNITS = 96 / 72;                     // PDF points -> CSS px (zoom 100%)
 const ZOOM_MIN = 0.25, ZOOM_MAX = 5;
 const MAX_BYTES = 300 * 1024 * 1024;           // refuse absurdly large files
-const safeFileName = n => (String(n || 'document.pdf').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^\.+/, '').slice(0, 120)) || 'document.pdf';
+const safeFileName = n => {                        // no path tricks, no look-alike (right-to-left) extension spoofing, keeps a real name
+  let t = String(n || '').replace(/[\\/:*?"<>|\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '_').replace(/^[.\s_]+/, '').trim();
+  if (t.length > 120) { const m = /\.[A-Za-z0-9]{1,6}$/.exec(t); t = m ? t.slice(0, 120 - m[0].length) + m[0] : t.slice(0, 120); }
+  if (/^\.[A-Za-z0-9]{1,6}$/.test(String(n || '').trim())) return 'document' + String(n).trim();   // a name that is only an extension
+  return t || 'document.pdf';
+};
 function safeExternalUrl(u) {                   // only plain web links may ever be opened
   try { const x = new URL(u); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : null; } catch { return null; }
 }
@@ -822,7 +845,7 @@ function askPassword(msg) {                      // in-app password box (the bro
 }
 
 async function openData(data, name) {
-  hideWelcome();
+  hideWelcome(); if (typeof endCrop === 'function') endCrop();
   showLoading(true, 'Opening…');
   try {
     const oldPdf = S.pdf;                       // keep the current document until the new one has opened
@@ -1289,7 +1312,7 @@ async function exportWithAnnotations() {
     toast(notes.skipped ? 'Saved, but ' + notes.skipped + ' form field(s) could not be written' : 'PDF saved with your changes');
   } catch (err) {
     console.error(err);
-    toast(isEncryptedError(err) ? 'Password-protected PDFs cannot be saved with changes yet' : 'Could not save the PDF');
+    isEncryptedError(err) ? await offerUnlock() : toast('Could not save the PDF');
   } finally { showLoading(false); }
 }
 
@@ -1357,8 +1380,9 @@ function toolHome() {
     ['🔎', 'OCR (scanned PDF)', 'Read Bengali/English text from scanned pages; makes them searchable', toolOcr, true],
     ['🗂', 'PDF → Images', 'Save pages of the open PDF as PNG or JPG', toolPdf2Img, true],
     ['📝', 'PDF → Text (.txt)', 'Extract the text of the open PDF', toolPdf2Txt, true],
+    ['🌐', 'Translate', 'Translate a page or any text (Bengali, English, Hindi and more)', toolTranslate, true],
     ['📗', 'PDF → Excel (.xlsx)', 'Turn tables and text of the open PDF into an Excel sheet (or CSV)', toolPdf2Excel, true],
-    ['📘', 'PDF → Word (.docx)', 'Text only; layout, images and tables are not kept', toolPdf2Word, true],
+    ['📘', 'PDF → Word (.docx)', 'Keeps tables as real Word tables, plus text and headings', toolPdf2Word, true],
     ['📑', 'Word (.docx) → PDF', 'Convert a Word file, then save it as PDF', toolWord2Pdf, false],
     ['📊', 'Excel / CSV → PDF', 'Convert a spreadsheet (.xlsx or .csv), wide sheets fit the page', toolExcel, false],
     ['📃', 'Text file (.txt) → PDF', 'Convert a plain text file, Bengali supported', toolTxt, false],
@@ -1394,7 +1418,7 @@ function toolImg2Pdf() {
   const pageSel = h('select', {}, opt('a4', 'A4'), opt('letter', 'Letter'), opt('fit', 'Same size as the image'));
   const marginSel = h('select', {}, opt('0', 'None'), opt('18', 'Small'), opt('36', 'Normal'));
   marginSel.value = '18';
-  const strChk = h('select', {}, opt('0', 'Off'), opt('tilt', 'Fix tilted scans'), opt('bent', 'Fix tilt + bent/wavy lines (receipts, curled pages)')); strChk.value = 'tilt';
+  const strChk = h('select', {}, opt('0', 'Off'), opt('bent', 'Automatic: fix tilt and bent lines (recommended)'), opt('tilt', 'Fix tilt only')); strChk.value = 'bent';
   const strRow = frow('Straighten', strChk);
 
   const draw = () => {
@@ -1515,7 +1539,7 @@ async function pdfToImages(fmt, dpi, pages) {
   if (pages.length > 1) { showLoading(true, 'Preparing…'); await loadLib('jszip'); zip = new JSZip(); }
   for (let i = 0; i < pages.length; i++) {
     showLoading(true, 'Rendering page ' + pages[i] + ' (' + (i + 1) + ' / ' + pages.length + ')…');
-    const page = S.pages[pages[i] - 1].page;
+    const page = (await pgOf(pages[i]));
     let scale = dpi / 72;
     const v0 = page.getViewport({ scale });
     if (v0.width * v0.height > 36e6) scale *= Math.sqrt(36e6 / (v0.width * v0.height));   // keep canvas within browser limits
@@ -1555,11 +1579,12 @@ async function pageParagraphs(page) {
   if (!paras.length && S.ocr[page.pageNumber]) return ocrParagraphs(S.ocr[page.pageNumber]);
   return paras;
 }
+const pgOf = async n => (S.pages[n - 1] && S.pages[n - 1].page) || S.pdf.getPage(n);   // works even before the page list is built
 async function allParagraphs() {
   const out = [];
   for (let n = 1; n <= S.numPages; n++) {
     showLoading(true, 'Reading text… page ' + n + ' / ' + S.numPages);
-    out.push(await pageParagraphs(S.pages[n - 1].page));
+    out.push(await pageParagraphs((await pgOf(n))));
   }
   return out;
 }
@@ -1584,28 +1609,54 @@ function toolPdf2Txt() {
 
 /* ---------- PDF -> Word ---------- */
 function toolPdf2Word() {
+  if (!pdfNeeded()) return;
   toolTitle.textContent = 'PDF → Word';
-  const go = h('button', { className: 'btn-primary', textContent: '⬇ Save as .docx' });
-  go.onclick = async () => {
-    try {
-      const pages = await allParagraphs();
-      if (!pages.some(p => p.length)) { toast(NO_TEXT); return; }
-      showLoading(true, 'Creating Word file…');
-      await loadLib('docx');
-      const { Document, Packer, Paragraph, TextRun, PageBreak } = window.docx;
-      const children = [];
-      pages.forEach((paras, i) => {
-        paras.forEach(t => children.push(new Paragraph({ children: [new TextRun(t)], spacing: { after: 140 } })));
-        if (i < pages.length - 1) children.push(new Paragraph({ children: [new PageBreak()] }));
+  const range = h('input', { type: 'text', placeholder: 'All pages, or e.g. 1-3,5' });
+  const mode = h('select', {}, opt('smart', 'Keep tables and text layout (recommended)'), opt('plain', 'Plain text only, no tables'));
+  const status = h('div', { className: 'tool-hint' }), res = h('div');
+  const go = h('button', { className: 'btn-primary', textContent: 'Convert to Word' });
+  go.onclick = guarded(async () => {
+    res.replaceChildren(); status.style.whiteSpace = 'pre-wrap'; status.textContent = '';
+    const sel = parseRange(range.value, S.numPages); if (!sel || !sel.length) { toast('Invalid page range (document has ' + S.numPages + ' pages)'); return; }
+    const pages = [], rep = []; let empty = 0, tables = 0;
+    for (const n of sel) {
+      showLoading(true, 'Reading page ' + n + ' / ' + S.numPages + '…');
+      const pg = await S.pdf.getPage(n), vp = pg.getViewport({ scale: 1 });
+      let blocks;
+      if (mode.value === 'smart') blocks = itemsToBlocks(await pageTextItems(n));
+      else blocks = (await pageParagraphs(await pgOf(n))).map(t => ({ type: 'p', text: t, fs: 11 }));
+      if (!blocks.length) { empty++; pages.push({ w: vp.width, h: vp.height, blocks: [] }); continue; }
+      const t = blocks.filter(b => b.type === 'table').length; tables += t;
+      pages.push({ w: vp.width, h: vp.height, blocks }); rep.push('Page ' + n + ': ' + blocks.filter(b => b.type === 'p').length + ' paragraphs, ' + t + ' table(s)');
+    }
+    if (pages.every(p => !p.blocks.length)) { status.textContent = NO_TEXT; return; }
+    showLoading(true, 'Creating the Word file…'); await loadLib('docx');
+    const D = window.docx, { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle } = D;
+    const medFs = x => Math.min(72, Math.max(8, Math.round(x)));
+    const sections = pages.map(pgx => {
+      const W = Math.round(pgx.w * 20), Hh = Math.round(pgx.h * 20), M = Math.min(1134, Math.round(W * 0.08)), usable = W - 2 * M, kids = [];
+      pgx.blocks.forEach(b => {
+        if (b.type === 'p') kids.push(new Paragraph({ children: [new TextRun({ text: b.text, bold: !!b.head, size: medFs(b.fs) * 2 })], spacing: { after: b.head ? 200 : 120, before: b.head ? 120 : 0 } }));
+        else {
+          const n = b.colX.length, ext = Math.max(40, b.right - b.left), tw = Math.min(usable, Math.round(ext * 20 * 1.1) + n * 400);
+          const deltas = b.colX.map((x, k) => k < n - 1 ? b.colX[k + 1] - x : Math.max(b.fs * 2, b.right - x) + b.fs * 1.5), tot = deltas.reduce((a, c) => a + c, 0) || 1;
+          let widths = deltas.map(d => Math.max(900, Math.round(tw * d / tot))); const sum = widths.reduce((a, c) => a + c, 0); widths = widths.map(w => Math.floor(w * tw / sum));
+          const line = { style: BorderStyle.SINGLE, size: 4, color: '808080' };
+          const rows = b.rows.map((r, ri) => new TableRow({ children: r.map((txt, ci) => new TableCell({ width: { size: widths[ci], type: WidthType.DXA }, borders: { top: line, bottom: line, left: line, right: line }, margins: { top: 40, bottom: 40, left: 80, right: 80 },
+            children: [new Paragraph({ children: [new TextRun({ text: txt, size: medFs(b.fs) * 2, bold: ri === 0 && b.rows.length > 2 })] })] })) }));
+          kids.push(new Table({ rows, columnWidths: widths, width: { size: widths.reduce((a, c) => a + c, 0), type: WidthType.DXA } }), new Paragraph({ children: [], spacing: { after: 120 } }));
+        }
       });
-      const doc = new Document({ creator: 'PDF Reader', title: baseName(), sections: [{ children }] });
-      saveBlob(await Packer.toBlob(doc), baseName() + '.docx');
-      toast('Word file saved');
-    } catch (e) { console.error(e); toast(e.message || 'Could not create the Word file'); }
-    finally { showLoading(false); }
-  };
-  toolBody.replaceChildren(backBtn(),
-    h('div', { className: 'tool-hint', textContent: 'Honest note: this copies the text only, one paragraph at a time, with a page break between pages. Images, tables, columns and fonts are not preserved, and scanned PDFs give no text.' }), go);
+      if (!kids.length) kids.push(new Paragraph({ children: [] }));
+      return { properties: { page: { size: { width: W, height: Hh }, margin: { top: M, bottom: M, left: M, right: M } } }, children: kids };
+    });
+    const blob = await Packer.toBlob(new Document({ creator: 'PDF Reader', title: baseName(), sections }));
+    status.textContent = rep.slice(0, 12).join('\n') + (rep.length > 12 ? '\n…' : '') + (empty ? '\n' + empty + ' page(s) had no text (scanned pages: run OCR first).' : '') + '\nTables found: ' + tables + '. Open the file in Word and check the result: complex layouts may need small fixes.';
+    const dl = h('button', { className: 'btn-primary', textContent: '⬇ Download Word file (.docx, ' + fmtSize(blob.size) + ')' }); dl.onclick = () => { saveBlob(blob, baseName() + '.docx'); toast('Word file saved'); };
+    res.append(dl);
+  });
+  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Makes an editable Word file. Tables in the PDF become real Word tables, and text keeps its size and headings. Works best with PDFs made on a computer; scanned pages need OCR first. Pictures are not copied.' }),
+    frow('Pages', range), frow('Mode', mode), go, status, res);
 }
 
 /* ---------- Word -> PDF (Word file -> clean HTML -> browser "Save as PDF") ---------- */
@@ -1887,7 +1938,7 @@ async function saveFilled(flatten) {
     toast(notes.skipped ? 'Saved, but ' + notes.skipped + ' field(s) could not be written' : 'PDF saved');
   } catch (e) {
     console.error(e);
-    toast(isEncryptedError(e) ? 'Password-protected PDFs cannot be saved with changes yet' : 'Could not save the PDF');
+    isEncryptedError(e) ? await offerUnlock() : toast('Could not save the PDF');
   } finally { showLoading(false); }
 }
 
@@ -2038,7 +2089,7 @@ function toolOrganize() {
     for (let i = 0; i < S.pages.length; i++) {
       if (token !== orgToken || toolModal.hidden) return;
       try {
-        const page = S.pages[i].page, v0 = page.getViewport({ scale: 1 });
+        const page = (await pgOf(i + 1)), v0 = page.getViewport({ scale: 1 });
         const vp = page.getViewport({ scale: 160 / v0.width });
         const c = h('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
         const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
@@ -2056,7 +2107,7 @@ function toolOrganize() {
       else { saveBytes(bytes, baseName() + '-organized.pdf'); toast('PDF saved'); showLoading(false); }
     } catch (e) {
       console.error(e); showLoading(false);
-      toast(isEncryptedError(e) ? 'Password-protected PDFs cannot be changed yet' : (e.message || 'Could not build the PDF'));
+      isEncryptedError(e) ? await offerUnlock() : toast(e.message || 'Could not build the PDF');
     }
   };
   const dl = h('button', { className: 'btn-primary', textContent: '⬇ Save new PDF' }); dl.onclick = run(false);
@@ -2092,7 +2143,7 @@ function toolExtract() {
   const range = h('input', { type: 'text', value: String(S.current), placeholder: 'e.g. 1-3, 5' });
   const size = h('input', { type: 'text', value: '1', inputMode: 'numeric' });
   const guard = fn => async () => {
-    try { await fn(); } catch (e) { console.error(e); toast(isEncryptedError(e) ? 'Password-protected PDFs cannot be changed yet' : (e.message || 'Something went wrong')); }
+    try { await fn(); } catch (e) { console.error(e); isEncryptedError(e) ? await offerUnlock() : toast(e.message || 'Something went wrong'); }
     finally { showLoading(false); }
   };
   const getPages = () => {
@@ -2215,7 +2266,7 @@ async function runOcr({ langs, quality, pages, onStatus, isCancelled }) {
     for (let i = 0; i < pages.length; i++) {
       if (isCancelled()) break;
       const n = pages[i];
-      const canvas = await renderForOcr(S.pages[n - 1].page);
+      const canvas = await renderForOcr((await pgOf(n)));
       const res = await worker.recognize(canvas);
       const w = canvas.width, hh = canvas.height; canvas.width = canvas.height = 0;
       if (isCancelled()) break;
@@ -2247,7 +2298,7 @@ async function prepareSearchableDoc(setStatus) {
   const frag = document.createDocumentFragment();
   for (let n = 1; n <= total; n++) {
     setStatus('Preparing page ' + n + ' / ' + total + '…');
-    const page = S.pages[n - 1].page, v1 = page.getViewport({ scale: 1 });
+    const page = (await pgOf(n)), v1 = page.getViewport({ scale: 1 });
     const key = Math.round(v1.width) + 'x' + Math.round(v1.height);
     if (!names.has(key)) { names.set(key, 'ocrpage' + names.size); rules.push('@page ' + names.get(key) + '{size:' + v1.width.toFixed(2) + 'pt ' + v1.height.toFixed(2) + 'pt;margin:0}'); }
     const sc = Math.min(200 / 72, 3000 / Math.max(v1.width, v1.height));
@@ -2342,7 +2393,7 @@ function toolOcr() {
         for (let n = 1; n <= S.numPages; n++) {
           if (isCancelled()) return;
           status.textContent = 'Checking which pages have no text… ' + n + ' / ' + S.numPages;
-          if (!S.ocr[n] && !pageHasText(await S.pages[n - 1].page.getTextContent())) pages.push(n);
+          if (!S.ocr[n] && !pageHasText(await (await pgOf(n)).getTextContent())) pages.push(n);
         }
       }
       if (!pages.length) { status.textContent = 'Nothing to scan: every page already has text or was scanned.'; return; }
@@ -2897,7 +2948,7 @@ async function straightenPdf(range, dpi, report, onProgress, mode) {
     const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
     const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
     await page.render({ canvasContext: cx, viewport: vp }).promise;
-    const r = straightenCanvas(c, mode || 'tilt');
+    const r = straightenCanvas(c, mode || 'bent');
     if (!r.changed) { c.width = c.height = 0; report.push('Page ' + i + ': already straight' + (r.measured ? ' (' + r.measured + '°, left alone)' : '')); const [p] = await out.copyPages(orig, [i - 1]); out.addPage(p); continue; }
     const blob = await new Promise(res => r.canvas.toBlob(res, 'image/jpeg', 0.9));
     const img = await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));
@@ -2912,7 +2963,7 @@ function toolStraighten() {
   toolTitle.textContent = 'Straighten crooked scans';
   const range = h('input', { type: 'text', placeholder: 'All pages, or e.g. 1-3,5' });
   const dpi = h('select', {}, opt('150', '150 dpi (small file)'), opt('200', '200 dpi (good)'), opt('300', '300 dpi (best, slower)')); dpi.value = '200';
-  const method = h('select', {}, opt('tilt', 'Tilted pages (whole page is rotated)'), opt('bent', 'Tilt + bent / wavy lines (receipts, curled pages)')); method.value = 'tilt';
+  const method = h('select', {}, opt('bent', 'Automatic: fix tilt and bent / wavy lines (recommended)'), opt('tilt', 'Fix tilt only (whole page rotated)')); method.value = 'bent';
   const status = h('div', { className: 'tool-hint' }), res = h('div');
   const go = h('button', { className: 'btn-primary', textContent: 'Straighten pages' });
   // a single picture file (photo of a receipt, a scan...)
@@ -2954,7 +3005,7 @@ function toolStraighten() {
         const op = h('button', { className: 'btn-block', textContent: '📖 Open it in the reader' }); op.onclick = () => { closeTools(); openData(new Uint8Array(bytes), base + '-straight.pdf'); };
         res.append(dl, op, h('div', { className: 'tool-hint', textContent: 'Straightened pages become pictures, so their text is no longer selectable. Run the OCR tool afterwards to make them searchable again. Notes and highlights you added in this session are not applied to straightened pages.' }));
       }
-    } catch (e) { console.error(e); toast(isEncryptedError(e) ? 'This PDF is password-protected' : (e.message === 'Page range is not valid' ? e.message : 'Could not straighten this PDF')); status.textContent = ''; }
+    } catch (e) { console.error(e); isEncryptedError(e) ? await offerUnlock() : toast(e.message === 'Page range is not valid' ? e.message : 'Could not straighten this PDF'); status.textContent = ''; }
     finally { showLoading(false); }
   };
   toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Fixes pages scanned or photographed at an angle (up to about 14°). "Bent lines" also fixes lines that slope differently from place to place, like a photographed receipt or a curled page. Works on the open PDF, or on a picture file.' }), frow('Method', method), frow('Pages', range), frow('Quality', dpi), go, imgBtn, imgIn, status, res);
@@ -3613,15 +3664,47 @@ const ttsBar = h('div', { id: 'ttsBar' }); ttsBar.hidden = true; document.body.a
 const hasBengali = t => /[ঀ-৿]/.test(t);
 const ttsVoices = () => ttsOK ? speechSynthesis.getVoices() : [];
 const BN_HELP = 'No Bengali voice was found on this device. On Android: Settings → System → Languages → Text-to-speech output → Google → install the Bengali voice. On Windows: Settings → Time & language → Speech → Add voices → Bangla.';
-function pickVoice(text) {
-  const vs = ttsVoices();
-  if (TTS.voiceURI !== 'auto') { const v = vs.find(x => x.voiceURI === TTS.voiceURI); if (v) return v; }
-  const want = hasBengali(text) ? 'bn' : 'en', ok = v => v.lang.toLowerCase().replace('_', '-').startsWith(want);
-  return vs.find(v => ok(v) && v.localService) || vs.find(ok) || null;
+const BN_CONS = '[\\u0995-\\u09B9\\u09DC\\u09DD\\u09DF]', BN_CLUSTER = BN_CONS + '(?:\\u09CD' + BN_CONS + ')*';
+function fixBnOrder(t) {                           // some PDFs give vowel signs in picture order (ে before the letter): put them back in reading order
+  const edge = '(^|[^\\u0980-\\u09FF\\u200C\\u200D])';
+  return String(t)
+    .replace(new RegExp(edge + '([\\u09C7])(' + BN_CLUSTER + ')\\u09BE', 'g'), '$1$3\u09CB')
+    .replace(new RegExp(edge + '([\\u09C7])(' + BN_CLUSTER + ')\\u09D7', 'g'), '$1$3\u09CC')
+    .replace(new RegExp(edge + '([\\u09BF\\u09C7\\u09C8])(' + BN_CLUSTER + ')', 'g'), '$1$3$2');
+}
+function speakable(t) {                            // clean text so the voice reads it clearly
+  return fixBnOrder(String(t).normalize('NFC')).replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g, '').replace(/[\u2022\u25CF\u25A0\u25AA\u2023\u25E6\u2043]/g, ', ').replace(/[_|~^*#<>{}\[\]\\]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function scriptRuns(t) {                           // [{t, lang:'bn'|'en'}] so every language is read by its own voice
+  const runs = [];
+  for (const m of String(t).matchAll(/[\u0980-\u09FF]+|[A-Za-z][A-Za-z'’-]*|[^\u0980-\u09FFA-Za-z]+/g)) {
+    const w = m[0], lang = /[\u0980-\u09FF]/.test(w) ? 'bn' : /[A-Za-z]/.test(w) ? 'en' : null, last = runs[runs.length - 1];
+    if (!lang) { if (last) last.t += w; else runs.push({ t: w, lang: null }); continue; }   // digits, spaces, punctuation stay with the previous word
+    if (last && (last.lang === lang || last.lang === null)) { last.t += w; last.lang = lang; } else runs.push({ t: w, lang });
+  }
+  for (let i = 0; i < runs.length; i++) if (runs[i].lang === 'en' && runs[i].t.replace(/[^A-Za-z]/g, '').length < 2 && runs[i - 1] && runs[i - 1].lang === 'bn') { runs[i - 1].t += runs[i].t; runs.splice(i--, 1); }   // a lone letter stays in the Bengali sentence
+  for (let i = 1; i < runs.length; i++) if (runs[i].lang === runs[i - 1].lang) { runs[i - 1].t += runs[i].t; runs.splice(i--, 1); }
+  return runs.filter(r => r.t.trim());
+}
+function voiceFor(lang) {
+  const vs = ttsVoices(), L = v => v.lang.toLowerCase().replace('_', '-');
+  if (TTS.voiceURI !== 'auto') { const v = vs.find(x => x.voiceURI === TTS.voiceURI); if (v && L(v).startsWith(lang)) return v; }
+  const score = v => (L(v) === 'bn-bd' ? 4 : L(v) === 'en-us' || L(v) === 'en-in' ? 2 : 0) + (/natural|online/i.test(v.name) ? 3 : 0) + (v.localService ? 1 : 0);
+  return vs.filter(v => L(v).startsWith(lang)).sort((a, b) => score(b) - score(a))[0] || null;
+}
+function speakRun(text, lang, tok) {              // one piece, one voice; resolves 'end' | 'cancel' | 'error'
+  return new Promise(res => {
+    const voice = voiceFor(lang), u = new SpeechSynthesisUtterance(text);
+    u.rate = lang === 'bn' ? Math.min(TTS.rate, 0.95) : TTS.rate;
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = lang === 'bn' ? 'bn-BD' : 'en-US';
+    u.onend = () => res('end'); u.onerror = ev => res(ev.error === 'canceled' || ev.error === 'interrupted' ? 'cancel' : 'error');
+    TTS.cur = voice ? voice.name : '';
+    speechSynthesis.speak(u);
+  });
 }
 function splitSpeech(text) {
   const out = []; let cur = '';
-  const sentences = (String(text).replace(/\s+/g, ' ').trim().match(/[^।.!?]+[।.!?]*\s*/g) || []);
+  const sentences = (speakable(text).match(/[^।.!?]+[।.!?]*\s*/g) || []);
   const push = s => { if (s.trim()) out.push(s.trim()); };
   sentences.forEach(s => {
     if (s.length > 180) { push(cur); cur = ''; let rest = s; while (rest.length > 180) { let cut = rest.lastIndexOf(' ', 180); if (cut < 60) cut = 180; push(rest.slice(0, cut)); rest = rest.slice(cut); } cur = rest; }
@@ -3630,10 +3713,10 @@ function splitSpeech(text) {
   push(cur); return out;
 }
 async function ttsPageText(n) {
-  const p = S.pages[n - 1]; if (!p) return '';
-  let t = (await pageParagraphs(p.page)).join(' ').trim();
+  const p = S.pages[n - 1], pg = p && p.page ? p.page : (S.pdf ? await S.pdf.getPage(n) : null); if (!pg) return '';
+  let t = (await pageParagraphs(pg)).join(' ').trim();
   if (!t && S.ocr[n] && S.ocr[n].text) t = S.ocr[n].text;
-  return t;
+  return fixBnOrder(t);
 }
 function ttsStatus(msg) { const s = ttsBar.querySelector('.tstat'); if (s) s.textContent = msg; }
 function drawTtsBar() {
@@ -3648,9 +3731,15 @@ function drawTtsBar() {
   voice.onchange = () => { TTS.voiceURI = voice.value; ttsRestartChunk(); };
   const speed = h('select', { title: 'Speed' }, ...[['0.7', 'Slow'], ['0.85', 'Relaxed'], ['1', 'Normal'], ['1.2', 'Fast'], ['1.5', 'Very fast']].map(([v, t]) => h('option', { value: v, textContent: t })));
   speed.value = String(TTS.rate); speed.onchange = () => { TTS.rate = +speed.value; ttsRestartChunk(); };
-  const row2 = h('div', { className: 'mrow' }, voice, speed);
-  const stat = h('div', { className: 'tstat muted', textContent: ttsVoices().length ? 'Select text to read only that, or press play to read from this page.' : 'Voices are still loading…' });
-  ttsBar.append(row1, row2, stat);
+  const test = btn('🧪 Test Bengali voice', 'Say a short Bengali sentence to check the voice', async () => {
+    const bv = voiceFor('bn'); ttsStop(); speechSynthesis.cancel();
+    if (!bv) { ttsStatus(BN_HELP); return; }
+    ttsStatus('Bengali voice: ' + bv.name + ' (' + bv.lang + ')'); await speakRun('আমি বাংলায় কথা বলছি। এটি একটি পরীক্ষা। আপনি কি আমাকে স্পষ্ট শুনতে পাচ্ছেন?', 'bn');
+  });
+  const row2 = h('div', { className: 'mrow' }, voice, speed), row3 = h('div', { className: 'mrow' }, test);
+  const nbn = ttsVoices().filter(v => v.lang.toLowerCase().startsWith('bn')).length;
+  const stat = h('div', { className: 'tstat muted', textContent: ttsVoices().length ? (nbn ? 'Bengali voices on this device: ' + nbn + '. Select text to read only that, or press play.' : BN_HELP) : 'Voices are still loading…' });
+  ttsBar.append(row1, row2, row3, stat);
 }
 function openTts() {
   if (!ttsOK) { toast('This browser cannot read aloud'); return; }
@@ -3697,16 +3786,16 @@ async function ttsSpeak(tok) {
       if (!TTS.chunks.length) { if (++TTS.emptyRun >= 8) { ttsStop('No more readable text found (scanned pages need OCR first)'); return; } continue; }
       TTS.emptyRun = 0; continue;
     }
-    const text = TTS.chunks[TTS.idx], voice = pickVoice(text);
-    if (hasBengali(text) && !(voice && voice.lang.toLowerCase().startsWith('bn'))) { ttsStop(BN_HELP); return; }
-    ttsStatus('Reading page ' + TTS.page + ' of ' + S.numPages + (TTS.selOnly ? ' (selection)' : ''));
-    const u = new SpeechSynthesisUtterance(text); u.rate = TTS.rate;
-    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = hasBengali(text) ? 'bn-BD' : 'en-US';
-    await new Promise(res => {
-      u.onend = () => res('end');
-      u.onerror = ev => res(ev.error === 'canceled' || ev.error === 'interrupted' ? 'cancel' : 'error');
-      speechSynthesis.speak(u);
-    }).then(r => { if (r === 'end' && tok === TTS.token) TTS.idx++; else if (r === 'error' && tok === TTS.token) { ttsStop('The voice stopped working. Try another voice.'); } });
+    const text = TTS.chunks[TTS.idx], runs = scriptRuns(text);
+    if (runs.some(r => r.lang === 'bn') && !voiceFor('bn')) { ttsStop(BN_HELP); return; }
+    let result = 'end';
+    for (const r of runs) {
+      if (tok !== TTS.token) return;
+      ttsStatus('Page ' + TTS.page + '/' + S.numPages + (TTS.selOnly ? ' (selection)' : '') + ' · ' + (r.lang === 'bn' ? 'বাংলা' : 'English') + (TTS.cur ? ' · ' + TTS.cur : '') + ' — ' + r.t.trim().slice(0, 40));
+      result = await speakRun(r.t, r.lang || 'en', tok);
+      if (result !== 'end') break;
+    }
+    if (result === 'end' && tok === TTS.token) TTS.idx++; else if (result === 'error' && tok === TTS.token) ttsStop('The voice stopped working. Try another voice.');
     if (tok !== TTS.token) return;
   }
 }
@@ -3719,10 +3808,21 @@ addEventListener('pagehide', () => { if (ttsOK) speechSynthesis.cancel(); });
        Everything runs in your browser. Nothing is uploaded. No extra libraries: password protection uses the
        browser's built-in Web Crypto (AES-256, the same standard Acrobat uses).
    ===================================================================== */
+async function offerUnlock() {                    // a locked PDF cannot be edited in place: offer a one-tap unlocked copy
+  if (!S.pdf) return;
+  showLoading(false);
+  if (!confirm('This PDF is password-protected, so this tool cannot change it directly.\n\nMake an unlocked copy now and open it? (The pages become pictures; run OCR afterwards if you need selectable text.) Then open the tool again.')) return;
+  try {
+    await loadLib('pdflib');
+    const out = await pictureDoc(S.pdf, 200, 0.9, 'Unlocking'), bytes = await out.save({ useObjectStreams: true });
+    closeTools(); await openData(new Uint8Array(bytes), baseName() + '-unlocked.pdf'); toast('Unlocked copy opened. Open the tool again.');
+  } catch (e) { console.error(e); toast('Could not make an unlocked copy'); }
+  finally { showLoading(false); }
+}
 const guarded = fn => async () => {
   try { await fn(); } catch (e) {
     console.error(e);
-    toast(isEncryptedError(e) ? 'This PDF is password-protected. Use "Unlock" first.' : (e && e.message && e.message.length < 140 ? e.message : 'Something went wrong'));
+    isEncryptedError(e) ? await offerUnlock() : toast(e && e.message && e.message.length < 140 ? e.message : 'Something went wrong');
   } finally { showLoading(false); }
 };
 const NM = s => PDFLib.PDFName.of(s);
@@ -4041,11 +4141,12 @@ function toolStamp() {
         let t = f === 'n' ? String(num) : f === 'page' ? 'Page ' + num : f === 'of' ? 'Page ' + num + ' of ' + tot : num + ' / ' + tot;
         if (bn.input.checked) t = BN_DIGITS(t).replace('Page', 'পৃষ্ঠা').replace('of', '/');
         let tw, tt, im = null;
-        if (ascii(t)) { tw = font.widthOfTextAtSize(t, ps); tt = ps * 0.72; } else { im = await getImg(t, ps, '#333333'); tw = im.w; tt = im.h; }
-        const m = 24, pos = ppos.value, vx = pos[1] === 'l' ? m : pos[1] === 'r' ? b.Vw - m - tw : (b.Vw - tw) / 2, vy = pos[0] === 'b' ? m : b.Vh - m - tt;
+        const bigk = Math.max(1, Math.min(b.Vw, b.Vh) / 595), pss = ps * bigk;
+        if (ascii(t)) { tw = font.widthOfTextAtSize(t, pss); tt = pss * 0.72; } else { im = await getImg(t, pss, '#333333'); tw = im.w; tt = im.h; }
+        const m = 24 * bigk, pos = ppos.value, vx = pos[1] === 'l' ? m : pos[1] === 'r' ? b.Vw - m - tw : (b.Vw - tw) / 2, vy = pos[0] === 'b' ? m : b.Vh - m - tt;
         const [x, y] = visToPage(b, vx, vy);
         if (im) page.drawImage(im.img, { x, y, width: im.w, height: im.h, rotate: degrees(b.rot) });
-        else page.drawText(t, { x, y, size: ps, font, color: rgb(0.2, 0.2, 0.2), rotate: degrees(b.rot) });
+        else page.drawText(t, { x, y, size: pss, font, color: rgb(0.2, 0.2, 0.2), rotate: degrees(b.rot) });
       }
     }
     res.append(resultBox(await doc.save(), baseName() + '-stamped.pdf', 'Done on ' + sel.length + ' page(s).'));
@@ -4102,9 +4203,13 @@ function toolCrop() {
     }
     const keys = Object.keys(rects);
     if (!keys.length) { status.textContent = 'These pages look empty, nothing to crop.'; return; }
-    if (mode.value === 'auto' && same.input.checked) {
-      const u = keys.map(k => rects[k]).reduce((a, r) => [Math.min(a[0], r[0]), Math.min(a[1], r[1]), Math.max(a[2], r[2]), Math.max(a[3], r[3])]);
-      keys.forEach(k => { rects[k] = u; });
+    if (mode.value === 'auto' && same.input.checked) {   // one shared box, but only between pages of the same size and rotation
+      const groups = {};
+      for (const k of keys) { const pg = await S.pdf.getPage(+k), v = pg.getViewport({ scale: 1 }), id = Math.round(v.width) + 'x' + Math.round(v.height) + 'r' + pg.rotate; (groups[id] = groups[id] || []).push(k); }
+      for (const g of Object.values(groups)) {
+        const u = g.map(k => rects[k]).reduce((a, r) => [Math.min(a[0], r[0]), Math.min(a[1], r[1]), Math.max(a[2], r[2]), Math.max(a[3], r[3])]);
+        g.forEach(k => { rects[k] = u; });
+      }
     }
     showLoading(true, 'Saving…');
     const { doc } = await prepareDoc(), pages = doc.getPages();
@@ -4112,7 +4217,8 @@ function toolCrop() {
     status.textContent = keys.length + ' page(s) cropped.';
     res.append(resultBox(await doc.save(), baseName() + '-cropped.pdf', 'Cropping hides the outside area but keeps it inside the file. For private content use Redact instead.'));
   });
-  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Removes extra white space around pages, e.g. for scanned books or to read on a phone.' }), frow('Method', mode), auto, manual, frow('Pages', range), go, status, res);
+  const drag = h('button', { className: 'btn-primary', textContent: '✋ Choose the area on the page (mouse or finger)' }); drag.onclick = startCrop;
+  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Best way: draw the part you want to keep right on the page, then crop. Or use the automatic / margin options below.' }), drag, h('hr'), h('div', { className: 'tool-hint', textContent: 'Automatic or by margins:' }), frow('Method', mode), auto, manual, frow('Pages', range), go, status, res);
 }
 
 /* ---------------- 10. REDACT (black out, permanently) ---------------- */
@@ -4350,11 +4456,11 @@ function fillField(F) {                            // fill the empty windows fro
   return true;
 }
 /* returns { canvas, changed, before, after } ; the canvas is the original when nothing needed fixing */
-function dewarpCanvas(src) {
+function dewarpOnce(src) {
   const G = inkGrid(src, 1100), F = tiltField(G);
   if (!fillField(F)) return { canvas: src, changed: false, before: 0, after: 0 };
   const { ang, nx, ny, gx, gy } = F, before = ang.reduce((s, v) => s + Math.abs(v), 0) / ang.length;
-  if (before < 0.4) return { canvas: src, changed: false, before, after: before };
+  if (before < 0.7) return { canvas: src, changed: false, before, after: before };   // clean pages measure about 0.4-0.5 (noise): leave them alone
   // displacement D (in working pixels): integrate the slope along every grid row, keep the row centred
   const D = new Float64Array(nx * ny);
   for (let j = 0; j < ny; j++) {
@@ -4384,10 +4490,22 @@ function dewarpCanvas(src) {
   scx.putImageData(out, 0, 0);
   const G2 = inkGrid(sc, 1100), F2 = tiltField(G2); let after = before;
   if (fillField(F2)) after = F2.ang.reduce((s, v) => s + Math.abs(v), 0) / F2.ang.length;
-  if (after >= before) { sc.width = sc.height = 0; return { canvas: src, changed: false, before, after }; }
+  if (after > before - 0.2) { sc.width = sc.height = 0; return { canvas: src, changed: false, before, after }; }
   return { canvas: sc, changed: true, before, after };
 }
 
+function dewarpCanvas(src) {                       // up to 3 passes: each one removes part of the remaining bend
+  let cur = src, first = null, last = null, changed = false;
+  for (let k = 0; k < 3; k++) {
+    const r = dewarpOnce(cur);
+    if (!first) first = r.before;
+    if (!r.changed) break;
+    if (cur !== src) { cur.width = cur.height = 0; }
+    cur = r.canvas; changed = true; last = r.after;
+    if (r.after < 0.3 || r.after > 0.8 * r.before) break;
+  }
+  return { canvas: cur, changed, before: first || 0, after: last == null ? (first || 0) : last };
+}
 /* tilt first (whole-page angle), then bent lines when asked */
 function straightenCanvas(c, mode) {
   const t = deskewCanvas(c); let cur = t.canvas, angle = t.angle, bent = null;
@@ -4450,7 +4568,8 @@ function itemsToGrid(items, asTable) {
       a.rows = new Set([...a.rows, ...b.rows]); a.n += b.n; cols.splice(i + 1, 1);
     }
   }
-  return cellsByRow.map(cs => { const row = new Array(cols.length).fill(''); cs.forEach(c => { row[c.col] = row[c.col] ? row[c.col] + ' ' + c.str : c.str; }); while (row.length && row[row.length - 1] === '') row.pop(); return row; });
+  const grid = cellsByRow.map(cs => { const row = new Array(cols.length).fill(''); cs.forEach(c => { row[c.col] = row[c.col] ? row[c.col] + ' ' + c.str : c.str; }); while (row.length && row[row.length - 1] === '') row.pop(); return row; });
+  grid.colX = cols.map(c => c.x); return grid;
 }
 const colName = i => { let s = ''; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; };
 const xmlEsc = t => String(t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -4482,6 +4601,57 @@ async function gridsToXlsx(sheets, numeric) {         // sheets: [{name, rows:[[
 }
 const csvCell = v => { let t = String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''); if (/^[=+\-@\t\r]/.test(t) && !NUM_RE.test(t.trim())) t = "'" + t; return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
 
+
+/* ---------- text + tables for the Word export: finds table blocks and ordinary paragraphs on a page ---------- */
+function itemsToBlocks(items) {
+  if (!items.length) return [];
+  items = items.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+  const lines = [];
+  for (const it of items) {                           // 1. group into lines by baseline
+    const r = lines[lines.length - 1];
+    if (r && Math.abs(it.y - r.y) <= 0.55 * Math.min(it.fs, r.fs)) { r.items.push(it); r.fs = Math.max(r.fs, it.fs); }
+    else lines.push({ y: it.y, fs: it.fs, items: [it] });
+  }
+  const fsList = lines.map(l => l.fs).sort((a, b) => a - b), med = fsList[fsList.length >> 1] || 10;
+  for (const l of lines) {                            // 2. cells inside a line = pieces separated by a visible gap
+    l.items.sort((a, b) => a.x - b.x); l.cells = [];
+    for (const it of l.items) {
+      const c = l.cells[l.cells.length - 1], gap = c ? it.x - (c.x + c.w) : 0;
+      if (c && gap < 0.9 * l.fs) { c.str += (gap > 0.15 * l.fs ? ' ' : '') + it.str; c.w = it.x + it.w - c.x; } else l.cells.push({ x: it.x, w: it.w, str: it.str });
+    }
+    l.left = l.items[0].x; l.right = Math.max(...l.items.map(i => i.x + i.w)); l.text = l.cells.map(c => c.str).join(' ');
+  }
+  const aligned = (a, b) => { let n = 0; for (const c of a.cells) if (b.cells.some(d => Math.abs(d.x - c.x) <= 0.9 * med || Math.abs((d.x + d.w) - (c.x + c.w)) <= 0.9 * med)) n++; return n >= 2; };
+  const blocks = []; let i = 0;
+  while (i < lines.length) {                          // 3. runs of multi-cell lines with matching columns are tables
+    const l = lines[i];
+    if (l.cells.length >= 2) {
+      let j = i + 1;
+      while (j < lines.length && lines[j].cells.length >= 2 && lines[j].y - lines[j - 1].y < 3.2 * Math.max(lines[j].fs, med) && aligned(lines[j - 1], lines[j])) j++;
+      if (j - i >= 2) {
+        const part = lines.slice(i, j), grid = itemsToGrid(part.flatMap(x => x.items), true), n = grid.colX.length;
+        grid.forEach(r => { while (r.length < n) r.push(''); });
+        const right = Math.max(...part.map(x => x.right));
+        blocks.push({ type: 'table', rows: grid, colX: grid.colX, left: Math.min(...part.map(x => x.left)), right, fs: med });
+        i = j; continue;
+      }
+    }
+    blocks.push({ type: 'line', l }); i++;
+  }
+  const out = [];                                     // 4. lines -> paragraphs (join wrapped lines of one paragraph)
+  let cur = null;
+  const flush = () => { if (cur) { out.push({ type: 'p', text: cur.text.trim(), fs: cur.fs, head: cur.fs >= 1.25 * med }); cur = null; } };
+  const lens = lines.map(l => l.right), pageRight = lens.sort((a, b) => a - b)[Math.floor(lens.length * 0.85)] || 0;
+  for (const b of blocks) {
+    if (b.type === 'table') { flush(); out.push(b); continue; }
+    const l = b.l, head = l.fs >= 1.25 * med;
+    if (cur && !cur.head && !head && Math.abs(l.fs - cur.fs) < 0.2 * med && l.y - cur.y < 1.55 * l.fs && cur.right >= pageRight - 4 * med && Math.abs(l.left - cur.left) < 3 * med) { cur.text += ' ' + l.text; cur.y = l.y; cur.right = l.right; }
+    else { flush(); cur = { text: l.text, fs: l.fs, y: l.y, left: l.left, right: l.right, head }; }
+    if (head) flush();
+  }
+  flush();
+  return out;
+}
 function toolPdf2Excel() {
   if (!pdfNeeded()) return;
   toolTitle.textContent = 'PDF → Excel';
@@ -4519,13 +4689,261 @@ function toolPdf2Excel() {
 
 
 /* =====================================================================
+   4p. SHARE (Gmail, WhatsApp, any app) and TRANSLATE
+       Sharing uses the phone's own share sheet (Web Share API), so you choose the app and the person there.
+       Translate prefers the browser's built-in on-device translator (private, Chrome on a computer). When that is
+       not available it can use the free online service MyMemory, but only after you tick a clear consent box.
+   ===================================================================== */
+const MIME_BY_EXT = { pdf: 'application/pdf', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', csv: 'text/csv', txt: 'text/plain', zip: 'application/zip', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
+let shareChipTimer = 0;
+const shareFileOf = (blob, name) => new File([blob], name, { type: MIME_BY_EXT[(name.split('.').pop() || '').toLowerCase()] || blob.type || 'application/octet-stream' });
+function waNumber(v) {                                // WhatsApp wants digits only with the country code, e.g. 8801712345678
+  let d = String(v || '').replace(/[^\d+]/g, '');
+  if (d.startsWith('+')) d = d.slice(1); else if (/^0\d{10}$/.test(d)) d = '880' + d.slice(1); else if (d.startsWith('00')) d = d.slice(2);
+  return /^\d{8,15}$/.test(d) ? d : null;
+}
+function showShareChip(blob, name) {
+  if (!blob || blob.size > 200 * 1024 * 1024) return;
+  let chip = $('shareChip'); if (!chip) { chip = h('div', { id: 'shareChip', role: 'status' }); document.body.append(chip); }
+  const sh = h('button', { type: 'button', className: 'sc-btn', textContent: '📤 Share' }), x = h('button', { type: 'button', className: 'sc-x', textContent: '✕', title: 'Close' }); x.setAttribute('aria-label', 'Close');
+  const hide = () => { chip.hidden = true; clearTimeout(shareChipTimer); };
+  sh.onclick = () => { hide(); openShareDialog(blob, name, true); }; x.onclick = hide;
+  chip.replaceChildren(h('span', { className: 'sc-name', textContent: '✅ Saved ' + name }), sh, x);
+  chip.hidden = false; clearTimeout(shareChipTimer); shareChipTimer = setTimeout(hide, 25000);
+}
+function openShareDialog(blob, name, saved) {
+  const file = shareFileOf(blob, name);
+  let canFiles = false; try { canFiles = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch {}
+  const ov = h('div', { className: 'modal pwmodal' }), dlg = h('div', { className: 'dlg', role: 'dialog' }); dlg.setAttribute('aria-modal', 'true'); ov.append(dlg);
+  const close = () => ov.remove();
+  const email = h('input', { type: 'email', placeholder: 'friend@example.com', maxLength: 200, autocomplete: 'off' }), wa = h('input', { type: 'tel', placeholder: '01712345678 or +8801712345678', maxLength: 20, autocomplete: 'off' });
+  const body = [h('div', { className: 'dlg-title', textContent: '📤 Share' }), h('div', { className: 'tool-hint', textContent: name + '  (' + fmtSize(blob.size) + ')' })];
+  if (canFiles) {
+    const b = h('button', { className: 'btn-primary', type: 'button', textContent: '📤 Share the file… (Gmail, WhatsApp, Telegram…)' });
+    b.onclick = async () => { try { await navigator.share({ files: [file], title: name }); close(); } catch (e) { if (e && e.name !== 'AbortError') toast('Sharing did not work. Save the file and attach it by hand.'); } };
+    body.push(b, h('div', { className: 'tool-hint', textContent: 'The file is attached for you. In the list, choose Gmail or WhatsApp, then pick the person there.' }));
+  } else body.push(h('div', { className: 'tool-hint', textContent: 'This browser cannot attach files by itself. Save the file, then use the buttons below and attach it from your Downloads.' }));
+  if (!saved) { const sv = h('button', { className: 'btn-block', type: 'button', textContent: '⬇ Save a copy first' }); sv.onclick = () => { const u = URL.createObjectURL(blob), a = h('a', { href: u, download: safeFileName(name) }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }; body.push(sv); }
+  const eb = h('button', { className: 'btn-block', type: 'button', textContent: '✉ Open an email to this address' });
+  eb.onclick = () => {
+    const a = email.value.trim(); if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a)) { toast('Type a valid email address'); return; }
+    window.open('mailto:' + encodeURIComponent(a).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(name) + '&body=' + encodeURIComponent('Hello,\n\nPlease find the file "' + name + '" attached.\n'), '_blank', 'noopener');
+    toast('Attach "' + name + '" in the email (it is in your Downloads)');
+  };
+  const wb = h('button', { className: 'btn-block', type: 'button', textContent: '💬 Open a WhatsApp chat with this number' });
+  wb.onclick = () => {
+    const n = waNumber(wa.value); if (!n) { toast('Type the number with country code, e.g. 8801712345678'); return; }
+    window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(name), '_blank', 'noopener,noreferrer');
+    toast('Attach "' + name + '" in the chat (the clip 📎 button)');
+  };
+  const cl = h('button', { className: 'btn-block', type: 'button', textContent: 'Close' }); cl.onclick = close;
+  body.push(h('div', { className: 'tool-hint', textContent: 'Or write to a specific person:' }), email, eb, wa, wb, h('div', { className: 'tool-hint', textContent: 'Email and WhatsApp links cannot carry the file, so attach it yourself. Your file is never uploaded by this app.' }), cl);
+  dlg.append(...body); ov.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  document.body.append(ov); (dlg.querySelector('button') || cl).focus();
+}
+async function shareCurrentPdf() {
+  if (!pdfNeeded()) return;
+  showLoading(true, 'Preparing…');
+  try {
+    let bytes = S.rawData, name = baseName() + '.pdf';
+    if (S.annots.length || S.marks.length || Object.keys(S.formVals).length) {
+      try { const { doc } = await prepareDoc(); bytes = await doc.save(); name = baseName() + '-annotated.pdf'; }
+      catch (e) { if (!isEncryptedError(e)) throw e; }
+    }
+    showLoading(false); openShareDialog(new Blob([bytes], { type: 'application/pdf' }), name, false);
+  } catch (e) { console.error(e); toast('Could not prepare the file'); }
+  finally { showLoading(false); }
+}
+$('btnShare').onclick = shareCurrentPdf;
+
+/* ---------------- TRANSLATE ---------------- */
+const TR_LANGS = [['en', 'English'], ['bn', 'Bengali (বাংলা)'], ['hi', 'Hindi (हिन्दी)'], ['ur', 'Urdu'], ['ar', 'Arabic'], ['fr', 'French'], ['es', 'Spanish'], ['de', 'German'], ['pt', 'Portuguese'], ['it', 'Italian'], ['ru', 'Russian'], ['tr', 'Turkish'], ['id', 'Indonesian'], ['zh', 'Chinese'], ['ja', 'Japanese'], ['ko', 'Korean']];
+const TR_ONLINE = 'https://api.mymemory.translated.net/get';
+function guessLang(t) {
+  const s = String(t).slice(0, 4000), n = re => (s.match(re) || []).length, L = [['bn', n(/[ঀ-৿]/g)], ['hi', n(/[ऀ-ॿ]/g)], ['ar', n(/[؀-ۿ]/g)], ['ru', n(/[Ѐ-ӿ]/g)], ['zh', n(/[一-鿿]/g)], ['ja', n(/[぀-ヿ]/g)], ['ko', n(/[가-힯]/g)]].sort((a, b) => b[1] - a[1]);
+  return L[0][1] > 5 ? L[0][0] : 'en';
+}
+function trChunks(text, maxBytes) {                  // pieces that fit the online limit, never cutting a paragraph boundary into the next one
+  const enc = new TextEncoder(), len = s => enc.encode(s).length, out = [];
+  for (const para of text.split(/\n+/).map(p => p.trim()).filter(Boolean)) {
+    const sents = para.split(/(?<=[.!?।॥؟。！？])\s+/); let cur = '';
+    const push = s => { if (s) out.push({ t: s, newPara: false }); };
+    for (let s of sents) {
+      while (len(s) > maxBytes) { let cut = Math.min(s.length, Math.floor(maxBytes / 3)); while (cut > 1 && len(s.slice(0, cut)) > maxBytes) cut--; const sp = s.lastIndexOf(' ', cut); const at = sp > cut * 0.4 ? sp : cut; if (cur) { push(cur); cur = ''; } push(s.slice(0, at).trim()); s = s.slice(at).trim(); }
+      if (!s) continue;
+      if (cur && len(cur + ' ' + s) > maxBytes) { push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s;
+    }
+    push(cur); if (out.length) out[out.length - 1].newPara = true;
+  }
+  return out;
+}
+const decodeEntities = t => new DOMParser().parseFromString(String(t), 'text/html').documentElement.textContent;
+async function translateOnDevice(text, from, to, status) {
+  if (!self.Translator) return null;
+  const pair = { sourceLanguage: from, targetLanguage: to };
+  let av; try { av = await Promise.race([Translator.availability(pair), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]); } catch { return null; }
+  if (av === 'unavailable') return null;
+  const tr = await Translator.create({ ...pair, monitor(m) { m.addEventListener('downloadprogress', e => status('Downloading the language pack… ' + Math.round(e.loaded * 100) + '%')); } });
+  try {
+    const paras = text.split('\n'), out = [];
+    for (let i = 0; i < paras.length; i++) { status('Translating… ' + (i + 1) + ' / ' + paras.length); out.push(paras[i].trim() ? await tr.translate(paras[i]) : ''); }
+    return out.join('\n');
+  } finally { try { tr.destroy(); } catch {} }
+}
+async function translateOnline(text, from, to, status) {
+  const parts = trChunks(text, 440); if (!parts.length) return '';
+  let out = '';
+  for (let i = 0; i < parts.length; i++) {
+    status('Translating online… ' + (i + 1) + ' / ' + parts.length);
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 20000);
+    let j;
+    try {
+      const r = await fetch(TR_ONLINE + '?q=' + encodeURIComponent(parts[i].t) + '&langpair=' + from + '|' + to, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: ac.signal });
+      if (!r.ok) throw new Error('The online translator answered with an error (' + r.status + ').');
+      j = await r.json();
+    } catch (e) { throw new Error(e && e.name === 'AbortError' ? 'The online translator took too long. Try again.' : (e && e.message && /answered/.test(e.message) ? e.message : 'Could not reach the online translator. Check your internet connection.')); }
+    finally { clearTimeout(timer); }
+    const t = j && j.responseData && j.responseData.translatedText;
+    if (!t || (j.responseStatus && +j.responseStatus !== 200) || /^MYMEMORY WARNING/i.test(t)) throw new Error('The free online translator has reached its daily limit or refused this text. Try again tomorrow, or use Chrome on a computer for private on-device translation.' + (out ? '\n(Partial result kept.)' : ''));
+    out += decodeEntities(t) + (parts[i].newPara ? '\n' : ' ');
+  }
+  return out.trim();
+}
+function toolTranslate() {
+  if (!pdfNeeded()) return;
+  toolTitle.textContent = 'Translate';
+  const selTxt = (() => { try { const s = String(getSelection() || '').trim(); return s.slice(0, 20000); } catch { return ''; } })();
+  const pages = h('input', { type: 'text', value: String(S.current), placeholder: 'e.g. 3 or 2-4' });
+  const src = h('textarea', { rows: 6, maxLength: 20000, placeholder: 'Text to translate (loaded from the page, or type/paste your own)' }); src.value = selTxt;
+  const from = h('select', {}, opt('auto', 'From: detect automatically'), ...TR_LANGS.map(([c, n]) => opt(c, 'From: ' + n))), to = h('select', {}, ...TR_LANGS.map(([c, n]) => opt(c, 'To: ' + n)));
+  to.value = Store.get('trto', 'bn'); if (!to.value) to.value = 'bn';
+  const consent = chk('I agree to send this text to MyMemory (a free online translation service) when on-device translation is not available', false);
+  const status = h('div', { className: 'tool-hint' }), out = h('textarea', { rows: 8, readOnly: true, placeholder: 'The translation appears here' }), btns = h('div');
+  const load = h('button', { className: 'btn-block', textContent: '📄 Load text from the page(s)' });
+  load.onclick = guarded(async () => {
+    const sel = parseRange(pages.value, S.numPages); if (!sel || !sel.length) { toast('Invalid page (document has ' + S.numPages + ' pages)'); return; }
+    let t = ''; for (const n of sel.slice(0, 20)) { showLoading(true, 'Reading page ' + n + '…'); const x = await ttsPageText(n); if (x) t += (t ? '\n\n' : '') + x; }
+    if (!t) { status.textContent = 'No text on this page. If it is a scan, run the OCR tool first.'; return; }
+    src.value = t.slice(0, 20000); status.textContent = t.length > 20000 ? 'Long text: only the first 20,000 characters were loaded.' : '';
+  });
+  const go = h('button', { className: 'btn-primary', textContent: '🌐 Translate' });
+  go.onclick = guarded(async () => {
+    const text = src.value.trim(); btns.replaceChildren(); out.value = '';
+    if (!text) { toast('Load or type some text first'); return; }
+    const f = from.value === 'auto' ? guessLang(text) : from.value, t = to.value;
+    if (f === t) { toast('The text is already in that language'); return; }
+    Store.set('trto', t);
+    showLoading(false); status.textContent = 'Starting…'; go.disabled = true;
+    let result = null, how = '';
+    try {
+      try { result = await translateOnDevice(text, f, t, m => { status.textContent = m; }); how = 'on your device (private)'; } catch (e) { console.warn('on-device translation failed', e); result = null; }
+      if (result === null) {
+        if (!consent.input.checked) { status.textContent = 'On-device translation is not available in this browser (it needs Chrome on a computer). To use the free online service, tick the agreement box above and press Translate again.'; return; }
+        if (text.length > 5000) { toast('Online translation is limited to 5,000 characters at a time'); status.textContent = 'Please load fewer pages (online limit 5,000 characters).'; return; }
+        result = await translateOnline(text, f, t, m => { status.textContent = m; }); how = 'online by MyMemory';
+      }
+    } catch (e) { status.style.whiteSpace = 'pre-wrap'; status.textContent = e.message || 'Translation failed'; return; }
+    finally { go.disabled = false; }
+    out.value = result; status.textContent = '✅ Translated ' + how + '. Machine translation can make mistakes.';
+    const cp = h('button', { className: 'btn-block', textContent: '📋 Copy' }); cp.onclick = async () => { try { await navigator.clipboard.writeText(result); toast('Copied'); } catch { out.select(); document.execCommand('copy'); toast('Copied'); } };
+    const sv = h('button', { className: 'btn-block', textContent: '⬇ Save as text file' }); sv.onclick = () => saveBlob(new Blob(['﻿' + result], { type: 'text/plain;charset=utf-8' }), baseName() + '-' + t + '.txt');
+    const sh = h('button', { className: 'btn-block', textContent: '📤 Share' }); sh.onclick = () => openShareDialog(new Blob(['﻿' + result], { type: 'text/plain;charset=utf-8' }), baseName() + '-' + t + '.txt', false);
+    btns.append(cp, sv, sh);
+  });
+  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Translate any page. Chrome on a computer translates privately on your device. On phones the free online service MyMemory is used, only if you agree below.' }),
+    frow('Pages', pages), load, src, frow('Language', from), frow('Language', to), consent.row, go, status, out, btns);
+}
+
+/* =====================================================================
+   4q. DRAG-TO-CROP: choose the part of the page to keep with the mouse or a finger
+       A box with handles sits on the page. Drag the box to move it, drag its corners or edges to resize it.
+       The percentages are kept relative to the page, so zooming does not break it.
+   ===================================================================== */
+const CR = { on: false, page: 1, l: 0.08, t: 0.08, r: 0.92, b: 0.92, timer: 0, ov: null };
+const cropBar = h('div', { id: 'cropBar' }); cropBar.hidden = true; document.body.append(cropBar);
+function cropPaint() {
+  if (!CR.ov) return;
+  const bx = CR.ov.querySelector('.cropBox'); if (!bx) return;
+  bx.style.left = CR.l * 100 + '%'; bx.style.top = CR.t * 100 + '%'; bx.style.width = (CR.r - CR.l) * 100 + '%'; bx.style.height = (CR.b - CR.t) * 100 + '%';
+  const p = S.pages[CR.page - 1], vp = p && p.page ? viewportFor(p, 1) : null;
+  const lab = CR.ov.querySelector('.cropInfo');
+  if (lab && vp) lab.textContent = Math.round((CR.r - CR.l) * vp.width / 72 * 25.4) + ' × ' + Math.round((CR.b - CR.t) * vp.height / 72 * 25.4) + ' mm';
+}
+function cropAttach() {                              // (re)build the overlay on the chosen page
+  const p = S.pages[CR.page - 1]; if (!p || !p.el) return;
+  if (CR.ov && CR.ov.isConnected && CR.ov.parentNode === p.el) return;
+  if (CR.ov) CR.ov.remove();
+  const ov = h('div', { className: 'cropOverlay' }), area = h('div', { className: 'cropArea' }), bx = h('div', { className: 'cropBox' }); area.append(bx); ov.append(area); CR.ov = ov;
+  bx.append(h('div', { className: 'cropInfo' }));
+  const HANDLES = [['nw', 0, 0], ['n', .5, 0], ['ne', 1, 0], ['e', 1, .5], ['se', 1, 1], ['s', .5, 1], ['sw', 0, 1], ['w', 0, .5]];
+  HANDLES.forEach(([id, x, y]) => { const hd = h('div', { className: 'cropH' }); hd.dataset.h = id; hd.style.left = x * 100 + '%'; hd.style.top = y * 100 + '%'; bx.append(hd); });
+  bx.addEventListener('pointerdown', e => {
+    const mode = e.target.dataset && e.target.dataset.h ? e.target.dataset.h : 'move';
+    const rect = p.el.getBoundingClientRect(), W = rect.width || 1, H = rect.height || 1, sx = e.clientX, sy = e.clientY, s0 = { l: CR.l, t: CR.t, r: CR.r, b: CR.b }, MIN = 0.04;
+    e.preventDefault(); try { bx.setPointerCapture(e.pointerId); } catch {}
+    const move = ev => {
+      const dx = (ev.clientX - sx) / W, dy = (ev.clientY - sy) / H, c = (v, a, b2) => Math.min(b2, Math.max(a, v));
+      let { l, t, r, b } = s0;
+      if (mode === 'move') { const w = r - l, hh = b - t; l = c(l + dx, 0, 1 - w); t = c(t + dy, 0, 1 - hh); r = l + w; b = t + hh; }
+      else {
+        if (mode.includes('w')) l = c(l + dx, 0, r - MIN); if (mode.includes('e')) r = c(r + dx, l + MIN, 1);
+        if (mode.includes('n')) t = c(t + dy, 0, b - MIN); if (mode.includes('s')) b = c(b + dy, t + MIN, 1);
+      }
+      CR.l = l; CR.t = t; CR.r = r; CR.b = b; cropPaint();
+    };
+    const up = () => { bx.removeEventListener('pointermove', move); bx.removeEventListener('pointerup', up); bx.removeEventListener('pointercancel', up); };
+    bx.addEventListener('pointermove', move); bx.addEventListener('pointerup', up); bx.addEventListener('pointercancel', up);
+  });
+  p.el.append(ov); cropPaint();
+}
+async function cropAuto() {
+  const page = await pgOf(CR.page), vp = viewportFor(S.pages[CR.page - 1], 1), r = await autoTrimRect(page, 8);
+  if (!r) { toast('This page looks empty'); return; }
+  const a = vp.convertToViewportPoint(r[0], r[1]), b = vp.convertToViewportPoint(r[2], r[3]);
+  CR.l = Math.max(0, Math.min(a[0], b[0]) / vp.width); CR.r = Math.min(1, Math.max(a[0], b[0]) / vp.width);
+  CR.t = Math.max(0, Math.min(a[1], b[1]) / vp.height); CR.b = Math.min(1, Math.max(a[1], b[1]) / vp.height); cropPaint();
+}
+function endCrop() { CR.on = false; clearInterval(CR.timer); if (CR.ov) CR.ov.remove(); CR.ov = null; cropBar.hidden = true; document.body.classList.remove('cropping'); }
+function startCrop() {
+  if (!pdfNeeded()) return;
+  closeTools(); if (!markBar.hidden) closeMarkBar(); if (!ttsBar.hidden) closeTts();
+  CR.on = true; CR.page = S.current; CR.l = CR.t = 0.08; CR.r = CR.b = 0.92; goToPage(CR.page);
+  document.body.classList.add('cropping'); cropAttach();
+  CR.timer = setInterval(() => { if (CR.on) cropAttach(); }, 600);
+  const scope = h('select', { title: 'Which pages' }, opt('this', 'This page only'), opt('all', 'All pages (same part)'), opt('range', 'Pages…')), rng = h('input', { type: 'text', placeholder: 'e.g. 1-3,5', maxLength: 40, hidden: true });
+  scope.onchange = () => { rng.hidden = scope.value !== 'range'; };
+  const bt = (txt, tip, fn, cls) => { const b = h('button', { type: 'button', className: 'mt ' + (cls || ''), textContent: txt, title: tip }); b.setAttribute('aria-label', tip); b.onclick = fn; return b; };
+  const info = h('div', { className: 'tstat muted', textContent: 'Drag the box to move it; drag the round handles to resize. Scroll outside the box to change page.' });
+  const apply = bt('✓ Crop', 'Crop the pages', async () => {
+    const sel = scope.value === 'this' ? [CR.page] : scope.value === 'all' ? Array.from({ length: S.numPages }, (_, i) => i + 1) : parseRange(rng.value, S.numPages);
+    if (!sel || !sel.length) { toast('Invalid page range (document has ' + S.numPages + ' pages)'); return; }
+    const frac = { l: CR.l, t: CR.t, r: CR.r, b: CR.b };
+    await guarded(async () => {
+      showLoading(true, 'Cropping…'); await loadLib('pdflib');
+      const { doc } = await prepareDoc(), pages = doc.getPages();
+      for (const n of sel) {
+        const vp = viewportFor(S.pages[n - 1], 1), r = rectToPdf(vp, [frac.l * vp.width, frac.t * vp.height, frac.r * vp.width, frac.b * vp.height]), mb = pages[n - 1].getMediaBox();
+        const x1 = Math.max(r[0], mb.x), y1 = Math.max(r[1], mb.y), x2 = Math.min(r[2], mb.x + mb.width), y2 = Math.min(r[3], mb.y + mb.height);
+        if (x2 - x1 > 10 && y2 - y1 > 10) pages[n - 1].setCropBox(x1, y1, x2 - x1, y2 - y1);
+      }
+      const bytes = await doc.save(); endCrop(); showLoading(false);
+      openTools(); toolTitle.textContent = 'Crop pages';
+      toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: '✅ Cropped ' + sel.length + ' page(s).' }), resultBox(bytes, baseName() + '-cropped.pdf', 'Cropping hides the outside area but keeps it inside the file. For private content use Redact instead.'));
+    })();
+  }, 'done');
+  cropBar.replaceChildren(h('div', { className: 'mrow' }, bt('⛶ Auto fit', 'Fit the box around the content', guarded(cropAuto)), bt('↺ Reset', 'Reset the box', () => { CR.l = CR.t = 0.08; CR.r = CR.b = 0.92; cropPaint(); })),
+    h('div', { className: 'mrow' }, scope, rng), h('div', { className: 'mrow' }, bt('✕ Cancel', 'Cancel cropping', endCrop), apply), info);
+  cropBar.hidden = false;
+}
+
+/* =====================================================================
    5. SEARCH  (whole document, highlights, next/previous)
    ===================================================================== */
 let searchToken = 0;
 
 async function pageStrings(n) {
   if (!S.pageStr[n]) {
-    const tc = await S.pages[n - 1].page.getTextContent();
+    const tc = await (await pgOf(n)).getTextContent();
     S.pageStr[n] = tc.items.filter(i => typeof i.str === 'string').map(i => i.str);
     if (!S.pageStr[n].some(s => s.trim()) && S.ocr[n] && S.rotation === 0) S.pageStr[n] = S.ocr[n].words.map(w => w.t);
   }
@@ -4633,6 +5051,7 @@ function toggleFullscreen() {
   else document.exitFullscreen();
 }
 function saveBlob(blob, filename) {
+  try { showShareChip(blob, safeFileName(filename)); } catch {}
   const url = URL.createObjectURL(blob);
   const a = h('a', { href: url, download: safeFileName(filename) });
   document.body.append(a); a.click(); a.remove();
@@ -4715,6 +5134,7 @@ window.addEventListener('keydown', e => {
   const mod = e.ctrlKey || e.metaKey;
   if (e.key === 'Escape') {
     if (!$('welcome').hidden) hideWelcome();
+    else if (CR.on) endCrop();
     else if (!markBar.hidden) { if (MK.sel) { MK.sel = null; hideMarkPop(); refreshAllMarks(); } else closeMarkBar(); }
     else if (!ttsBar.hidden) closeTts();
     else if (!$('toolModal').hidden) closeTools();
@@ -4757,6 +5177,7 @@ $('btnPrev').disabled = $('btnNext').disabled = true;
 /* ---- PWA: install button, offline support, "open with" on desktop ---- */
 let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('btnInstall').hidden = false; });
+$('btnTranslate').onclick = () => { if (!pdfNeeded()) return; openTools(); toolTranslate(); };
 addEventListener('appinstalled', () => { installEvt = null; $('btnInstall').hidden = true; toast('App installed'); });
 $('btnInstall').onclick = async () => {
   if (!installEvt) return;

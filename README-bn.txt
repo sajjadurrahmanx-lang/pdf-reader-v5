@@ -106,3 +106,19 @@ PDF Reader — ফোনে ইনস্টল করার নিয়ম (স
 📐 Straighten crooked / bent scans: এখন "Tilt + bent/wavy lines" মেথড আছে (রসিদের ছবি, কুঁচকানো পাতা)। PDF বা ছবির ফাইল দুটোতেই চলে; Images → PDF-এও অপশন আছে।
 📲 অন্য অ্যাপ থেকে PDF পাঠানো: অ্যাপ ইনস্টল করার পর (https হোস্টিং লাগবে) ফোনে ফাইল ম্যানেজার/WhatsApp-এ PDF-এর "Share/শেয়ার" চাপলে তালিকায় "PDF Reader" আসবে। কম্পিউটারে (Chrome/Edge) ইনস্টল করলে PDF-এ ডান-ক্লিক → Open with → PDF Reader।
 সতর্কতা: অ্যান্ড্রয়েডে Chrome PWA-কে "Open with" তালিকায় PDF-হ্যান্ডলার হিসেবে যোগ করতে দেয় না; তাই ফোনে "Share" পদ্ধতিই কাজ করবে। শেয়ার ফিচার চালু হতে অ্যাপ একবার আনইনস্টল করে নতুন করে ইনস্টল করতে হতে পারে।
+
+--- v13 ---
+📤 Share: প্রতিটি ফাইল সেভ করলেই নিচে "Share" বাটন আসে; ওপরের টুলবারেও 📤 আছে। ফোনে Gmail/WhatsApp/Telegram বেছে সেখানে ব্যক্তি নির্বাচন করা যায় (ফাইল নিজে থেকে জোড়া লাগে)। ইমেইল/WhatsApp নম্বর লিখে চ্যাট খোলার অপশনও আছে, কিন্তু ওই লিংকে ফাইল জোড়া যায় না, নিজে attach করতে হয়।
+🌐 Translate: Chrome (কম্পিউটার) এ ডিভাইসেই অনুবাদ (প্রাইভেট)। ফোনে ফ্রি অনলাইন সার্ভিস MyMemory, শুধু আপনি সম্মতি টিক দিলে; দৈনিক সীমা আছে।
+🔒 পাসওয়ার্ডওয়ালা PDF-এ কোনো টুল চালালে এখন এক ট্যাপে আনলক-কপি বানানোর প্রস্তাব আসে।
+
+--- v14 ---
+1) Bangla Read aloud: Bangla text ke aager cheye bhalo kore pore (shor-borno ঠিক kora, Bangla/English alada voice-e pora). Tool-e "Test Bengali voice" button ache. Phone/PC-te Bangla voice install thaka lage (Android: Speech Services by Google -> Bangla; Windows: Settings > Speech > Bangla voice).
+2) Bakano/tilt page (receipt photo) ekhon Automatic-e (3 bar porjonto) sojha hoy - Images->PDF o Straighten tool-er default.
+3) Crop: ekhon page-er upor mouse/angul diye box tene boro-choto kora jay (Crop tool -> "Choose the area on the page"). Auto fit, This page / All pages / Range ache.
+
+--- v15 ---
+PDF -> Word ekhon table soho: PDF-er table Word-er asol table hoy, lekha-r size o heading thake. Page range, "Plain text only" mode-o ache. Scanned page-e age OCR chalate hobe.
+
+--- v16 (audit) ---
+Audit-e pawa somossha fix: (1) page rotate kora thakle Crop box vul jayga-y boshto; (2) vinno file khulle crop mode atke thakto; (3) file-er naame RTL/look-alike character (fdp.exe spoof) o ".pdf" matro naam handle; lomba naamer extension hariye jeto; (4) Straighten tool poriskar digital page-o chobi baniye file boro (52MB) kore dito - ekhon shudhu asol bakano page-i thik kore; (5) offline-e SW fetch error handle; (6) crop handle page-er kinaray kete jeto; (7) chhoto accessibility/dead code cleanup.

@@ -3,7 +3,7 @@
    - Libraries from cdn.jsdelivr.net (pinned versions, so they never change): cache first.
    KEEP the CDN list below in sync with the library URLs used in index.html.
    To publish an update, change VERSION so old caches are replaced. */
-const VERSION = 'v10';
+const VERSION = 'v14';
 const SHELL_CACHE = 'pdfr-shell-' + VERSION;
 const CDN_CACHE = 'pdfr-cdn-' + VERSION;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
@@ -68,9 +68,11 @@ async function cacheFirst(req) {
   const cache = await caches.open(CDN_CACHE);
   const hit = await cache.match(req);
   if (hit) return hit;
-  const res = await fetch(req);
-  if (res.ok) cache.put(req, res.clone());              // opaque (unknown status) responses are not kept
-  return res;
+  try {
+    const res = await fetch(req);
+    if (res.ok) cache.put(req, res.clone());            // opaque (unknown status) responses are not kept
+    return res;
+  } catch (e) { return Response.error(); }
 }
 
 /* A PDF shared to the installed app from another app (Android share menu). The file is kept in a
