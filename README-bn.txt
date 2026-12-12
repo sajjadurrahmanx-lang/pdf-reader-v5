@@ -130,3 +130,6 @@ Install na ashle: Chrome-e site-ti kholar por 1-2 bar page reload korun; theek n
 --- v18 ---
 1) OCR kora (chobi/scan) page PDF->Word: ekhon protita line alada line, 11pt, A4 page-e jay (agey line gola mishe jeto, size ulta-palta hoto). Table shudhu 3+ row hole.
 2) Mobile "Open with": Android Chrome-e web app/PWA "Open with" list-e ashte pare na (shudhu laptop-e pare). Mobile-e: file manager/Drive/WhatsApp-e PDF-te "Share" chapun -> "PDF Reader" select korun (app install kora thakte hobe; manifest bodlale app abar install/update lage).
+
+--- v19 ---
+Design: toolbar button o Tools menu ekhon Android app-icon-er moto - sada rounded box, bhitore rongin icon, niche naam (Tools menu 3/4 column grid). Description hover/long-press-e ar screen reader-e thake.
