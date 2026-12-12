@@ -122,3 +122,7 @@ PDF -> Word ekhon table soho: PDF-er table Word-er asol table hoy, lekha-r size 
 
 --- v16 (audit) ---
 Audit-e pawa somossha fix: (1) page rotate kora thakle Crop box vul jayga-y boshto; (2) vinno file khulle crop mode atke thakto; (3) file-er naame RTL/look-alike character (fdp.exe spoof) o ".pdf" matro naam handle; lomba naamer extension hariye jeto; (4) Straighten tool poriskar digital page-o chobi baniye file boro (52MB) kore dito - ekhon shudhu asol bakano page-i thik kore; (5) offline-e SW fetch error handle; (6) crop handle page-er kinaray kete jeto; (7) chhoto accessibility/dead code cleanup.
+
+--- v17 (install fix) ---
+Install menu na ashar karon: pdf.js CDN-theke load na hole (net slow/block) app-er main script pore-i crash korto, tai install button o offline (service worker) setup-i chalu hoto na. Ekhon app CDN chhara-o chalu hoy, file kholar somoy pdf.js abar load kore, ar Install button shob somoy dekhay (browser prompt na dile ⋮ menu theke "Install app" bole dey).
+Install na ashle: Chrome-e site-ti kholar por 1-2 bar page reload korun; theek na hole ⋮ menu -> "Install app" / "Add to Home screen".

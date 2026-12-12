@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-wD/7g0mJZEs0xPmKeBJCfS2+w9A8G60Znp8hEm8Cb3M=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-kZcOOTe1R4NLtjVlmrMSCENmY3aiuBrLN/8On7zpWrc=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -550,7 +550,13 @@ body:has(#cropBar:not([hidden])) #toast{bottom:190px}
    ===================================================================== */
 const PDFJS_VER = '3.11.174';
 const CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_VER;
-pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + '/build/pdf.worker.min.js';
+// The PDF engine is a separate script. If it did not load (slow network, blocked CDN), the rest of the app must still start
+// (install button, offline support), and the engine is fetched again when a file is opened.
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + '/build/pdf.worker.min.js';
+async function needPdfjs() {
+  if (!window.pdfjsLib) await loadLib('pdfjs');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + '/build/pdf.worker.min.js';
+}
 
 const CSS_UNITS = 96 / 72;                     // PDF points -> CSS px (zoom 100%)
 const ZOOM_MIN = 0.25, ZOOM_MAX = 5;
@@ -848,6 +854,7 @@ async function openData(data, name) {
   hideWelcome(); if (typeof endCrop === 'function') endCrop();
   showLoading(true, 'Opening…');
   try {
+    await needPdfjs();
     const oldPdf = S.pdf;                       // keep the current document until the new one has opened
     const task = pdfjsLib.getDocument({
       data: data.slice(), cMapUrl: CDN + '/cmaps/', cMapPacked: true, standardFontDataUrl: CDN + '/standard_fonts/',
@@ -1336,7 +1343,8 @@ const LIBS = {
   // docx 8.x/9.x ship their browser build under other names; 7.5.0 has a plain browser file at build/index.js
   docx:    [['https://cdn.jsdelivr.net/npm/docx@7.5.0/build/index.js', 'https://cdn.jsdelivr.net/npm/docx@9.8.1/dist/index.umd.cjs'], 'docx'],
   mammoth: ['https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js', 'mammoth'],
-  tesseract: ['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', 'Tesseract']
+  tesseract: ['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', 'Tesseract'],
+  pdfjs:   [CDN + '/build/pdf.min.js', 'pdfjsLib']
 };
 const libLoads = {};
 function loadLib(name) {
@@ -3838,6 +3846,7 @@ function resultBox(bytes, name, note) {            // download + open buttons fo
   return h('div', {}, dl, op, note ? h('div', { className: 'tool-hint', textContent: note }) : '');
 }
 async function openPdfjsBytes(bytes) {
+  await needPdfjs();
   const task = pdfjsLib.getDocument({ data: bytes.slice(), cMapUrl: CDN + '/cmaps/', cMapPacked: true, standardFontDataUrl: CDN + '/standard_fonts/', isEvalSupported: false, enableXfa: false });
   const doc = await task.promise; doc.__task = task; return doc;
 }
@@ -5176,12 +5185,18 @@ $('btnPrev').disabled = $('btnNext').disabled = true;
 
 /* ---- PWA: install button, offline support, "open with" on desktop ---- */
 let installEvt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (!isStandalone()) $('btnInstall').hidden = false;           // always offer a way to install; the button explains what to do if the browser has not offered it
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('btnInstall').hidden = false; });
 $('btnTranslate').onclick = () => { if (!pdfNeeded()) return; openTools(); toolTranslate(); };
 addEventListener('appinstalled', () => { installEvt = null; $('btnInstall').hidden = true; toast('App installed'); });
 $('btnInstall').onclick = async () => {
-  if (!installEvt) return;
-  const ev = installEvt; installEvt = null; $('btnInstall').hidden = true;
+  if (!installEvt) {                                  // the browser has not offered the install prompt (yet)
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    toast(ios ? 'Tap Share, then "Add to Home Screen".' : 'Open the browser menu (⋮) and choose "Install app" or "Add to Home screen".');
+    return;
+  }
+  const ev = installEvt; installEvt = null;
   try { await ev.prompt(); } catch {}
 };
 // service workers only run on https (or localhost), never on a file:// page
