@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-bwLIdUHoxsfRj/IOJIlDCmJ2IXGnpZo1Qd9jgRTSdq0=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-PsBf6P6B0T0gOFo3nbczQEHsEqMqf81QwySUlUoNrzU=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -517,6 +517,8 @@ body.editing .page{cursor:text}
 .toolbar .btn .hide-sm{color:#2d2a55;font-size:13px;font-weight:600}
 #btnSidebar{color:#6d4aff}#btnPrev,#btnNext{color:#3b82f6}#btnZoomOut{color:#ef4444}#btnZoomIn{color:#10b981}#btnRotate{color:#f59e0b}#btnBookmark{color:#f59e0b}
 #btnMark{color:#e11d8f}#btnFull{color:#0ea5e9}#btnDownload{color:#16a34a}
+.tsearch{width:100%;box-sizing:border-box;padding:12px 14px;font-size:16px;border:1px solid var(--bd,#8886);border-radius:12px;background:var(--bg2,transparent);color:inherit;margin:2px 0 8px}
+.tile[hidden]{display:none}
 .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;padding:6px 2px 10px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;min-width:0}
 .tile .ti{width:64px;height:64px;border-radius:19px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:33px;line-height:1;
@@ -1548,6 +1550,7 @@ function backBtn() {
   return b;
 }
 
+const APP_VERSION = 'v26 · 13 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1570,7 +1573,9 @@ function toolHome() {
     ['📉', 'Compress PDF', 'Make the file smaller for email or WhatsApp', toolCompress, true],
     ['🔐', 'Protect with password', 'Lock the PDF with strong AES-256 encryption', toolProtect, true],
     ['🔓', 'Unlock (remove password)', 'Make a copy that needs no password', toolUnlock, true],
-    ['🧾', 'Invoice maker', 'Fill in a visual invoice: load, save, highlight, print or create the PDF', toolInvoice, false],
+    ['🧾', 'Invoice maker', 'Fill in a visual invoice: load, save, highlight, print or create the PDF', () => toolInvoice('visual'), false, 'bill receipt ইনভয়েস বিল'],
+    ['🪜', 'Invoice – Step by step', 'Answer simple questions one at a time: who for, what, tax, payment', () => toolInvoice('wizard'), false, 'wizard guided bill ইনভয়েস ধাপে ধাপে'],
+    ['📋', 'Invoice – Form', 'Fill in an invoice as a form with all fields: seller, buyer, items, taxes, payment', () => toolInvoice('form'), false, 'bill fields ইনভয়েস ফর্ম'],
     ['📝', 'Create PDF', 'Make a new PDF: blank, lined, grid, or type your text', toolCreatePdf, false],
     ['✏️', 'Edit PDF', 'Change text, add text and pictures, stamps, make edits permanent', toolEditPdf, true],
     ['🔢', 'Page numbers', 'Add numbers like Word: choose the place and style (1 2 3, a b c, I II III, ১ ২ ৩)', toolPageNum, true],
@@ -1580,14 +1585,27 @@ function toolHome() {
     ['⬛', 'Redact (black out)', 'Permanently hide names, numbers or any area', toolRedact, true],
     ['🏞', 'Extract images', 'Save the pictures inside the PDF as files (ZIP)', toolExtractImages, true]
   ];
+  const tq = h('input', { type: 'search', className: 'tsearch', placeholder: '🔍 Search tools…  (e.g. invoice, merge, ocr)', autocomplete: 'off', spellcheck: false });
+  tq.setAttribute('aria-label', 'Search tools');
+  const tnone = h('div', { className: 'tool-hint', textContent: 'No tool found. Try another word.', hidden: true });
+  tq.oninput = () => {
+    const q = tq.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
+    toolBody.querySelectorAll('.tile').forEach(b => { const ok = q.every(w => b.dataset.k.includes(w)); b.hidden = !ok; if (ok) n++; });
+    tnone.hidden = n > 0;
+  };
+  tq.onkeydown = e => { if (e.key === 'Escape' && tq.value) { tq.value = ''; tq.oninput(); e.stopPropagation(); } else if (e.key === 'Enter') { const f = [...toolBody.querySelectorAll('.tile')].find(b => !b.hidden); if (f) f.click(); } };
   toolBody.replaceChildren(
-    h('div', { className: 'tgrid' }, ...defs.map(([icon, title, desc, fn, needPdf]) => {
-      const b = h('button', { className: 'tile' + (needPdf && !S.pdf ? ' off' : ''), title: desc },
+    tq, tnone,
+    h('div', { className: 'tgrid' }, ...defs.map(([icon, title, desc, fn, needPdf, kw]) => {
+      const b = h('button', { className: 'tile' + (needPdf && !S.pdf ? ' off' : ''), title: desc });
+      b.dataset.k = (title + ' ' + desc + ' ' + (kw || '')).toLowerCase();
+      b.append(
         h('span', { className: 'ti', textContent: icon }), h('span', { className: 'tl', textContent: title }));
       b.setAttribute('aria-label', title + '. ' + desc);
       b.onclick = () => { if (needPdf && !S.pdf) { toast('Open a PDF first'); return; } fn(); };
       return b;
     })),
+    h('div', { className: 'tool-hint', textContent: 'Version ' + APP_VERSION + '  (if this is not the newest, close all tabs of this app and open it again)' }),
     h('div', { className: 'tool-hint', textContent: '🔒 Everything is converted on your device. Nothing is uploaded.' })
   );
 }
@@ -5784,8 +5802,9 @@ function invMiniDialog(title, ...kids) {
   dlg.append(h('div', { className: 'dlg-title', textContent: title }), ...kids); document.body.append(ov); return { ov, dlg, close };
 }
 
-function toolInvoice() {
+function toolInvoice(forceMode) {
   closeTools();
+  if (['visual', 'wizard', 'form'].includes(forceMode)) { Store.set('invMode', forceMode); if ($('invOv')) { return; } }
   if ($('invOv')) return;
   let set = invCleanSet(Store.get('invSet', {})), hl = Store.get('invHl', false) === true, mode = ['visual', 'wizard', 'form'].includes(Store.get('invMode')) ? Store.get('invMode') : 'visual', wz = 0, inv;
   const live = [];                                   // functions that refresh computed numbers on screen
@@ -6467,7 +6486,8 @@ $('btnInstall').onclick = async () => {
 };
 // service workers only run on https (or localhost), never on a file:// page
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(err => console.warn('Offline support unavailable:', err)));
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => { try { reg.update(); } catch {} }).catch(err => console.warn('Offline support unavailable:', err)));
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { try { toast('A new version was installed. Reload the page to use it.'); } catch {} });
 }
 if (/[?&]shared=1\b/.test(location.search) && 'caches' in window) {   // a PDF shared to the app from another app (Android share menu)
   (async () => {

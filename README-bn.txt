@@ -155,3 +155,8 @@ Page numbers: toolbar-e 🔢 button ar Tools-e "Page numbers". Jaygа (6ta: upor
 
 --- v25 ---
 - Invoice maker: ekhon 3 mode: Step by step (6 dhap), Visual, Form (shob details). Shudhu Business / Private person. Per-item tax, tax included/none, allowance/charge, payment method (bKash/bank), delivery address, Bangla PDF labels, customer autocomplete, apnar details mone rakhe, auto invoice number.
+
+--- v25b ---
+- Tools menu er niche "Version v25" dekhay; sw.js index.html ke HTTP cache bypass kore.
+
+[v26] Tools menu e search box (tool-er naam/bortona likhe filter hoy). Invoice er alada duto tile: "Invoice – Step by step" ar "Invoice – Form".
