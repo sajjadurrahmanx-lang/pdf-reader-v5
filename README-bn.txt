@@ -149,3 +149,6 @@ Page numbers: toolbar-e 🔢 button ar Tools-e "Page numbers". Jaygа (6ta: upor
 
 --- v23 ---
 - Invoice maker (Tools → 🧾): visual invoice with Load, Save, Highlight, Print, Create PDF, Settings (paper, margins, colours, currency, tax name). Logo, Bangla text, auto totals (discount, tax, shipping, paid, balance), multi-page.
+
+--- v24 ---
+- Dialog gulo ekhon sorano jay: title dhore drag, ba ◀▲▼▶ diye dock, 👁 see-through, ◎ ba double-tap diye middle e ferot. Position mone thake.

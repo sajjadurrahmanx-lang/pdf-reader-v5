@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-Ew9lb2dIPHGboKZO8KdpXL+Nk05fE5CgKIXkWPclyZE=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-SjCBTTR5a8iZs5tLNbgSjAfnom34Ff+6EPUhv3RFDX0=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -283,6 +283,17 @@ body.dragging #viewerContainer{outline:3px dashed var(--accent);outline-offset:-
 .invSw{display:flex;gap:8px;flex-wrap:wrap}.invSw button{width:38px;height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #8885;cursor:pointer}
 .invLi{display:flex;gap:6px;align-items:center}.invLi .btn-block{flex:1;text-align:left}.invLi .del{border:0;background:transparent;font-size:18px;cursor:pointer;min-width:44px;min-height:44px}
 @media (max-width:520px){.invRow{grid-template-columns:1fr 1fr 1fr 28px}.invRow.hd{display:none}.invRow textarea{grid-column:1/-1}.invRow .cv{align-self:center}.invMeta input{font-size:12px;padding:3px 0}.invParties{gap:8px}.invPaper{font-size:13px}.invPaper input.invTitle{font-size:20px}.invb .bt{font-size:13px}}
+
+
+/* ---------- movable dialogs ---------- */
+.mvHandle{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.mvHandle:active{cursor:grabbing}
+.mvbar{display:inline-flex;gap:2px;align-items:center}
+.mvb{border:0;background:transparent;color:var(--muted);border-radius:8px;min-width:30px;height:30px;font-size:14px;cursor:pointer;padding:0 4px}
+.mvb:hover{background:var(--accent-soft);color:var(--text)}
+@media (max-width:699px){.mvb.sideonly{display:none}}
+.modal.free{background:transparent!important;backdrop-filter:none!important;pointer-events:none;padding:0}
+.modal.free .dlg{position:fixed;margin:0;pointer-events:auto;animation:none;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.45),0 0 0 1px var(--border);transition:opacity .15s}
 
 /* ---------- v8 look: colourful theme, big buttons, smooth motion ---------- */
 :root{
@@ -5847,6 +5858,65 @@ function toolInvoice() {
   build(); setTimeout(growAll, 60);
   try { let rw = 0; new ResizeObserver(() => { const w = paper.clientWidth; if (w !== rw) { rw = w; growAll(); } }).observe(paper); } catch {}
 }
+
+/* =====================================================================
+   4w. MOVABLE DIALOGS  (drag by the title, dock to a side, see-through, remembered)
+   ===================================================================== */
+const DLGPOS = { get: k => { const o = Store.get('dlgpos', {}); return o && typeof o === 'object' ? o[k] : null; }, set(k, v) { const o = Store.get('dlgpos', {}); const n = (o && typeof o === 'object') ? o : {}; if (v) n[k] = v; else delete n[k]; const ks = Object.keys(n); if (ks.length > 40) delete n[ks[0]]; Store.set('dlgpos', n); } };
+function initMovable(modal) {
+  if (modal.__mv || modal.id === 'invOv') return;
+  const dlg = modal.querySelector('.dlg'); if (!dlg) return;
+  modal.__mv = true;
+  const head = dlg.querySelector('.dlg-head') || dlg.querySelector('.dlg-title'); if (!head) return;
+  const key = modal.id || ('m:' + String((dlg.querySelector('.dlg-title') || {}).textContent || '').slice(0, 30));
+  const dockable = !!dlg.querySelector('.dlg-head');
+  head.classList.add('mvHandle'); head.title = 'Drag to move. Double-tap to put back in the middle.';
+  const margin = 8, vw = () => document.documentElement.clientWidth, vh = () => window.innerHeight;
+  const clampPos = (x, y, w) => [Math.min(Math.max(x, 60 - w), vw() - 60), Math.min(Math.max(y, 0), vh() - 44)];
+  const free = () => { modal.classList.add('free'); };
+  const clearInline = () => { ['left', 'top', 'right', 'bottom', 'width', 'maxHeight'].forEach(p => dlg.style[p] = ''); };
+  const reset = () => { modal.classList.remove('free', 'seethru'); clearInline(); dlg.style.opacity = ''; DLGPOS.set(key, null); };
+  const place = (x, y, w) => { free(); const [cx, cy] = clampPos(x, y, w); dlg.style.left = cx + 'px'; dlg.style.top = cy + 'px'; dlg.style.right = 'auto'; dlg.style.bottom = 'auto'; dlg.style.width = w + 'px'; dlg.style.maxHeight = Math.max(160, vh() - cy - margin) + 'px'; return [cx, cy]; };
+  const dock = (where, keep) => {
+    free(); clearInline(); const w = vw(), narrow = w < 700, fullW = Math.min(w - 2 * margin, 760), sideW = Math.min(440, Math.max(300, Math.round(w * 0.42)));
+    dlg.style.right = 'auto'; dlg.style.bottom = 'auto';
+    if (where === 'left') { dlg.style.left = margin + 'px'; dlg.style.top = margin + 'px'; dlg.style.width = sideW + 'px'; dlg.style.maxHeight = (vh() - 2 * margin) + 'px'; }
+    else if (where === 'right') { dlg.style.left = (w - sideW - margin) + 'px'; dlg.style.top = margin + 'px'; dlg.style.width = sideW + 'px'; dlg.style.maxHeight = (vh() - 2 * margin) + 'px'; }
+    else if (where === 'top') { dlg.style.left = Math.round((w - fullW) / 2) + 'px'; dlg.style.top = margin + 'px'; dlg.style.width = fullW + 'px'; dlg.style.maxHeight = Math.round(vh() * (narrow ? 0.42 : 0.5)) + 'px'; }
+    else { dlg.style.left = Math.round((w - fullW) / 2) + 'px'; dlg.style.top = 'auto'; dlg.style.bottom = margin + 'px'; dlg.style.width = fullW + 'px'; dlg.style.maxHeight = Math.round(vh() * (narrow ? 0.42 : 0.5)) + 'px'; }
+    if (!keep) { const old = DLGPOS.get(key); DLGPOS.set(key, { m: where, o: old && old.o ? 1 : 0 }); }
+  };
+  if (dockable) {
+    const bar = h('span', { className: 'mvbar' });
+    const mk = (txt, title, fn, cls) => { const b = h('button', { type: 'button', className: 'mvb ' + (cls || ''), textContent: txt, title, 'aria-label': title }); b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
+    bar.append(mk('◀', 'Move to the left', () => dock('left'), 'sideonly'), mk('▲', 'Move to the top', () => dock('top')), mk('▼', 'Move to the bottom', () => dock('bottom')), mk('▶', 'Move to the right', () => dock('right'), 'sideonly'),
+      mk('👁', 'See-through (look at the page behind)', () => { const on = dlg.style.opacity !== '0.5'; dlg.style.opacity = on ? '0.5' : ''; const sv = DLGPOS.get(key); if (sv) { sv.o = on ? 1 : 0; DLGPOS.set(key, sv); } }), mk('◎', 'Back to the middle', reset));
+    const close = head.querySelector('button[title="Close"], #toolClose, .btn:last-child'); close ? head.insertBefore(bar, close) : head.append(bar);
+  }
+  let drag = null;
+  head.addEventListener('pointerdown', e => {
+    if (e.button > 0 || e.target.closest('button,input,select,textarea,a,label')) return;
+    const r = dlg.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, id: e.pointerId };
+    place(r.left, r.top, r.width); head.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  head.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; place(e.clientX - drag.dx, e.clientY - drag.dy, drag.w); });
+  const end = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; const r = dlg.getBoundingClientRect(); DLGPOS.set(key, { m: 'free', x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), o: dlg.style.opacity ? 1 : 0 }); };
+  head.addEventListener('pointerup', end); head.addEventListener('pointercancel', end);
+  head.addEventListener('dblclick', e => { if (!e.target.closest('button')) reset(); });
+  const restore = () => {
+    const sv = DLGPOS.get(key); if (!sv || typeof sv !== 'object') return;
+    if (sv.m === 'free' && Number.isFinite(sv.x) && Number.isFinite(sv.y) && Number.isFinite(sv.w)) place(sv.x, sv.y, Math.min(sv.w, vw() - 2 * margin));
+    else if (['left', 'right', 'top', 'bottom'].includes(sv.m)) dock(sv.m, true);
+    if (sv.o) dlg.style.opacity = '0.5';
+  };
+  restore();
+  addEventListener('resize', () => { if (modal.classList.contains('free')) restore(); });
+}
+function initAllMovable() {
+  document.querySelectorAll('.modal').forEach(initMovable);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('modal')) initMovable(n); }))).observe(document.body, { childList: true });
+}
+initAllMovable();
 
 /* =====================================================================
    5. SEARCH  (whole document, highlights, next/previous)
