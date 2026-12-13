@@ -146,3 +146,6 @@ Page numbers: toolbar-e 🔢 button ar Tools-e "Page numbers". Jaygа (6ta: upor
 
 --- v22 ---
 - Share button (📤): ekhon age jiggesh kore: shudhu ei page / chosen pages / pura PDF, ar comments-signature soho kina. Receiver normal PDF pay, nijer reader e comment/sign kore ferot pathate pare.
+
+--- v23 ---
+- Invoice maker (Tools → 🧾): visual invoice with Load, Save, Highlight, Print, Create PDF, Settings (paper, margins, colours, currency, tax name). Logo, Bangla text, auto totals (discount, tax, shipping, paid, balance), multi-page.
