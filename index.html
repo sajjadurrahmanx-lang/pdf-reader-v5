@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-PsBf6P6B0T0gOFo3nbczQEHsEqMqf81QwySUlUoNrzU=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-mJdM4ytBHQGPRXzkRRkM5Ja4UXb3yEwlMH8/ffknhME=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -247,8 +247,8 @@ body.dragging #viewerContainer{outline:3px dashed var(--accent);outline-offset:-
 
 
 /* ---------- invoice maker ---------- */
-#invOv{z-index:70}
-#invOv .invdlg{width:min(940px,100%);height:min(96dvh,1100px);max-height:96dvh;display:flex;flex-direction:column;gap:8px;padding:12px;overflow:hidden}
+#invOv,#dcOv{z-index:70}
+#invOv .invdlg,#dcOv .invdlg{width:min(940px,100%);height:min(96dvh,1100px);max-height:96dvh;display:flex;flex-direction:column;gap:8px;padding:12px;overflow:hidden}
 .invbar{display:flex;flex-wrap:wrap;gap:6px}
 .invb{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:12px;padding:6px 10px;font:inherit;font-weight:600;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px;flex:1 1 auto;justify-content:center}
 .invb[aria-pressed=true]{background:#fff2a8;color:#222;border-color:#d9b800}
@@ -331,7 +331,7 @@ textarea.fi{resize:vertical}
 .fsec{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .fsh{display:flex;gap:8px;align-items:center;font-size:17px;margin-bottom:6px}
 .fgo{width:100%;margin:6px 0 16px;min-height:48px}
-@media (max-width:720px){#invOv .invb{min-height:38px;padding:4px 8px}.invTab{min-height:36px}.wz,.frm{grid-template-columns:1fr}.wzSide{flex-direction:row;overflow:auto;padding:0}.wzSide .wzStep span:last-child{display:none}.wzStep.on span:last-child{display:inline}.fnav{display:none}.fjump{display:block}.fr{grid-template-columns:1fr}.fr>label{padding-top:0}.invTab .bt{font-size:13px}}
+@media (max-width:720px){#invOv .invb,#dcOv .invb{min-height:38px;padding:4px 8px}.invTab{min-height:36px}.wz,.frm{grid-template-columns:1fr}.wzSide{flex-direction:row;overflow:auto;padding:0}.wzSide .wzStep span:last-child{display:none}.wzStep.on span:last-child{display:inline}.fnav{display:none}.fjump{display:block}.fr{grid-template-columns:1fr}.fr>label{padding-top:0}.invTab .bt{font-size:13px}}
 
 /* ---------- movable dialogs ---------- */
 .mvHandle{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -519,6 +519,21 @@ body.editing .page{cursor:text}
 #btnMark{color:#e11d8f}#btnFull{color:#0ea5e9}#btnDownload{color:#16a34a}
 .tsearch{width:100%;box-sizing:border-box;padding:12px 14px;font-size:16px;border:1px solid var(--bd,#8886);border-radius:12px;background:var(--bg2,transparent);color:inherit;margin:2px 0 8px}
 .tile[hidden]{display:none}
+.dcStage{background:transparent!important;padding:0!important}
+.dcWrap{display:flex;flex-direction:column;gap:12px;padding:2px}
+.dcSec{border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:10px 12px}
+.dcSec h3{margin:0 0 8px;font-size:14px}
+.dcF{margin:8px 0}.dcF>label{display:block;color:var(--muted);font-size:13px;margin-bottom:3px}
+.dcSub{color:var(--muted);font-size:13px;margin:4px 0}
+.dcHd{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px}
+.dcRow{display:grid;grid-template-columns:24px 1fr 110px auto;gap:6px;align-items:start;margin:6px 0}
+.dcRow.pk{grid-template-columns:24px 90px 1fr 90px auto}
+.dcNo{color:var(--muted);padding-top:12px;text-align:center;font-size:13px}
+.dcAct{display:flex;gap:2px}.dcAct .btn{min-width:34px;padding:4px}
+.dcTot{font-weight:700;margin:8px 0}
+.dcChk{display:flex;gap:8px;align-items:center;margin:8px 0}
+@media (max-width:640px){.dcRow,.dcRow.pk{grid-template-columns:24px 1fr}.dcRow>*:not(.dcNo){grid-column:2}.dcHd{grid-auto-flow:row}}
+.dcSec textarea{height:auto;min-height:60px}
 .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;padding:6px 2px 10px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;min-width:0}
 .tile .ti{width:64px;height:64px;border-radius:19px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:33px;line-height:1;
@@ -1550,7 +1565,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v26 · 13 Dec 2026';
+const APP_VERSION = 'v27 · 14 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1576,6 +1591,7 @@ function toolHome() {
     ['🧾', 'Invoice maker', 'Fill in a visual invoice: load, save, highlight, print or create the PDF', () => toolInvoice('visual'), false, 'bill receipt ইনভয়েস বিল'],
     ['🪜', 'Invoice – Step by step', 'Answer simple questions one at a time: who for, what, tax, payment', () => toolInvoice('wizard'), false, 'wizard guided bill ইনভয়েস ধাপে ধাপে'],
     ['📋', 'Invoice – Form', 'Fill in an invoice as a form with all fields: seller, buyer, items, taxes, payment', () => toolInvoice('form'), false, 'bill fields ইনভয়েস ফর্ম'],
+    ['🚚', 'Delivery Challan', 'Make a delivery challan: goods list or packing list with weights, print or create the PDF', toolChallan, false, 'chalan challon delivery note packing list চালান ডেলিভারি'],
     ['📝', 'Create PDF', 'Make a new PDF: blank, lined, grid, or type your text', toolCreatePdf, false],
     ['✏️', 'Edit PDF', 'Change text, add text and pictures, stamps, make edits permanent', toolEditPdf, true],
     ['🔢', 'Page numbers', 'Add numbers like Word: choose the place and style (1 2 3, a b c, I II III, ১ ২ ৩)', toolPageNum, true],
@@ -6169,11 +6185,313 @@ function toolInvoice(forceMode) {
 }
 
 /* =====================================================================
+   4x. DELIVERY CHALLAN  (accessories list or packing list with weights; save, load, print, create PDF)
+   ===================================================================== */
+const DC_TPL = {
+  items: { name: 'Delivery of goods (Sl. No., Description, Qty)', hd: ['Sl. No.', 'Description', 'QTY.'], gt: 'Machine Description:', gc: false, rl: 'References:' },
+  packing: { name: 'Packing list (Marks, Kinds of goods, Description, Weight)', hd: ['Marks & Nos.', 'No. & Kinds of Goods', 'Description', 'WEIGHT IN K.G.'], gt: 'Description of the Goods:', gc: true, rl: 'Reference:' }
+};
+const DC_SET0 = { paper: 'a4', mt: 14, mr: 18, mb: 14, ml: 18, fs: 10 };
+function dcCleanSet(o) {
+  o = o && typeof o === 'object' ? o : {}; const b = DC_SET0;
+  return { paper: o.paper === 'letter' ? 'letter' : 'a4', mt: invClampN(o.mt, 0, 80, b.mt), mb: invClampN(o.mb, 5, 80, b.mb), ml: invClampN(o.ml, 5, 60, b.ml), mr: invClampN(o.mr, 5, 60, b.mr), fs: invClampN(o.fs, 7, 14, b.fs) };
+}
+function dcBlank(tpl) {
+  tpl = DC_TPL[tpl] ? tpl : 'items'; const t = DC_TPL[tpl];
+  return { tpl, title: 'Delivery Challan', cust: '', ref: '', date: invToday(), rl: t.rl, refs: '', subj: '', gt: t.gt, gd: '', hd: t.hd.slice(), kinds: '', mTot: '', rows: [{ m: '', d: '', q: '', w: '' }],
+    thanks: 'Thank you,', ack: 'Kindly acknowledge the receipt of goods', sn: '', st: '', rb: true, rbl: 'Received by:\nSignature & Date:\nFull Name:\nSeal:\nMobile No:' };
+}
+function dcClean(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const b = dcBlank(DC_TPL[o.tpl] ? o.tpl : 'items'), s = (k, m) => typeof o[k] === 'string' ? invStr(o[k], m) : b[k];
+  const r = { tpl: b.tpl, title: s('title', 60), cust: s('cust', 600), ref: s('ref', 200), date: invDateOk(o.date) || (o.date === '' ? '' : b.date), rl: s('rl', 60), refs: s('refs', 1500), subj: s('subj', 300), gt: s('gt', 80), gd: s('gd', 1200),
+    hd: b.hd.map((x, i) => Array.isArray(o.hd) && typeof o.hd[i] === 'string' ? invStr(o.hd[i], 40) : x), kinds: s('kinds', 120), mTot: s('mTot', 10), rows: [],
+    thanks: s('thanks', 120), ack: s('ack', 160), sn: s('sn', 80), st: s('st', 120), rb: o.rb !== false, rbl: s('rbl', 400) };
+  if (Array.isArray(o.rows)) for (const x of o.rows.slice(0, 300)) { if (x && typeof x === 'object') r.rows.push({ m: invStr(x.m, 20), d: invStr(x.d, 400), q: invStr(x.q, 40), w: invStr(x.w, 20) }); }
+  if (!r.rows.length) r.rows.push({ m: '', d: '', q: '', w: '' });
+  return r;
+}
+const dcPad2 = n => String(n).padStart(2, '0');
+const dcDateTxt = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
+const dcWeight = rows => rows.reduce((a, r) => a + invNum(r.w), 0);
+const dcFmtW = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const dcMarks = (dc, r, i) => r.m.trim() || (dc.mTot.trim() ? dcPad2(i + 1) + '/' + dc.mTot.trim() : '');
+function dcExample(tpl) {
+  const d = dcBlank(tpl); d.cust = 'MFT Hospital & Diagnostic Center,\nOsmani Medical College Hospital Road, Modhushohid,\nSylhet'; d.sn = 'Ferdowsi Begum'; d.st = 'DGM - Operations';
+  if (tpl === 'packing') {
+    d.ref = '01.01.08.001.0292/'; d.date = '2026-05-02'; d.refs = 'Quotation Memo No.: 01.01.05.001.0001/2062-F; Date: April 05, 2026\nAgreement Date: April 05, 2026';
+    d.gd = 'Model: HF 59Plus, Series: Digiscan Compact\n[3.5 KW, High End mobile C-Arm with Stationary Anode X-Ray tube with 21 X 21 Flat Panel Detector]'; d.gt = 'Description of the Goods: C-Arm X-Ray Machine'; d.kinds = '08 Nos. wooden boxes'; d.mTot = '42';
+    d.rows = [['HF 59PLUS Control (Sr. No. 2K26030456-DC) with Carriage', '345'], ['Tube Head', '29'], ['Flat Panel Cover Detector, Detector Holding Attachment', '24'], ['AL, C, Handle, Trolley Panel, Monitor attachment, Lead Apron 06 nos. & Thyroid Guard 06 Nos.', '60'], ['Trolley', '87'], ['Acc. Box', '23'], ['Detector, CPU, UPS, Manual, Monitor', '76'], ['Lead Weight', '15']].map(x => ({ m: '', d: x[0], q: '', w: x[1] }));
+  } else {
+    d.ref = '01.01.08.001.0292/'; d.date = '2026-08-17'; d.refs = 'Quotation Memo No.: 01.01.05.001.0001/2062-F; Date: 05/04/2026\nAgreement Date: 05/04/2026\nDelivery Challan No.: 01.01.08.001.0292/9601; Date: 02/05/2026\nInstallation Report No.: 01.01.08.001.0292/9616; Date: 09/05/2026';
+    d.rl = 'References:'; d.subj = 'Delivery of Accessories. (Delivery as per Agreement)'; d.gd = 'C-Arm X-Ray Machine\nModel: HF 59PLUS\nSr. No.: 2K25100254-DC';
+    d.rows = [{ m: '', d: 'Lead Apron', q: '02 nos.', w: '' }, { m: '', d: 'Thyroid Guard', q: '02 nos.', w: '' }];
+  }
+  return d;
+}
+
+async function dcBuildPdf(dc, set) {
+  await loadLib('pdflib');
+  const { PDFDocument, StandardFonts, rgb } = PDFLib, doc = await PDFDocument.create();
+  const F = { n: await doc.embedFont(StandardFonts.Helvetica), b: await doc.embedFont(StandardFonts.HelveticaBold), i: await doc.embedFont(StandardFonts.HelveticaOblique), bi: await doc.embedFont(StandardFonts.HelveticaBoldOblique) };
+  const MM = 72 / 25.4, [pw, ph] = INV_PAPER[set.paper], W = pw * MM, H = ph * MM, ml = set.ml * MM, mr = set.mr * MM, mt = set.mt * MM, mb = set.mb * MM, cw = W - ml - mr, fs = set.fs, lh = fs * 1.4, PAD = 6;
+  const hex = c => { const n = parseInt(c.slice(1), 16); return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
+  const INK = '#111111', mc = document.createElement('canvas').getContext('2d'), ascii = t => /^[\x20-\x7E]*$/.test(t);
+  const meas = (t, sz, st) => { if (ascii(t)) return F[st].widthOfTextAtSize(t, sz); mc.font = (st.includes('i') ? 'italic ' : '') + (st.includes('b') ? '700 ' : '400 ') + sz * 4 + 'px ' + MARK_FONT; return mc.measureText(t).width / 4; };
+  const cache = new Map();
+  const txtImg = async (t, sz, css, st) => {
+    const c = h('canvas'), cx = c.getContext('2d'), px = sz * 3, fnt = (st.includes('i') ? 'italic ' : '') + (st.includes('b') ? '700 ' : '400 ') + px + 'px ' + MARK_FONT; cx.font = fnt;
+    c.width = Math.min(8000, Math.ceil(cx.measureText(t).width) + 6); c.height = Math.ceil(px * 1.35) + 2; cx.font = fnt; cx.fillStyle = css; cx.textBaseline = 'alphabetic'; cx.fillText(t, 1, Math.round(px * 1.05));
+    const blob = await new Promise(res => c.toBlob(res, 'image/png')), o = { bytes: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height }; c.width = c.height = 0; return o;
+  };
+  let page, y; const pages = [];
+  const newPage = () => { page = doc.addPage([W, H]); pages.push(page); y = H - mt; };
+  const put = async (t, x, base, sz, st, align) => {
+    t = String(t == null ? '' : t); if (!t) return;
+    const w = meas(t, sz, st), xx = align === 'r' ? x - w : align === 'c' ? x - w / 2 : x;
+    if (ascii(t)) page.drawText(t, { x: xx, y: base, size: sz, font: F[st], color: hex(INK) });
+    else {
+      const k = t + '|' + sz + '|' + st; let im = cache.get(k);
+      if (!im) { const r = await txtImg(t, sz, INK, st); im = { img: await doc.embedPng(r.bytes), w: r.w / 3, h: r.h / 3 }; cache.set(k, im); }
+      page.drawImage(im.img, { x: xx - 0.67, y: base - (im.h - 1.05 * sz), width: im.w, height: im.h });
+    }
+  };
+  const wrap = (str, sz, st, maxW) => {
+    const out = [];
+    for (const para of String(str).split('\n')) {
+      if (!para.trim()) { out.push(''); continue; }
+      let line = '';
+      for (const word of para.split(/(\s+)/)) {
+        if (!word) continue; const t = line + word;
+        if (meas(t, sz, st) <= maxW || !line.trim()) line = t; else { out.push(line.trimEnd()); line = word.trimStart(); }
+        if (meas(line, sz, st) > maxW) { let cur = ''; for (const ch of Array.from(line)) { if (meas(cur + ch, sz, st) > maxW) { out.push(cur); cur = ch; } else cur += ch; } line = cur; }
+      }
+      out.push(line.trimEnd());
+    }
+    return out;
+  };
+  const rect = (x, top, w, hh, fill) => page.drawRectangle({ x, y: top - hh, width: w, height: hh, borderColor: hex('#111111'), borderWidth: 1, color: fill ? hex(fill) : undefined });
+  const vline = (x, top, bot) => page.drawLine({ start: { x, y: top }, end: { x, y: bot }, thickness: 1, color: hex('#111111') });
+  const need = hh => { if (y - hh < mb) newPage(); };
+  const GAP = 8;
+  newPage();
+  // ---- title badge (right)
+  { const t = dc.title.trim(); if (t) {
+    const sz = fs + 7, w = meas(t, sz, 'b') + 28, hh = sz * 1.6 + 8;
+    page.drawRectangle({ x: ml + cw - w + 2, y: y - hh - 2, width: w, height: hh, color: hex('#9aa7bd') });
+    rect(ml + cw - w, y, w, hh, '#c3d3ee'); await put(t, ml + cw - w / 2, y - hh / 2 - sz * 0.33, sz, 'b', 'c'); y -= hh + 14;
+  } }
+  // ---- customer | reference number
+  {
+    const lw = cw * 0.64, rw = cw - lw, cl = [], cu = dc.cust.split('\n');
+    const lbl = 'CUSTOMER:', first = wrap(cu[0] || '', fs, 'b', lw - 2 * PAD), rest = wrap(cu.slice(1).join('\n'), fs, 'n', lw - 2 * PAD);
+    const refL = wrap(dc.ref, fs, 'b', rw - 2 * PAD), dt = dc.date ? 'Date: ' + dcDateTxt(dc.date) : '';
+    const hl = PAD + lh + lh * 0.6 + (first.length + rest.length) * lh + PAD, hr = PAD + lh + lh * 0.6 + refL.length * lh + (dt ? lh : 0) + PAD, hh = Math.max(hl, hr, 40);
+    need(hh); rect(ml, y, cw, hh); vline(ml + lw, y, y - hh);
+    let ty = y - PAD - fs; await put(lbl, ml + PAD, ty, fs, 'bi'); ty -= lh * 1.6;
+    if (dc.cust.trim()) { for (const l of first) { await put(l, ml + PAD, ty, fs, 'b'); ty -= lh; } for (const l of rest) { await put(l, ml + PAD, ty, fs, 'n'); ty -= lh; } }
+    ty = y - PAD - fs; await put('Challan Ref. No:', ml + lw + PAD, ty, fs, 'bi'); ty -= lh * 1.6;
+    for (const l of refL) { await put(l, ml + lw + PAD, ty, fs, 'b'); ty -= lh; } if (dt) await put(dt, ml + lw + PAD, ty, fs, 'i');
+    y -= hh + GAP;
+  }
+  // ---- references
+  if (dc.refs.trim()) {
+    const ls = wrap(dc.refs, fs, 'i', cw - 2 * PAD), hh = PAD * 2 + lh + ls.length * lh; need(hh); rect(ml, y, cw, hh);
+    let ty = y - PAD - fs; await put(dc.rl.trim() || 'References:', ml + PAD, ty, fs, 'bi'); ty -= lh; for (const l of ls) { await put(l, ml + PAD, ty, fs, 'i'); ty -= lh; } y -= hh + GAP;
+  }
+  // ---- subject
+  if (dc.subj.trim()) {
+    const ls = wrap('Subject: ' + dc.subj.trim(), fs, 'b', cw - 2 * PAD), hh = PAD * 2 + ls.length * lh - (lh - fs); need(hh); rect(ml, y, cw, hh);
+    let ty = y - PAD - fs; for (const l of ls) { await put(l, ml + PAD, ty, fs, 'b'); ty -= lh; } y -= hh + GAP;
+  }
+  // ---- goods description
+  const packing = dc.tpl === 'packing';
+  if (dc.gt.trim() || dc.gd.trim()) {
+    const cen = packing ? 'c' : 'l', tl = dc.gt.trim() ? wrap(dc.gt.trim(), fs, 'b', cw - 2 * PAD) : [], dl = dc.gd.trim() ? wrap(dc.gd, fs - (packing ? 0.5 : 0), packing ? 'b' : 'n', cw - 2 * PAD) : [];
+    const hh = PAD * 2 + (tl.length + dl.length) * lh - (lh - fs); need(hh + 40); rect(ml, y, cw, hh);
+    let ty = y - PAD - fs; for (const l of tl) { await put(l, cen === 'c' ? ml + cw / 2 : ml + PAD, ty, fs, 'b', cen); ty -= lh; } for (const l of dl) { await put(l, cen === 'c' ? ml + cw / 2 : ml + PAD, ty, fs - (packing ? 0.5 : 0), packing ? 'b' : 'n', cen); ty -= lh; }
+    y -= hh + (packing ? GAP : 0);
+  }
+  // ---- table
+  const cols = packing ? [0.14, 0.16, 0.52, 0.18] : [0.12, 0.68, 0.20], cx = [0]; cols.forEach((c, i) => cx.push(cx[i] + c * cw));
+  const hdRow = async () => {
+    const ls = dc.hd.map((t, i) => wrap(t, fs, 'bi', cols[i] * cw - 2 * PAD)), hh = PAD * 2 + Math.max(...ls.map(a => a.length)) * lh - (lh - fs);
+    need(hh + lh * 3); rect(ml, y, cw, hh); for (let i = 1; i < cols.length; i++) vline(ml + cx[i], y, y - hh);
+    for (let i = 0; i < cols.length; i++) { let ty = y - PAD - fs; for (const l of ls[i]) { await put(l, ml + cx[i] + cols[i] * cw / 2, ty, fs, 'bi', 'c'); ty -= lh; } }
+    y -= hh;
+  };
+  await hdRow();
+  const ROWP = 3, rowsL = dc.rows.map((r, i) => {
+    const mk = dcMarks(dc, r, i);
+    return packing ? { m: mk, d: wrap(r.d, fs, 'n', cols[2] * cw - 2 * PAD), w: r.w.trim() ? dcFmtW(invNum(r.w)) : '' } : { m: dcPad2(i + 1) + '.', d: wrap(r.d, fs, 'n', cols[1] * cw - 2 * PAD), q: r.q };
+  });
+  const kindsL = packing ? wrap(dc.kinds, fs, 'bi', cols[1] * cw - 2 * PAD) : [];
+  const total = packing ? dcFmtW(dcWeight(dc.rows)) : '', totH = packing ? PAD * 2 + lh : 0;
+  let segTop = y, first = true, kindsDone = false;
+  const closeSeg = async (last) => {
+    const bot = y - (last ? 6 : 0), hh = Math.max(segTop - bot, 24); rect(ml, segTop, cw, hh); for (let i = 1; i < cols.length; i++) vline(ml + cx[i], segTop, segTop - hh); y = segTop - hh;
+  };
+  for (let i = 0; i < rowsL.length; i++) {
+    const r = rowsL[i], rh = Math.max(r.d.length, 1) * lh + ROWP * 2;
+    if (y - rh - (i === rowsL.length - 1 ? totH + 6 : 0) < mb) { await closeSeg(false); newPage(); await hdRow(); segTop = y; first = false; }
+    const base = y - ROWP - fs;
+    if (packing) {
+      if (!kindsDone && kindsL.length) { let ky = y - ROWP - fs; for (const l of kindsL) { await put(l, ml + cx[1] + cols[1] * cw / 2, ky, fs, 'bi', 'c'); ky -= lh; } kindsDone = true; }
+      await put(r.m, ml + cx[0] + cols[0] * cw / 2, base, fs - 1, 'i', 'c');
+      let ty = base; for (const l of r.d) { await put(l, ml + cx[2] + PAD, ty, fs, 'n'); ty -= lh; }
+      await put(r.w, ml + cx[4] - PAD - 4, base, fs, 'i', 'r');
+    } else {
+      await put(r.m, ml + cx[0] + cols[0] * cw / 2, base, fs, 'n', 'c');
+      let ty = base; for (const l of r.d) { await put(l, ml + cx[1] + PAD + 6, ty, fs, 'b'); ty -= lh; }
+      await put(r.q, ml + cx[2] + cols[2] * cw / 2, base, fs, 'i', 'c');
+    }
+    y -= rh;
+  }
+  await closeSeg(true);
+  if (packing) {
+    rect(ml, y, cw, totH); vline(ml + cx[3], y, y - totH);
+    await put('TOTAL WEIGHT', ml + cx[3] - PAD, y - PAD - fs, fs, 'bi', 'r'); await put(total, ml + cx[4] - PAD - 4, y - PAD - fs, fs, 'bi', 'r'); y -= totH;
+  }
+  // ---- thanks / acknowledge / signature
+  y -= 10;
+  const sl = [dc.sn.trim(), dc.st.trim()].filter(Boolean), rl = dc.rb ? dc.rbl.split('\n').filter(x => x.trim() !== '') : [];
+  const blockH = lh + 34 + Math.max(sl.length, rl.length) * lh * 1.2; need(blockH);
+  await put(dc.thanks, ml, y - fs, fs - 1, 'i'); await put(dc.ack, ml + cw, y - fs, fs - 1, 'i', 'r'); y -= lh + 30;
+  let ly = y - fs; for (const l of sl) { await put(l, ml, ly, fs - 1, 'i'); ly -= lh * 1.2; }
+  let ry = y - fs; const rx = ml + cw * 0.55; 
+  for (let i = 0; i < rl.length; i++) { await put(rl[i], rx, ry, fs, i === 0 ? 'b' : 'n'); ry -= lh * 1.2; }
+  if (pages.length > 1) pages.forEach((p, i) => { p.drawText('Page ' + (i + 1) + ' of ' + pages.length, { x: W / 2 - 25, y: mb / 2 - 2, size: 8, font: F.n, color: hex('#666666') }); });
+  return await doc.save();
+}
+
+function toolChallan() {
+  closeTools(); if ($('dcOv')) return;
+  let set = dcCleanSet(Store.get('dcSet', {})), dc, saveT = 0;
+  const getProf = () => { const p = Store.get('dcProfile', null); return p && typeof p === 'object' ? p : null; };
+  const newDc = tpl => {
+    const b = dcBlank(tpl), p = getProf(); if (p) for (const k of ['sn', 'st', 'thanks', 'ack', 'rbl']) if (typeof p[k] === 'string') b[k] = invStr(p[k], 400); if (p && typeof p.rb === 'boolean') b.rb = p.rb; return b;
+  };
+  dc = dcClean(Store.get('dcDraft', null)) || newDc('items');
+  const draft = () => { clearTimeout(saveT); saveT = setTimeout(() => { Store.set('dcDraft', dc); Store.set('dcProfile', { sn: dc.sn, st: dc.st, thanks: dc.thanks, ack: dc.ack, rbl: dc.rbl, rb: dc.rb }); }, 400); };
+  const getCust = () => { const l = Store.get('dcCust', []); return Array.isArray(l) ? l.filter(x => typeof x === 'string' && x.trim()).map(x => invStr(x, 600)) : []; };
+  const rememberCust = () => { const c = dc.cust.trim(); if (!c) return; const l = getCust().filter(x => x !== c); l.unshift(c); l.splice(40); Store.set('dcCust', l); };
+  const ov = h('div', { className: 'modal', id: 'dcOv' }), dlg = h('div', { className: 'dlg invdlg', role: 'dialog' }); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'Delivery Challan'); ov.append(dlg);
+  const stage = h('div', { className: 'invstage dcStage' });
+  const fileName = () => safeFileName('Delivery-Challan-' + (dc.ref.trim().replace(/\/+$/, '') || 'new')).replace(/\.pdf$/i, '');
+  const upd = f => { f(); draft(); };
+  const field = (label, ctl, hint) => h('div', { className: 'dcF' }, h('label', { textContent: label }), ctl, hint ? h('div', { className: 'tool-hint', textContent: hint }) : null);
+  const txt = (k, o = {}) => { const i = h('input', { type: 'text', className: 'fi', maxLength: o.max || 200, value: dc[k], placeholder: o.ph || '', autocomplete: 'off' }); i.oninput = () => upd(() => dc[k] = i.value); return i; };
+  const area = (k, rows, o = {}) => { const a = h('textarea', { className: 'fi', rows, maxLength: o.max || 1200, value: dc[k], placeholder: o.ph || '' }); a.oninput = () => upd(() => dc[k] = a.value); return a; };
+  const sec = (t, ...kids) => h('section', { className: 'dcSec' }, h('h3', { textContent: t }), ...kids);
+  function build() {
+    const t = DC_TPL[dc.tpl], packing = dc.tpl === 'packing', box = h('div', { className: 'dcWrap' });
+    const tplS = h('select', { className: 'fi' }, ...Object.entries(DC_TPL).map(([k, v]) => h('option', { value: k, textContent: v.name }))); tplS.value = dc.tpl;
+    tplS.onchange = () => { const n = tplS.value, old = dc; dc = dcBlank(n); for (const k of ['title', 'cust', 'ref', 'date', 'refs', 'subj', 'gd', 'thanks', 'ack', 'sn', 'st', 'rb', 'rbl']) dc[k] = old[k]; dc.rows = old.rows.map(r => Object.assign({}, r)); draft(); render(); };
+    const exB = h('button', { type: 'button', className: 'btn-block', textContent: '🧪 Fill with an example' }); exB.onclick = () => { const y = h('button', { className: 'btn-primary', type: 'button', textContent: 'Yes, replace it with the example' }), n = h('button', { className: 'btn-block', type: 'button', textContent: 'No' }), d = invMiniDialog('🧪 Example', h('div', { className: 'tool-hint', textContent: 'This replaces everything on the page with a sample challan so you can see how it looks.' }), y, n); y.onclick = () => { dc = dcExample(dc.tpl); draft(); render(); d.close(); }; n.onclick = d.close; };
+    box.append(sec('Layout', field('Type of challan', tplS), exB));
+    const dt = h('input', { type: 'date', className: 'fi', value: dc.date }); dt.oninput = () => upd(() => dc.date = invDateOk(dt.value));
+    const custL = getCust(), pick = h('select', { className: 'fi' }, h('option', { value: '', textContent: '— choose a saved customer —' }), ...custL.map((c, i) => h('option', { value: String(i), textContent: c.split('\n')[0].slice(0, 60) }))); const custA = area('cust', 4, { ph: 'Customer name\nAddress line\nCity', max: 600 });
+    pick.onchange = () => { if (pick.value !== '') { dc.cust = custL[+pick.value]; custA.value = dc.cust; draft(); pick.value = ''; } };
+    box.append(sec('Header', field('Heading (badge at the top right)', txt('title', { max: 60 })), field('Customer (first line is shown in bold)', custA), custL.length ? pick : null, field('Challan ref. no.', txt('ref', { ph: 'e.g. 01.01.08.001.0292/' })), field('Date', dt)));
+    box.append(sec('References and subject', field('Box heading', txt('rl', { max: 60 })), field('Lines (one per line; leave empty to hide the box)', area('refs', 4, { max: 1500, ph: 'Quotation Memo No.: …; Date: …\nAgreement Date: …' })), field('Subject (optional)', txt('subj', { max: 300, ph: 'Delivery of Accessories. (Delivery as per Agreement)' }))));
+    box.append(sec('Goods description', field('Heading', txt('gt', { max: 80 })), field(packing ? 'Lines (shown centred)' : 'Lines (machine name, model, serial number…)', area('gd', 3))));
+    // table
+    const hdr = h('div', { className: 'dcHd' }, ...t.hd.map((x, i) => { const inp = h('input', { type: 'text', className: 'fi', maxLength: 40, value: dc.hd[i], 'aria-label': 'Column ' + (i + 1) + ' heading' }); inp.oninput = () => upd(() => dc.hd[i] = inp.value); return inp; }));
+    const tot = h('div', { className: 'dcTot' }), paintTot = () => { tot.textContent = packing ? 'TOTAL WEIGHT: ' + dcFmtW(dcWeight(dc.rows)) + ' kg  (added up automatically)' : dc.rows.length + ' line(s)'; };
+    const list = h('div', { className: 'dcRows' });
+    const drawRows = () => {
+      list.replaceChildren();
+      dc.rows.forEach((r, i) => {
+        const mk = (k, ph, o = {}) => { const inp = h(o.area ? 'textarea' : 'input', { className: 'fi', placeholder: ph, maxLength: o.max || 400, value: r[k] }); if (o.area) inp.rows = 2; else { inp.type = 'text'; inp.autocomplete = 'off'; } if (o.mode) inp.inputMode = o.mode; inp.oninput = () => { upd(() => r[k] = inp.value); paintTot(); }; return inp; };
+        const act = h('div', { className: 'dcAct' });
+        const bt = (ic, ttl, fn, dis) => { const b = h('button', { type: 'button', className: 'btn', textContent: ic, title: ttl, disabled: !!dis }); b.setAttribute('aria-label', ttl); b.onclick = fn; return b; };
+        act.append(bt('▲', 'Move up', () => { const x = dc.rows.splice(i, 1)[0]; dc.rows.splice(i - 1, 0, x); draft(); drawRows(); }, i === 0), bt('▼', 'Move down', () => { const x = dc.rows.splice(i, 1)[0]; dc.rows.splice(i + 1, 0, x); draft(); drawRows(); }, i === dc.rows.length - 1), bt('🗑', 'Delete row', () => { dc.rows.splice(i, 1); if (!dc.rows.length) dc.rows.push({ m: '', d: '', q: '', w: '' }); draft(); drawRows(); paintTot(); }));
+        list.append(h('div', { className: 'dcRow' + (packing ? ' pk' : '') }, h('div', { className: 'dcNo', textContent: String(i + 1) }), packing ? mk('m', 'Marks (auto: ' + (dc.mTot.trim() ? dcPad2(i + 1) + '/' + dc.mTot.trim() : '01/42') + ')') : null, mk('d', 'Description', { area: true }), packing ? mk('w', 'Weight kg', { max: 20, mode: 'decimal' }) : mk('q', 'Qty, e.g. 02 nos.', { max: 40 }), act));
+      });
+    };
+    drawRows(); paintTot();
+    const add = h('button', { type: 'button', className: 'btn-block', textContent: '＋ Add a row' }); add.onclick = () => { if (dc.rows.length >= 300) { toast('That is the most rows allowed'); return; } dc.rows.push({ m: '', d: '', q: '', w: '' }); draft(); drawRows(); const l = list.querySelectorAll('textarea'); if (l.length) l[l.length - 1].focus(); };
+    const tbl = sec('Items', h('div', { className: 'dcSub', textContent: 'Column headings' }), hdr);
+    if (packing) tbl.append(field('Packing: number and kind (shown once in the middle column)', txt('kinds', { max: 120, ph: '08 Nos. wooden boxes' })), field('Total number of packages (to number the marks as 01/42, 02/42 …)', txt('mTot', { max: 10, ph: '42' }), 'You can still type your own marks in any row.'));
+    tbl.append(list, add, tot); box.append(tbl);
+    const rb = h('input', { type: 'checkbox' }); rb.checked = dc.rb; rb.onchange = () => upd(() => dc.rb = rb.checked);
+    box.append(sec('Bottom of the page', field('Left note', txt('thanks', { max: 120 })), field('Right note', txt('ack', { max: 160 })), field('Name of the person who signs', txt('sn', { max: 80 })), field('Designation', txt('st', { max: 120 })),
+      h('label', { className: 'dcChk' }, rb, h('span', { textContent: 'Show the “Received by” block (first line is bold)' })), field('“Received by” lines', area('rbl', 5, { max: 400 })), h('div', { className: 'tool-hint', textContent: 'Your name, designation and these notes are remembered for the next challan.' })));
+    return box;
+  }
+  function render() { const st = stage.scrollTop; stage.replaceChildren(build()); stage.scrollTop = st; }
+  const exportPdf = async () => {
+    if (!dc.cust.trim() && !dc.rows.some(r => r.d.trim())) { toast('Please fill in the customer and at least one item'); return null; }
+    showLoading(true, 'Making the PDF…'); try { return await dcBuildPdf(dc, set); } catch (e) { console.error(e); toast('Could not make the PDF'); return null; } finally { showLoading(false); }
+  };
+  const mkBtn = (ic, txt2, fn) => { const b = h('button', { className: 'invb', type: 'button' }, h('span', { textContent: ic }), h('span', { className: 'bt', textContent: txt2 })); b.onclick = fn; return b; };
+  const applyLoaded = o => { const n = dcClean(o); if (!n) { toast('This is not a challan file'); return false; } dc = n; render(); draft(); return true; };
+  function doSave() {
+    const name = h('input', { type: 'text', className: 'fi', maxLength: 60, value: ((dc.ref.trim() || 'Challan') + ' ' + dc.cust.split('\n')[0]).trim(), autocomplete: 'off' });
+    const a = h('button', { className: 'btn-primary', type: 'button', textContent: '💾 Save in this browser' }), b = h('button', { className: 'btn-block', type: 'button', textContent: '⬇ Download as a file (.json)' }), c = h('button', { className: 'btn-block', type: 'button', textContent: 'Cancel' });
+    const d = invMiniDialog('💾 Save challan', frow('Name', name), a, b, h('div', { className: 'tool-hint', textContent: 'Saved only on this device. The file option lets you keep a copy or move it to another device, then use Load.' }), c);
+    a.onclick = () => { const nm = invStr(name.value, 60).trim() || 'Challan', list = Store.get('dcList', []).filter(x => x && x.name !== nm); list.unshift({ name: nm, t: Date.now(), data: dc }); list.splice(40); rememberCust(); if (Store.set('dcList', list)) { toast('Saved: ' + nm); d.close(); } else toast('Storage is full. Download the file instead, or delete old saved challans.'); };
+    b.onclick = () => { const nm = safeFileName((invStr(name.value, 60).trim() || 'Challan').replace(/\.json$/i, '')).replace(/\.pdf$/i, ''); saveBlob(new Blob([JSON.stringify(dc)], { type: 'application/json' }), nm + '.json'); d.close(); };
+    c.onclick = d.close; name.focus(); name.select();
+  }
+  function doLoad() {
+    const list = Store.get('dcList', []).filter(x => x && typeof x.name === 'string'), box = h('div', { className: 'invList' });
+    const d = invMiniDialog('📂 Load challan', h('div', { className: 'tool-hint', textContent: 'Loading replaces what is on the page. Save it first if you still need it.' }), box);
+    const draw = () => {
+      box.replaceChildren(); if (!list.length) box.append(h('div', { className: 'tool-hint', textContent: 'No challan saved in this browser yet.' }));
+      list.forEach((x, i) => {
+        const open = h('button', { className: 'btn-block', type: 'button', textContent: invStr(x.name, 60) + '  ·  ' + new Date(+x.t || 0).toLocaleDateString() }), del = h('button', { className: 'del', type: 'button', textContent: '🗑', title: 'Delete', 'aria-label': 'Delete ' + invStr(x.name, 60) });
+        open.onclick = () => { if (applyLoaded(x.data)) d.close(); }; del.onclick = () => { list.splice(i, 1); Store.set('dcList', list); draw(); };
+        box.append(h('div', { className: 'invLi' }, open, del));
+      });
+    };
+    draw();
+    const fb = h('button', { className: 'btn-block', type: 'button', textContent: '📁 Open a saved file (.json)…' }), nb = h('button', { className: 'btn-block', type: 'button', textContent: '🆕 Start a new blank challan' }), cb = h('button', { className: 'btn-block', type: 'button', textContent: 'Cancel' });
+    fb.onclick = () => {
+      const inp = h('input', { type: 'file', accept: 'application/json,.json' }); inp.hidden = true; document.body.append(inp);
+      inp.onchange = async () => { const f = inp.files[0]; inp.remove(); if (!f) return; if (f.size > 2e6) { toast('This file is too large for a challan'); return; } try { if (applyLoaded(JSON.parse(await f.text()))) d.close(); } catch { toast('This is not a challan file'); } };
+      inp.click();
+    };
+    nb.onclick = () => { d.close(); askNew(); }; cb.onclick = d.close; d.dlg.append(fb, nb, cb);
+  }
+  function askNew() {
+    const y = h('button', { className: 'btn-primary', type: 'button', textContent: 'Yes, start a new challan' }), n = h('button', { className: 'btn-block', type: 'button', textContent: 'No, keep this one' });
+    const d = invMiniDialog('🆕 New challan', h('div', { className: 'tool-hint', textContent: 'The page will be cleared. Your signer name and notes are filled in again. Save the current challan first if you still need it.' }), y, n);
+    y.onclick = () => { dc = newDc(dc.tpl); render(); draft(); d.close(); }; n.onclick = d.close;
+  }
+  function doSettings() {
+    const num = (k, lo, hi) => h('input', { type: 'number', className: 'fi', min: lo, max: hi, step: 1, value: set[k], inputMode: 'decimal' });
+    const paperS = h('select', { className: 'fi' }, h('option', { value: 'a4', textContent: 'A4 (210 × 297 mm)' }), h('option', { value: 'letter', textContent: 'Letter (8.5 × 11 in)' })); paperS.value = set.paper;
+    const mt = num('mt', 0, 80), mb = num('mb', 5, 80), ml = num('ml', 5, 60), mr = num('mr', 5, 60), fsS = num('fs', 7, 14);
+    const okB = h('button', { className: 'btn-primary', type: 'button', textContent: 'Apply' }), rs = h('button', { className: 'btn-block', type: 'button', textContent: 'Back to the standard settings' }), cb = h('button', { className: 'btn-block', type: 'button', textContent: 'Cancel' });
+    const d = invMiniDialog('⚙ Challan settings', frow('Paper', paperS), h('div', { className: 'dlg-sub', textContent: 'Margins (mm). Make the top bigger if your paper already has a printed letterhead.' }), h('div', { className: 'invG2' }, frow('Top', mt), frow('Bottom', mb), frow('Left', ml), frow('Right', mr)), frow('Text size', fsS), okB, rs, cb);
+    okB.onclick = () => { set = dcCleanSet({ paper: paperS.value, mt: mt.value, mb: mb.value, ml: ml.value, mr: mr.value, fs: fsS.value }); Store.set('dcSet', set); d.close(); toast('Settings saved'); };
+    rs.onclick = () => { set = dcCleanSet({}); Store.set('dcSet', set); d.close(); toast('Standard settings'); }; cb.onclick = d.close;
+  }
+  const doPrint = async () => { const bytes = await exportPdf(); if (!bytes) return; rememberCust(); try { await invPrintBytes(bytes, set); } catch (e) { console.error(e); showLoading(false); toast('Print preparation failed'); } };
+  const doPdf = async () => {
+    const bytes = await exportPdf(); if (!bytes) return; rememberCust();
+    const name = fileName() + '.pdf', blob = new Blob([bytes], { type: 'application/pdf' });
+    const dl = h('button', { className: 'btn-primary', type: 'button', textContent: '⬇ Download ' + name + '  (' + fmtSize(bytes.length) + ')' }), op = h('button', { className: 'btn-block', type: 'button', textContent: '📖 Open it in the reader (to check, sign or comment)' }), sh = h('button', { className: 'btn-block', type: 'button', textContent: '📤 Share…' }), cb = h('button', { className: 'btn-block', type: 'button', textContent: 'Close' });
+    const d = invMiniDialog('✅ Challan PDF is ready', dl, op, sh, cb);
+    dl.onclick = () => saveBytes(bytes, name); op.onclick = () => { d.close(); close(); openData(new Uint8Array(bytes), name); }; sh.onclick = () => { d.close(); openShareDialog(blob, name, false); }; cb.onclick = d.close;
+  };
+  const close = () => { clearTimeout(saveT); Store.set('dcDraft', dc); ov.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = e => { if (e.key === 'Escape' && !document.querySelector('.invmini') && $('dcOv')) { e.stopPropagation(); close(); } };
+  document.addEventListener('keydown', onKey, true);
+  const xBtn = h('button', { className: 'btn', type: 'button', title: 'Close', textContent: '✕' }); xBtn.onclick = close;
+  dlg.append(h('div', { className: 'dlg-head' }, h('div', { className: 'dlg-title', textContent: '🚚 Delivery Challan' }), xBtn),
+    h('div', { className: 'invbar' }, mkBtn('📂', 'Load', doLoad), mkBtn('💾', 'Save', doSave), mkBtn('🖨', 'Print', doPrint), mkBtn('📄', 'Create PDF', doPdf), mkBtn('⚙', 'Settings', doSettings)),
+    stage, h('div', { className: 'tool-hint', textContent: 'Your work is kept on this device automatically. Nothing is uploaded.' }));
+  document.body.append(ov); render();
+}
+
+/* =====================================================================
    4w. MOVABLE DIALOGS  (drag by the title, dock to a side, see-through, remembered)
    ===================================================================== */
 const DLGPOS = { get: k => { const o = Store.get('dlgpos', {}); return o && typeof o === 'object' ? o[k] : null; }, set(k, v) { const o = Store.get('dlgpos', {}); const n = (o && typeof o === 'object') ? o : {}; if (v) n[k] = v; else delete n[k]; const ks = Object.keys(n); if (ks.length > 40) delete n[ks[0]]; Store.set('dlgpos', n); } };
 function initMovable(modal) {
-  if (modal.__mv || modal.id === 'invOv') return;
+  if (modal.__mv || modal.id === 'invOv' || modal.id === 'dcOv') return;
   const dlg = modal.querySelector('.dlg'); if (!dlg) return;
   modal.__mv = true;
   const head = dlg.querySelector('.dlg-head') || dlg.querySelector('.dlg-title'); if (!head) return;

@@ -160,3 +160,5 @@ Page numbers: toolbar-e 🔢 button ar Tools-e "Page numbers". Jaygа (6ta: upor
 - Tools menu er niche "Version v25" dekhay; sw.js index.html ke HTTP cache bypass kore.
 
 [v26] Tools menu e search box (tool-er naam/bortona likhe filter hoy). Invoice er alada duto tile: "Invoice – Step by step" ar "Invoice – Form".
+
+[v27] Notun tool: "Delivery Challan" (Tools menu). Duto layout: (1) Sl.No/Description/Qty, (2) Packing list: Marks/Kinds/Description/Weight + auto Total Weight. Save/Load/Print/Create PDF/Settings ache.
