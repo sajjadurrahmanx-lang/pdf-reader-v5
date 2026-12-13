@@ -136,3 +136,13 @@ Design: toolbar button o Tools menu ekhon Android app-icon-er moto - sada rounde
 
 --- v20 ---
 Page numbers: toolbar-e 🔢 button ar Tools-e "Page numbers". Jaygа (6ta: upore/niche x bam/majh/dan) na bachle kono number boshe na. Style: 1 2 3, a b c, A B C, i ii iii, I II III, ১ ২ ৩, ক খ গ. Text: shudhu number / Page 1 / Page 1 of N / 1 / N / - 1 -. Start number, size, color, bold, first page (cover) bad, page range.
+
+--- v21 (notun) ---
+- Display mode (📖): continuous, 1 page, 2 page, 2 page + cover, book spread, grid, "pages in a row" (2-8). Thumbnail er ▲▼ diye page move.
+- Stamps (🏷): Approved, Draft, Confidential, Bangla stamp, custom text/date/name.
+- Comments: sticky note, highlight, underline, strikethrough, squiggly; Comments panel e search, filter, text file e save.
+- Edit PDF (✏️): text bodlano, notun text, picture, stamp, signature; "Make permanent" diye pura page picture kore ageer text lukano.
+- Create PDF: nijer lekha ba blank/lined/grid/dotted page diye notun PDF.
+
+--- v22 ---
+- Share button (📤): ekhon age jiggesh kore: shudhu ei page / chosen pages / pura PDF, ar comments-signature soho kina. Receiver normal PDF pay, nijer reader e comment/sign kore ferot pathate pare.

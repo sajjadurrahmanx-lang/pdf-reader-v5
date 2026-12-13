@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-IaNqGS29qe1a3mia+gP4ty6Feqa3WSEzYslK58WYA88=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-Cahs8Oaon7h9gT57ITG4cGOemgc5Y9CTq9SUxDKQztI=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -93,6 +93,11 @@ button,select,input{font:inherit;color:inherit}
 #viewerContainer{flex:1;overflow:auto;background:var(--viewer-bg);position:relative;padding:12px 0;
   -webkit-overflow-scrolling:touch}
 #viewer{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:min-content;padding:0 12px}
+#viewer.multi{display:grid;justify-content:center;align-items:start}
+.thumb{position:relative}.thumb .mv{position:absolute;right:4px;top:4px;display:flex;flex-direction:column;gap:3px;opacity:.0;transition:opacity .15s}
+.thumb:hover .mv,.thumb:focus-within .mv,.thumb.active .mv{opacity:1}
+.thumb .mv button{width:26px;height:26px;border-radius:8px;border:1px solid rgba(60,50,140,.2);background:#fff;color:#4a3fd0;cursor:pointer;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.25);padding:0}
+.thumb .mv button:disabled{opacity:.35}
 .page{position:relative;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);flex:none}
 .page canvas{display:block}
 body.dark .page canvas{filter:invert(.92) hue-rotate(180deg)}
@@ -111,6 +116,7 @@ mark.hl.cur{background:rgba(255,120,0,.65);outline:2px solid rgba(255,120,0,.9)}
 .textLayer{z-index:2}
 .ann{position:absolute}
 .ann.hl{mix-blend-mode:multiply;opacity:.5;border-radius:2px}
+.ann.sq{background:transparent}
 body.dark .ann.hl{mix-blend-mode:normal;opacity:.35}
 .pin{position:absolute;z-index:3;width:22px;height:22px;border:1px solid rgba(0,0,0,.4);border-radius:5px;
   cursor:pointer;font-size:13px;line-height:1;padding:0;color:#222;box-shadow:0 1px 3px rgba(0,0,0,.4)}
@@ -335,9 +341,9 @@ body.mk-select .markLayer .mk .hit,body.mk-erase .markLayer .mk .hit{pointer-eve
 body.mk-select .markLayer,body.mk-erase .markLayer{touch-action:none}
 body.mk-draw .textLayer,body.mk-draw .formLayer,body.mk-draw .formLayer .fld,body.mk-draw .annLayer,body.mk-draw .pin{pointer-events:none!important}
 body.mk-draw .page{touch-action:none;cursor:crosshair}
-#markBar,#ttsBar,#cropBar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:60;background:var(--panel);color:var(--text);
+#markBar,#ttsBar,#cropBar,#editBar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:60;background:var(--panel);color:var(--text);
   border:1px solid var(--border);border-radius:18px;padding:8px;box-shadow:0 10px 34px rgba(30,20,90,.35);max-width:96vw;display:flex;flex-direction:column;gap:6px}
-#markBar[hidden],#ttsBar[hidden],#markPop[hidden],#cropBar[hidden]{display:none}
+#markBar[hidden],#ttsBar[hidden],#markPop[hidden],#cropBar[hidden],#editBar[hidden]{display:none}
 .mrow{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
 .mt{min-width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--bg);font-size:18px;cursor:pointer;color:var(--text);transition:transform .12s}
 .mt:active{transform:scale(.93)}
@@ -395,6 +401,8 @@ body:has(#markBar:not([hidden])) #shareChip,body:has(#ttsBar:not([hidden])) #sha
 .cropInfo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,16,60,.75);color:#fff;border-radius:8px;padding:3px 10px;font-size:13px;pointer-events:none;white-space:nowrap}
 #cropBar input{height:38px;padding:0 10px;min-width:0;width:40vw}
 body:has(#cropBar:not([hidden])) #toast{bottom:190px}
+body:has(#editBar:not([hidden])) #toast{bottom:90px}
+body.editing .page{cursor:text}
 @media (max-width:1320px){.brand span{display:none}}
 @media (max-width:760px){.toolbar{gap:2px;padding:6px}.toolbar .sep{display:none}.toolbar .btn{height:38px;min-width:36px;padding:0 4px}}
 @media (max-width:1060px){.hide-sm{display:none}}
@@ -420,6 +428,8 @@ body:has(#cropBar:not([hidden])) #toast{bottom:190px}
 .tile .tl{font-size:12.5px;font-weight:600;text-align:center;line-height:1.25;max-width:100%;overflow-wrap:anywhere}
 .tile.off{opacity:.5}
 @media (min-width:560px){.tgrid{grid-template-columns:repeat(4,1fr)}}
+.stampgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}.stampbtn{background:#fff;border:1px solid var(--border);border-radius:12px;padding:6px;cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:center}.stampbtn:hover{border-color:#6d4aff;box-shadow:0 4px 12px rgba(40,30,100,.25)}.stampbtn img{max-width:100%;max-height:60px}
+@media (min-width:520px){.stampgrid{grid-template-columns:repeat(3,1fr)}}
 .pnWrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin:8px 0}
 .pnGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1;min-width:230px}
 .pnPos{min-height:44px;border:2px solid var(--border);background:var(--panel);color:var(--text,inherit);border-radius:12px;font-size:12.5px;font-weight:600;cursor:pointer;padding:4px}
@@ -457,6 +467,7 @@ body:has(#cropBar:not([hidden])) #toast{bottom:190px}
     <button class="btn" id="btnNext" title="Next page">▶</button>
   </div>
   <span class="sep"></span>
+  <button class="btn" id="btnView" title="Page view: one page, two pages, book, many pages">📖</button>
   <button class="btn" id="btnZoomOut" title="Zoom out (Ctrl −)">−</button>
   <select id="zoomSelect" title="Zoom">
     <option value="width">Fit width</option>
@@ -471,8 +482,10 @@ body:has(#cropBar:not([hidden])) #toast{bottom:190px}
   <button class="btn" id="btnSearch" title="Search (Ctrl+F)">🔍</button>
   <button class="btn" id="btnBookmark" title="Bookmark this page (B)">☆</button>
   <button class="btn" id="btnNoteTool" title="Place a sticky note on the page">🗒</button>
+  <button class="btn" id="btnStamp" title="Stamps: Approved, Draft, Confidential…">🏷</button>
   <button class="btn" id="btnMark" title="Draw, type text and sign">✍</button>
   <button class="btn" id="btnSpeak" title="Read aloud">🔊</button>
+  <button class="btn" id="btnEdit" title="Edit PDF: change text, add pictures">✏️</button>
   <button class="btn" id="btnPageNum" title="Page numbers">🔢</button>
   <button class="btn" id="btnTranslate" title="Translate this page">🌐</button>
   <button class="btn" id="btnShare" title="Share this PDF (Gmail, WhatsApp…)">📤</button>
@@ -530,6 +543,8 @@ body:has(#cropBar:not([hidden])) #toast{bottom:190px}
   <button class="dot b" data-color="#4cc2ff" title="Highlight blue" aria-label="Highlight blue"></button>
   <button class="dot p" data-color="#ff7ab8" title="Highlight pink" aria-label="Highlight pink"></button>
   <button class="ab" id="selUnderline" title="Underline"><u>U</u></button>
+  <button class="ab" id="selStrike" title="Strikethrough"><s>S</s></button>
+  <button class="ab" id="selSquiggly" title="Squiggly underline">〰</button>
   <button class="ab" id="selNote" title="Highlight with note">📝</button>
   <button class="ab" id="selCopy" title="Copy text">⧉</button>
 </div>
@@ -586,7 +601,7 @@ const CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_VER;
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + '/build/pdf.worker.min.js';
 async function needPdfjs() {
   if (!window.pdfjsLib) await loadLib('pdfjs');
-  pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + '/build/pdf.worker.min.js';
+  if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + '/build/pdf.worker.min.js';
 }
 
 const CSS_UNITS = 96 / 72;                     // PDF points -> CSS px (zoom 100%)
@@ -673,7 +688,7 @@ function currentZoomNumber() { return S.scale / CSS_UNITS; }
 
 function computeScale() {
   const base = viewportFor(S.pages[0], 1);
-  const cw = container.clientWidth - (isMobile() ? 16 : 56);
+  const cols = vCols(), cw = (container.clientWidth - (isMobile() ? 16 : 56) - (cols - 1) * 10) / cols;
   const ch = container.clientHeight - 28;
   if (S.zoom === 'width') return Math.max(0.1, cw / base.width);
   if (S.zoom === 'page') return Math.max(0.1, Math.min(cw / base.width, ch / base.height));
@@ -695,6 +710,7 @@ function layout() {
   const ratio = cur.el.offsetHeight ? (container.scrollTop - cur.el.offsetTop) / cur.el.offsetHeight : 0;
   S.scale = computeScale();
   S.layoutToken++;
+  applyView();
   S.pages.forEach(p => {
     clearPage(p);
     const vp = viewportFor(p);
@@ -763,6 +779,8 @@ function freeFarPages() {                       // keep memory low on big docume
 function goToPage(n, smooth = false) {
   if (!S.pages.length) return;
   n = clamp(Math.round(+n) || 1, 1, S.numPages);
+  if (vPaged()) { setCurrent(n); applyView(); container.scrollTop = 0; return; }
+  S.navLock = Date.now() + 700;
   container.scrollTo({ top: S.pages[n - 1].el.offsetTop - 8, behavior: smooth ? 'smooth' : 'auto' });
   setCurrent(n);
 }
@@ -785,9 +803,11 @@ container.addEventListener('scroll', () => {
   if (scrollRaf || !S.pages.length) return;
   scrollRaf = requestAnimationFrame(() => {
     scrollRaf = 0;
+    if (vPaged() || Date.now() < (S.navLock || 0)) return;
     const probe = container.scrollTop + container.clientHeight / 3;
     let n = 1;
     for (let i = 0; i < S.pages.length; i++) { if (S.pages[i].el.offsetTop <= probe) n = i + 1; else break; }
+    while (n > 1 && Math.abs(S.pages[n - 2].el.offsetTop - S.pages[n - 1].el.offsetTop) < 4) n--;   // side by side: the left page of the row
     setCurrent(n);
   });
 }, { passive: true });
@@ -976,6 +996,8 @@ function buildThumbs() {
     const t = h('div', { className: 'thumb' }, box, h('div', { className: 'lbl', textContent: String(p.num) }));
     t.dataset.n = p.num;
     t.classList.toggle('active', p.num === S.current);
+    const mvb = (txt, tip, d) => { const b = h('button', { type: 'button', textContent: txt, title: tip }); b.setAttribute('aria-label', tip); b.disabled = p.num + d < 1 || p.num + d > S.numPages; b.onclick = e => { e.stopPropagation(); movePageBy(p.num, d); }; return b; };
+    t.append(h('div', { className: 'mv' }, mvb('▲', 'Move this page up', -1), mvb('▼', 'Move this page down', 1)));
     t.addEventListener('click', () => { goToPage(p.num); if (isMobile()) toggleSidebar(false); });
     panel.append(t); thumbObserver.observe(t);
   });
@@ -1068,7 +1090,7 @@ function saveAnnots() {
 function cleanAnnots(list) {                    // never trust stored data: validate every field
   if (!Array.isArray(list)) return [];
   const num = n => typeof n === 'number' && isFinite(n);
-  return list.filter(a => a && ['highlight', 'underline', 'note'].includes(a.type) &&
+  return list.filter(a => a && ['highlight', 'underline', 'strike', 'squiggly', 'note'].includes(a.type) &&
       Number.isInteger(a.page) && a.page >= 1 && a.page <= S.numPages &&
       Array.isArray(a.rects) && a.rects.length &&
       a.rects.every(r => Array.isArray(r) && r.length === 4 && r.every(num)))
@@ -1099,9 +1121,11 @@ function renderAnnotLayer(p) {
     if (a.type !== 'note') {
       a.rects.forEach(r => {
         const b = box(r); first = first || b;
-        const d = h('div', { className: 'ann ' + (a.type === 'underline' ? 'ul' : 'hl') });
+        const d = h('div', { className: 'ann ' + (a.type === 'highlight' ? 'hl' : a.type === 'squiggly' ? 'sq' : 'ul') });
         d.style.left = b.l + 'px'; d.style.width = b.w + 'px'; d.style.background = a.color;
         if (a.type === 'underline') { d.style.top = (b.t + b.h - 2) + 'px'; d.style.height = '2px'; }
+        else if (a.type === 'strike') { d.style.top = (b.t + b.h / 2 - 1) + 'px'; d.style.height = '2px'; }
+        else if (a.type === 'squiggly') { d.style.top = (b.t + b.h - 4) + 'px'; d.style.height = '4px'; d.style.background = 'transparent'; d.style.borderBottom = '3px dotted ' + a.color; }
         else { d.style.top = b.t + 'px'; d.style.height = b.h + 'px'; }
         layer.append(d);
       });
@@ -1144,9 +1168,10 @@ $('noteText').addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('noteSave').click(); }
 });
 
+const annKind = a => ({ note: 'Note', highlight: 'Highlight', underline: 'Underline', strike: 'Strikethrough', squiggly: 'Squiggly underline' })[a.type] || 'Annotation';
 function openAnnotEditor(a) {
   openEditor({
-    title: a.type === 'note' ? 'Note' : (a.type === 'highlight' ? 'Highlight comment' : 'Underline comment'),
+    title: a.type === 'note' ? 'Note' : annKind(a) + ' comment',
     text: a.text, canDelete: true,
     onSave: t => {
       if (a.type === 'note' && !t) { removeAnnot(a); return; }
@@ -1234,6 +1259,8 @@ selPop.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.color) createFromSelection('highlight', b.dataset.color, false);
   else if (b.id === 'selUnderline') createFromSelection('underline', COLORS.red, false);
+  else if (b.id === 'selStrike') createFromSelection('strike', COLORS.red, false);
+  else if (b.id === 'selSquiggly') createFromSelection('squiggly', COLORS.red, false);
   else if (b.id === 'selNote') createFromSelection('highlight', COLORS.yellow, true);
   else if (b.id === 'selCopy') {
     const txt = getSelection().toString();
@@ -1266,32 +1293,48 @@ container.addEventListener('click', e => {
   });
 });
 
-/* ---- "Notes" sidebar tab ---- */
+/* ---- "Notes" sidebar tab: all comments in one list, with search, filter and export ---- */
+const NF = { q: '', f: 'all' };
+function noteSummary(list) {
+  return [...list].sort((a, b) => a.page - b.page || a.created - b.created).map(a => 'Page ' + a.page + ' · ' + annKind(a) + (a.quote ? '\n  "' + a.quote.slice(0, 300) + '"' : '') + (a.text ? '\n  Comment: ' + a.text : '')).join('\n\n');
+}
 function renderNotes() {
   const panel = $('panel-notes'); panel.replaceChildren();
   const btn = h('button', { className: 'btn-block', textContent: '💾 Download PDF with annotations' });
   btn.onclick = exportWithAnnotations;
   panel.append(btn);
   if (!S.annots.length) {
-    panel.append(h('div', { className: 'muted', textContent: 'No annotations yet. Select text on a page to highlight, underline or add a note, or tap 🗒 to place a sticky note.' }));
+    panel.append(h('div', { className: 'muted', textContent: 'No comments yet. Select text on a page to highlight, underline, strike through or add a note, or tap 🗒 to place a sticky note.' }));
     return;
   }
-  [...S.annots].sort((a, b) => a.page - b.page || a.created - b.created).forEach(a => {
-    const sw = h('span', { className: 'sw', textContent: a.type === 'underline' ? 'U' : (a.type === 'note' ? '✎' : '') });
-    if (a.type === 'underline') sw.style.borderBottom = '3px solid ' + a.color;
-    else sw.style.background = a.type === 'note' ? COLORS.yellow : a.color;
-    const kind = a.type === 'note' ? 'Note' : (a.type === 'highlight' ? 'Highlight' : 'Underline');
-    const body = h('div', { className: 'nb' }, h('div', { className: 'muted', textContent: 'Page ' + a.page + ' · ' + kind }));
-    if (a.quote) body.append(h('div', { className: 'nq', textContent: a.quote.slice(0, 120) }));
-    if (a.text) body.append(h('div', { className: 'nt', textContent: a.text }));
-    const edit = h('button', { textContent: '✎', title: 'Edit note' });
-    edit.onclick = e => { e.stopPropagation(); openAnnotEditor(a); };
-    const del = h('button', { textContent: '✕', title: 'Delete' });
-    del.onclick = e => { e.stopPropagation(); if (a.text && !confirm('Delete this annotation and its note?')) return; removeAnnot(a); };
-    const row = h('div', { className: 'note-item' }, sw, body, edit, del);
-    row.onclick = () => { goToPage(a.page); if (isMobile()) toggleSidebar(false); };
-    panel.append(row);
-  });
+  const q = h('input', { type: 'search', placeholder: 'Search comments…', value: NF.q, maxLength: 60 }), f = h('select', {}, opt('all', 'All (' + S.annots.length + ')'), opt('comments', 'With a comment'), opt('note', 'Sticky notes'), opt('highlight', 'Highlights'), opt('underline', 'Underlines'), opt('strike', 'Strikethrough'), opt('squiggly', 'Squiggly'));
+  f.value = NF.f;
+  const listEl = h('div');
+  const shown = () => S.annots.filter(a => (NF.f === 'all' || (NF.f === 'comments' ? !!a.text : a.type === NF.f)) && (!NF.q || ((a.text || '') + ' ' + (a.quote || '')).toLowerCase().includes(NF.q.toLowerCase())));
+  const draw = () => {
+    listEl.replaceChildren();
+    const items = shown().sort((a, b) => a.page - b.page || a.created - b.created);
+    if (!items.length) listEl.append(h('div', { className: 'muted', textContent: 'Nothing matches.' }));
+    items.forEach(a => {
+      const sw = h('span', { className: 'sw', textContent: a.type === 'underline' ? 'U' : a.type === 'note' ? '✎' : a.type === 'strike' ? 'S' : a.type === 'squiggly' ? '〰' : '' });
+      if (a.type === 'underline') sw.style.borderBottom = '3px solid ' + a.color; else if (a.type === 'strike') { sw.style.textDecoration = 'line-through'; sw.style.color = a.color; }
+      else if (a.type === 'squiggly') sw.style.color = a.color; else sw.style.background = a.type === 'note' ? COLORS.yellow : a.color;
+      const body = h('div', { className: 'nb' }, h('div', { className: 'muted', textContent: 'Page ' + a.page + ' · ' + annKind(a) }));
+      if (a.quote) body.append(h('div', { className: 'nq', textContent: a.quote.slice(0, 120) }));
+      if (a.text) body.append(h('div', { className: 'nt', textContent: a.text }));
+      const edit = h('button', { textContent: '✎', title: 'Edit note' });
+      edit.onclick = e => { e.stopPropagation(); openAnnotEditor(a); };
+      const del = h('button', { textContent: '✕', title: 'Delete' });
+      del.onclick = e => { e.stopPropagation(); if (a.text && !confirm('Delete this annotation and its note?')) return; removeAnnot(a); };
+      const row = h('div', { className: 'note-item' }, sw, body, edit, del);
+      row.onclick = () => { goToPage(a.page); if (isMobile()) toggleSidebar(false); };
+      listEl.append(row);
+    });
+  };
+  q.oninput = () => { NF.q = q.value; draw(); }; f.onchange = () => { NF.f = f.value; draw(); };
+  const exp = h('button', { className: 'btn-block', textContent: '📝 Save all comments as a text file' });
+  exp.onclick = () => { saveBlob(new Blob([noteSummary(shown().length ? shown() : S.annots)], { type: 'text/plain;charset=utf-8' }), baseName() + '-comments.txt'); toast('Comments saved'); };
+  panel.append(h('div', { className: 'frow' }, q, f), exp, listEl); draw();
 }
 
 /* ---- building a modified copy of the PDF: annotations and form entries are written into it ---- */
@@ -1319,7 +1362,7 @@ function writeAnnots(doc) {
       a.rects.forEach(([x1, y1, x2, y2]) => quad.push(x1, y2, x2, y2, x1, y1, x2, y1));
       const xs = a.rects.flatMap(r => [r[0], r[2]]), ys = a.rects.flatMap(r => [r[1], r[3]]);
       Object.assign(dict, {
-        Subtype: a.type === 'highlight' ? 'Highlight' : 'Underline',
+        Subtype: ({ highlight: 'Highlight', underline: 'Underline', strike: 'StrikeOut', squiggly: 'Squiggly' })[a.type],
         Rect: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
         QuadPoints: quad, CA: a.type === 'highlight' ? 0.5 : 1
       });
@@ -1429,7 +1472,10 @@ function toolHome() {
     ['📉', 'Compress PDF', 'Make the file smaller for email or WhatsApp', toolCompress, true],
     ['🔐', 'Protect with password', 'Lock the PDF with strong AES-256 encryption', toolProtect, true],
     ['🔓', 'Unlock (remove password)', 'Make a copy that needs no password', toolUnlock, true],
+    ['📝', 'Create PDF', 'Make a new PDF: blank, lined, grid, or type your text', toolCreatePdf, false],
+    ['✏️', 'Edit PDF', 'Change text, add text and pictures, stamps, make edits permanent', toolEditPdf, true],
     ['🔢', 'Page numbers', 'Add numbers like Word: choose the place and style (1 2 3, a b c, I II III, ১ ২ ৩)', toolPageNum, true],
+    ['🏷', 'Stamps', 'Approved, Draft, Confidential or your own text, with date', openStampDialog, true],
     ['💧', 'Watermark & page numbers', 'Stamp text on pages, number the pages (Bengali digits too)', toolStamp, true],
     ['📏', 'Crop pages', 'Cut white borders automatically or by margins', toolCrop, true],
     ['⬛', 'Redact (black out)', 'Permanently hide names, numbers or any area', toolRedact, true],
@@ -3195,7 +3241,7 @@ function cleanMarks(list) {                      // never trust stored data
     if (m.type === 'ink' && Array.isArray(m.pts) && m.pts.length >= 2 && m.pts.length <= 4000 && m.pts.every(q => Array.isArray(q) && num(q[0]) && num(q[1])))
       out.push({ ...base, pts: m.pts.map(q => [q[0], q[1]]), width: Math.min(20, Math.max(0.5, +m.width || 2)) });
     else if (m.type === 'shape' && ['rect', 'ellipse', 'line', 'arrow'].includes(m.kind) && [m.x1, m.y1, m.x2, m.y2].every(num))
-      out.push({ ...base, kind: m.kind, fill: m.kind === 'rect' && m.fill === true, x1: m.x1, y1: m.y1, x2: m.x2, y2: m.y2, width: m.fill === true ? 0 : Math.min(20, Math.max(0.5, +m.width || 2)) });
+      out.push({ ...base, edit: m.edit === true, kind: m.kind, fill: m.kind === 'rect' && m.fill === true, x1: m.x1, y1: m.y1, x2: m.x2, y2: m.y2, width: m.fill === true ? 0 : Math.min(20, Math.max(0.5, +m.width || 2)) });
     else if (m.type === 'text' && [m.x, m.y].every(num) && typeof m.text === 'string' && m.text)
       out.push({ ...base, x: m.x, y: m.y, size: Math.min(96, Math.max(6, +m.size || 14)), text: m.text.slice(0, 2000) });
     else if (m.type === 'sign' && [m.x, m.y, m.w, m.h].every(num) && m.w > 1 && m.h > 1 && typeof m.img === 'string' && m.img.length < 400000 && SIG_RE.test(m.img))
@@ -3299,6 +3345,7 @@ function openMarkBar() {
 }
 function closeMarkBar() { setMarkTool('scroll'); markBar.hidden = true; $('btnMark').classList.remove('active'); MK.sel = null; hideMarkPop(); refreshAllMarks(); }
 function setMarkTool(t) {
+  if (t !== 'sign') MK.pendingSig = null;
   MK.tool = t; MK.sel = (t === 'scroll') ? MK.sel : null;
   const drawing = ['pen', 'rect', 'ellipse', 'arrow', 'text', 'sign', 'redact'].includes(t);
   document.body.classList.toggle('mk-draw', drawing);
@@ -3311,6 +3358,7 @@ function setMarkTool(t) {
   if (!markBar.hidden) buildMarkBar();
   refreshAllMarks();
 }
+$('btnStamp').onclick = openStampDialog;
 $('btnMark').onclick = () => markBar.hidden ? openMarkBar() : closeMarkBar();
 
 /* ---- selection pop-up (edit, smaller, bigger, delete) ---- */
@@ -3417,10 +3465,11 @@ container.addEventListener('pointerdown', e => {
     } else if (tool === 'sign') {
       if (moved || !MK.pendingSig) return;
       const pw = Math.abs(c.vp.convertToPdfPoint(c.vp.width, 0)[0] - c.vp.convertToPdfPoint(0, 0)[0]) || 400;
-      const w = Math.min(180, Math.max(60, pw * 0.3)), hh = w * MK.pendingSig.h / MK.pendingSig.w;
+      const isStamp = !!MK.pendingSig.stamp, w = MK.pendingSig.picture ? Math.min(pw * 0.8, Math.max(80, pw * 0.4)) : isStamp ? Math.min(300, Math.max(110, pw * 0.36)) : Math.min(180, Math.max(60, pw * 0.3)), hh = w * MK.pendingSig.h / MK.pendingSig.w;
       pushUndo(); const m = { id: newId(), page: c.p.num, type: 'sign', color: '#111111', x: start[0] - w / 2, y: start[1] + hh / 2, w, h: hh, img: MK.pendingSig.img };
-      S.marks.push(m); saveMarks(); MK.sel = m.id; MK.pendingSig = null;
-      setMarkTool('scroll'); MK.sel = m.id; refreshMarkPage(c.p.num); return;
+      S.marks.push(m); saveMarks(); refreshMarkPage(c.p.num);
+      if (isStamp) { toast('Stamp added. Tap again for another, or ✋ to finish.'); return; }      // stamps stay ready so several pages can be stamped quickly
+      MK.pendingSig = null; setMarkTool('scroll'); MK.sel = m.id; refreshMarkPage(c.p.num); return;
     }
     saveMarks(); refreshMarkPage(c.p.num);
   };
@@ -3459,7 +3508,7 @@ function trimToPng(src) {                        // crop to the ink and return a
 function loadSigs() { const l = Store.get('sigs', []); MK.sigs = Array.isArray(l) ? l.filter(s => s && SIG_RE.test(s.img || '') && s.img.length < 400000 && s.w > 0 && s.h > 0).slice(0, 3) : []; }
 function chooseSignature() {
   loadSigs();
-  if (MK.pendingSig) { toast('Tap on the page where the signature should go'); return; }
+  if (MK.pendingSig) { toast(MK.pendingSig.picture ? 'Tap on the page where the picture should go' : MK.pendingSig.stamp ? 'Tap on the page where the stamp should go' : 'Tap on the page where the signature should go'); return; }
   openSignDialog();
 }
 function openSignDialog() {
@@ -4804,14 +4853,48 @@ function openShareDialog(blob, name, saved) {
   dlg.append(...body); ov.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
   document.body.append(ov); (dlg.querySelector('button') || cl).focus();
 }
+function askShareScope() {                         // resolves {pages:[…]|null, notes:boolean} or null when cancelled
+  return new Promise(resolve => {
+    const total = S.pdf.numPages, cur = S.current;
+    const ov = h('div', { className: 'modal pwmodal' }), dlg = h('div', { className: 'dlg', role: 'dialog' }); dlg.setAttribute('aria-modal', 'true'); ov.append(dlg);
+    const done = v => { ov.remove(); resolve(v); };
+    const mode = h('select', {}, h('option', { value: 'cur', textContent: 'Only this page (page ' + cur + ')' }), h('option', { value: 'range', textContent: 'Chosen pages…' }), h('option', { value: 'all', textContent: 'The whole PDF (' + total + ' pages)' }));
+    const rng = h('input', { type: 'text', value: String(cur), maxLength: 100, placeholder: 'e.g. 2-4, 7', autocomplete: 'off' }); rng.hidden = true;
+    mode.onchange = () => { rng.hidden = mode.value !== 'range'; if (!rng.hidden) rng.focus(); };
+    const notes = chk('Include my comments, highlights, stamps and signature', true);
+    const go = h('button', { className: 'btn-primary', type: 'button', textContent: 'Next →' }), cl = h('button', { className: 'btn-block', type: 'button', textContent: 'Cancel' });
+    go.onclick = () => {
+      let pages = null;
+      if (mode.value === 'cur') pages = [cur];
+      else if (mode.value === 'range') { pages = parseRange(rng.value, total); if (!pages || !pages.length) { toast('Type page numbers like 2-4, 7'); return; } }
+      done({ pages, notes: notes.input.checked });
+    };
+    cl.onclick = () => done(null); ov.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); done(null); } };
+    dlg.append(h('div', { className: 'dlg-title', textContent: '📤 What do you want to share?' }), frow('Share', mode), rng, notes.row,
+      h('div', { className: 'tool-hint', textContent: 'The person you send it to gets a normal PDF with just these pages. They can open it in any PDF reader (or in this app), add comments, highlight and sign, and send it back. Nothing is uploaded by this app.' }), go, cl);
+    document.body.append(ov); mode.focus();
+  });
+}
 async function shareCurrentPdf() {
   if (!pdfNeeded()) return;
+  const sc = await askShareScope(); if (!sc) return;
   showLoading(true, 'Preparing…');
   try {
     let bytes = S.rawData, name = baseName() + '.pdf';
-    if (S.annots.length || S.marks.length || Object.keys(S.formVals).length) {
-      try { const { doc } = await prepareDoc(); bytes = await doc.save(); name = baseName() + '-annotated.pdf'; }
-      catch (e) { if (!isEncryptedError(e)) throw e; }
+    const sub = sc.pages && sc.pages.length < S.pdf.numPages ? sc.pages : null;
+    const hasNotes = sc.notes && (S.annots.length || S.marks.length || Object.keys(S.formVals).length);
+    if (sub || hasNotes) {
+      await loadLib('pdflib');
+      try {
+        let doc;
+        if (hasNotes) doc = (await prepareDoc()).doc; else doc = await PDFLib.PDFDocument.load(S.rawData, { updateMetadata: false });
+        if (sub) {
+          const keep = new Set(sub.map(n => n - 1));
+          for (let i = doc.getPageCount() - 1; i >= 0; i--) if (!keep.has(i)) doc.removePage(i);
+          name = baseName() + (sub.length === 1 ? '-page-' + sub[0] : '-pages') + '.pdf';
+        } else name = baseName() + '-annotated.pdf';
+        bytes = await doc.save();
+      } catch (e) { if (!isEncryptedError(e)) throw e; if (sub) { showLoading(false); toast('This PDF is password-protected. Unlock it first to share single pages.'); return; } }
     }
     showLoading(false); openShareDialog(new Blob([bytes], { type: 'application/pdf' }), name, false);
   } catch (e) { console.error(e); toast('Could not prepare the file'); }
@@ -5076,6 +5159,298 @@ function toolPageNum() {
 }
 
 /* =====================================================================
+   4s. PAGE VIEW MODES: continuous, one page at a time, two pages, two pages with cover, many pages per row, and moving pages
+   ===================================================================== */
+const VW = Object.assign({ mode: 'cont', cols: 3 }, Store.get('pref:view', {}));
+const VMODES = [['cont', '📜', 'Continuous', 'Scroll through all pages (one column)'], ['single', '📄', 'One page', 'Show one page at a time'], ['two', '📖', 'Two pages', 'Pages side by side, scrolling'],
+  ['cover', '📕', 'Two pages + cover', 'First page alone, then pairs (like a book)'], ['spread', '📚', 'Two at a time', 'Two pages per screen, turn like a book'], ['spreadcover', '📘', 'Book + cover', 'Cover alone, then two at a time'], ['grid', '🔲', 'Many pages', 'Choose how many pages in a row']];
+const vPaged = () => VW.mode === 'single' || VW.mode === 'spread' || VW.mode === 'spreadcover';
+const vCols = () => VW.mode === 'grid' ? VW.cols : (VW.mode === 'two' || VW.mode === 'cover' || VW.mode === 'spread' || VW.mode === 'spreadcover') ? 2 : 1;
+const vCover = () => VW.mode === 'cover' || VW.mode === 'spreadcover';
+function visibleSet(n) {                              // pages that share the screen with page n in a paged mode
+  if (VW.mode === 'single') return [n];
+  if (vCover()) return n === 1 ? [1] : (n % 2 === 0 ? [n, n + 1] : [n - 1, n]).filter(x => x <= S.numPages);
+  const a = n % 2 === 1 ? n : n - 1; return [a, a + 1].filter(x => x <= S.numPages);
+}
+function applyView() {
+  if (!S.pages.length) return;
+  const v = $('viewer'), cols = vCols();
+  v.classList.toggle('multi', cols > 1); v.style.gridTemplateColumns = cols > 1 ? 'repeat(' + cols + ', max-content)' : '';
+  const vis = vPaged() ? visibleSet(S.current) : null;
+  S.pages.forEach(p => { p.el.style.gridColumn = (cols === 2 && vCover() && p.num === 1) ? '2' : ''; p.el.style.display = vis && !vis.includes(p.num) ? 'none' : ''; });
+  document.body.classList.toggle('paged', !!vis);
+}
+function turnPage(dir) {                              // next / previous screen in any mode
+  if (!vPaged()) { goToPage(S.current + dir, true); return; }
+  const vis = visibleSet(S.current), t = dir > 0 ? Math.max(...vis) + 1 : Math.min(...vis) - 1;
+  if (t >= 1 && t <= S.numPages) goToPage(t);
+}
+function setViewMode(mode, cols) {
+  VW.mode = mode; if (cols) VW.cols = Math.max(2, Math.min(8, cols)); Store.set('pref:view', VW);
+  if (!S.pages.length) return;
+  const keep = S.current; layout(); if (!vPaged()) goToPage(keep);
+}
+function openViewMenu() {
+  const body = h('div', {}), grid = h('div', { className: 'tgrid' });
+  const colsRow = h('div', { className: 'frow' }), colsIn = h('input', { type: 'number', min: '2', max: '8', value: String(VW.cols) });
+  colsRow.append(h('label', { textContent: 'Pages in a row' }), colsIn);
+  VMODES.forEach(([id, ic, name, desc]) => {
+    const b = h('button', { className: 'tile', title: desc }, h('span', { className: 'ti', textContent: ic }), h('span', { className: 'tl', textContent: name }));
+    b.setAttribute('aria-label', name + '. ' + desc); b.setAttribute('aria-pressed', String(VW.mode === id));
+    if (VW.mode === id) b.querySelector('.ti').style.boxShadow = '0 0 0 3px #6d4aff';
+    b.onclick = () => { setViewMode(id, +colsIn.value || VW.cols); closeTools(); };
+    grid.append(b);
+  });
+  colsIn.onchange = () => { VW.cols = Math.max(2, Math.min(8, +colsIn.value || 3)); colsIn.value = VW.cols; Store.set('pref:view', VW); if (VW.mode === 'grid') setViewMode('grid', VW.cols); };
+  body.append(grid, colsRow, h('div', { className: 'tool-hint', textContent: 'Tip: in "One page" and "Two at a time" use the arrow buttons or ← → keys to turn pages.' }));
+  openTools(); toolTitle.textContent = 'Page view'; toolBody.replaceChildren(backBtn(), body);
+}
+/* move a page up or down (from the thumbnails) */
+async function movePageBy(n, dir) {
+  const t = n + dir; if (t < 1 || t > S.numPages) return;
+  await guarded(async () => {
+    showLoading(true, 'Moving page…'); await loadLib('pdflib');
+    const { doc } = await prepareDoc(), pg = doc.getPage(n - 1);
+    doc.removePage(n - 1); doc.insertPage(t - 1, pg);
+    const bytes = await doc.save(), name = S.fileName || 'document.pdf';
+    await openData(bytes, name); goToPage(t); toast('Page ' + n + ' moved to position ' + t);
+  })();
+}
+
+/* =====================================================================
+   4t. STAMPS: Approved, Draft, Confidential ... or your own text. Placed on the page like a signature (tap to place, drag to move, resize, delete).
+   ===================================================================== */
+const STAMP_COLORS = [['#15803d', 'Green'], ['#dc2626', 'Red'], ['#1d4ed8', 'Blue'], ['#c2410c', 'Orange'], ['#7e22ce', 'Purple'], ['#111827', 'Black']];
+const STAMP_PRESETS = [['APPROVED', '#15803d'], ['NOT APPROVED', '#dc2626'], ['DRAFT', '#1d4ed8'], ['FINAL', '#15803d'], ['CONFIDENTIAL', '#dc2626'], ['FOR COMMENT', '#c2410c'],
+  ['REVIEWED', '#1d4ed8'], ['COMPLETED', '#15803d'], ['REJECTED', '#dc2626'], ['VOID', '#dc2626'], ['PAID', '#15803d'], ['COPY', '#111827'], ['URGENT', '#dc2626'], ['SIGN HERE', '#7e22ce'],
+  ['অনুমোদিত', '#15803d'], ['খসড়া', '#1d4ed8'], ['বাতিল', '#dc2626'], ['গোপনীয়', '#dc2626']];
+function makeStamp(text, color, opt = {}) {         // returns { img: png data URL, w, h } (size in CSS px)
+  const px = opt.px || 64, line2 = [opt.date ? new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '', (opt.name || '').trim()].filter(Boolean).join('  ·  ');
+  const m = document.createElement('canvas').getContext('2d'); m.font = '800 ' + px + 'px ' + MARK_FONT;
+  const w1 = m.measureText(text).width; m.font = '600 ' + Math.round(px * 0.42) + 'px ' + MARK_FONT; const w2 = line2 ? m.measureText(line2).width : 0;
+  const pad = Math.round(px * 0.34), bw = Math.ceil(Math.max(w1, w2)) + pad * 2, bh = Math.ceil(px * 1.2 + (line2 ? px * 0.62 : 0)) + pad;
+  const tilt = opt.tilt ? -7 * Math.PI / 180 : 0, W = Math.ceil(Math.abs(bw * Math.cos(tilt)) + Math.abs(bh * Math.sin(tilt))) + 12, H = Math.ceil(Math.abs(bw * Math.sin(tilt)) + Math.abs(bh * Math.cos(tilt))) + 12;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.translate(W / 2, H / 2); x.rotate(tilt); x.strokeStyle = color; x.fillStyle = color; x.lineJoin = 'round';
+  const r = px * 0.2; const rr = (ox, oy, w, h, rad) => { x.beginPath(); x.moveTo(ox + rad, oy); x.arcTo(ox + w, oy, ox + w, oy + h, rad); x.arcTo(ox + w, oy + h, ox, oy + h, rad); x.arcTo(ox, oy + h, ox, oy, rad); x.arcTo(ox, oy, ox + w, oy, rad); x.closePath(); };
+  x.lineWidth = Math.max(3, px * 0.075); rr(-bw / 2, -bh / 2, bw, bh, r); x.stroke();
+  x.lineWidth = Math.max(1.5, px * 0.025); rr(-bw / 2 + px * 0.1, -bh / 2 + px * 0.1, bw - px * 0.2, bh - px * 0.2, r * 0.7); x.stroke();
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 ' + px + 'px ' + MARK_FONT;
+  x.fillText(text, 0, line2 ? -px * 0.22 : 0);
+  if (line2) { x.font = '600 ' + Math.round(px * 0.42) + 'px ' + MARK_FONT; x.fillText(line2, 0, px * 0.5); }
+  const img = c.toDataURL('image/png'); c.width = c.height = 0;
+  return img.length < 390000 ? { img, w: W, h: H, stamp: true } : null;
+}
+function placeStamp(st) {
+  if (!st) { toast('This stamp is too large. Use shorter text.'); return; }
+  if (markBar.hidden) openMarkBar();
+  MK.pendingSig = st; setMarkTool('sign');
+}
+function openStampDialog() {
+  if (!S.pdf) { toast('Open a PDF first'); return; }
+  const ov = h('div', { className: 'modal pwmodal' }), dlg = h('div', { className: 'dlg wide', role: 'dialog' }); dlg.setAttribute('aria-modal', 'true');
+  const close = () => ov.remove();
+  const head = h('div', { className: 'dlg-head' }, h('div', { className: 'dlg-title', textContent: '🏷 Stamps' }), h('button', { className: 'btn', textContent: '✕', title: 'Close' })); head.lastChild.onclick = close;
+  const date = chk('Add today\'s date', false), tilt = chk('Slightly tilted, like a rubber stamp', true), name = h('input', { type: 'text', maxLength: 30, placeholder: 'Your name (optional)', value: Store.get('stampName', '') });
+  const opts = () => ({ date: date.input.checked, tilt: tilt.input.checked, name: name.value });
+  const grid = h('div', { className: 'stampgrid' });
+  STAMP_PRESETS.forEach(([t, c]) => {
+    const st = makeStamp(t, c, { px: 40, tilt: true });
+    const b = h('button', { type: 'button', className: 'stampbtn', title: t }); b.append(h('img', { src: st.img, alt: t })); b.setAttribute('aria-label', 'Stamp ' + t);
+    b.onclick = () => { Store.set('stampName', name.value.slice(0, 30)); close(); placeStamp(makeStamp(t, c, opts())); };
+    grid.append(b);
+  });
+  const ctext = h('input', { type: 'text', maxLength: 40, placeholder: 'Your own stamp text, e.g. CHECKED' }), ccol = h('select', {}, ...STAMP_COLORS.map(([v, l]) => opt(v, l)));
+  const mk = h('button', { className: 'btn-primary', textContent: 'Use my own stamp' });
+  mk.onclick = () => { const t = ctext.value.trim(); if (!t) { toast('Type the stamp text'); return; } Store.set('stampName', name.value.slice(0, 30)); close(); placeStamp(makeStamp(t, ccol.value, opts())); };
+  dlg.append(head, h('div', { className: 'tool-hint', textContent: 'Choose a stamp, then tap on the page where it should go. Tap again for more. Drag to move, use ✋ to finish.' }), grid, h('hr'), frow('Your text', ctext), frow('Color', ccol), frow('Name', name), date.row, tilt.row, mk);
+  ov.append(dlg); ov.addEventListener('click', e => { if (e.target === ov) close(); }); document.body.append(ov);
+}
+
+/* =====================================================================
+   4u. EDIT PDF: change existing text, add text, insert pictures, make edits permanent.   CREATE PDF: blank pages or a typed document.
+   Editing existing text: the old words are covered by a box in the page colour and your new words are written on top.
+   "Make permanent" turns the edited pages into pictures so the old words are really gone.
+   ===================================================================== */
+const ED = { on: false };
+const editBar = h('div', { id: 'editBar' }); editBar.hidden = true; document.body.append(editBar);
+function endEditText() { ED.on = false; editBar.hidden = true; document.body.classList.remove('editing'); }
+function startEditText() {
+  if (!pdfNeeded()) return;
+  closeTools(); if (!markBar.hidden) closeMarkBar();
+  ED.on = true; document.body.classList.add('editing');
+  const cancel = h('button', { type: 'button', className: 'mt done', textContent: '✓ Finish' }); cancel.onclick = endEditText;
+  editBar.replaceChildren(h('div', { className: 'tstat', textContent: 'Tap the text you want to change.' }), cancel); editBar.hidden = false;
+  if (S.rotation) toast('Tip: set the rotation back to normal for editing text.');
+}
+container.addEventListener('click', async e => {
+  if (!ED.on || !S.pdf) return;
+  const pageEl = e.target.closest('.page'); if (!pageEl || e.target.closest('.mk')) return;
+  e.preventDefault(); e.stopPropagation();
+  if (S.rotation) { toast('Turn the page view back to 0° (⟳) to edit text'); return; }
+  const p = S.pages[+pageEl.dataset.n - 1], r = pageEl.getBoundingClientRect(), px = (e.clientX - r.left) / S.scale * 1, py = (e.clientY - r.top) / S.scale;
+  const pg = p.page, vp1 = pg.getViewport({ scale: 1 }), k = pageEl.clientWidth / vp1.width;     // pixels per point on screen
+  const X = (e.clientX - r.left) / k, Y = (e.clientY - r.top) / k;
+  const items = await pageTextItems(p.num); void px; void py;
+  let best = null, bd = 1e9;
+  for (const it of items) {
+    const top = it.y - it.fs * 1.0, bot = it.y + it.fs * 0.3, dx = X < it.x ? it.x - X : X > it.x + it.w ? X - (it.x + it.w) : 0, dy = Y < top ? top - Y : Y > bot ? Y - bot : 0, d = Math.hypot(dx, dy);
+    if (d < bd) { bd = d; best = it; }
+  }
+  if (!best || bd > Math.max(14, best.fs)) { toast('No text found there. Tap right on a word.'); return; }
+  const it = best;
+  // neighbours on the same line that are close together belong to one phrase
+  const same = items.filter(o => Math.abs(o.y - it.y) < it.fs * 0.35).sort((a, b) => a.x - b.x);
+  let i0 = same.indexOf(it), i1 = i0;
+  while (i0 > 0 && same[i0].x - (same[i0 - 1].x + same[i0 - 1].w) < it.fs * 0.9) i0--;
+  while (i1 < same.length - 1 && same[i1 + 1].x - (same[i1].x + same[i1].w) < it.fs * 0.9) i1++;
+  const grp = same.slice(i0, i1 + 1), x0 = grp[0].x, x1 = Math.max(...grp.map(o => o.x + o.w)), text = grp.map(o => o.str).join(' ').replace(/\s+/g, ' ').trim();
+  // colour behind the text (so the cover box matches the page) and the text colour
+  let bg = '#ffffff', fg = '#000000';
+  try {
+    const cv = pageEl.querySelector('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }), kk = cv.width / pageEl.clientWidth;
+    const px0 = Math.max(0, Math.round((x0 * k - 3) * kk)), py0 = Math.round((it.y - it.fs * 0.3) * k * kk), a = cx.getImageData(px0, py0, 1, 1).data;
+    const hex = (r2, g2, b2) => '#' + [r2, g2, b2].map(v => v.toString(16).padStart(2, '0')).join('');
+    bg = hex(a[0], a[1], a[2]);
+    const reg = cx.getImageData(Math.round(x0 * k * kk), Math.round((it.y - it.fs * 0.8) * k * kk), Math.max(1, Math.round((x1 - x0) * k * kk)), Math.max(1, Math.round(it.fs * 0.9 * k * kk))).data;
+    let dark = 999, di = 0; for (let q = 0; q < reg.length; q += 4) { const lum = reg[q] + reg[q + 1] + reg[q + 2]; if (lum < dark) { dark = lum; di = q; } }
+    fg = dark < 600 ? hex(reg[di], reg[di + 1], reg[di + 2]) : '#000000';
+  } catch {}
+  openEditor({
+    title: 'Edit text', text, canDelete: false,
+    onSave: t => {
+      if (t === text) return;
+      const A = vp1.convertToPdfPoint(x0 - 1.5, it.y - it.fs * 1.0), B = vp1.convertToPdfPoint(x1 + 1.5, it.y + it.fs * 0.28), T = vp1.convertToPdfPoint(x0, it.y - it.fs * 0.95);
+      MK.undo.push(JSON.stringify(S.marks));
+      S.marks.push({ id: newId(), page: p.num, type: 'shape', kind: 'rect', fill: true, color: bg, width: 0, x1: A[0], y1: A[1], x2: B[0], y2: B[1], edit: true });
+      if (t.trim()) S.marks.push({ id: newId(), page: p.num, type: 'text', color: fg, size: Math.min(96, Math.max(6, Math.round(it.fs * 10) / 10)), x: T[0], y: T[1], text: t.slice(0, 2000) });
+      saveMarks(); refreshMarkPage(p.num); toast('Text changed. Use Download to save, or Edit PDF → Make permanent.');
+    }
+  });
+}, true);
+async function rasterizePages(pgs) {                 // pages -> pictures (marks are burned in), returns the new PDF bytes
+  await loadLib('pdflib');
+  const { doc } = await prepareDoc(), tmp = await doc.save(), pj = await openPdfjsBytes(tmp);
+  try {
+    for (const n of pgs) {
+      showLoading(true, 'Making page ' + n + ' permanent…');
+      const r = await pageToJpeg(await pj.getPage(n), 200, 0.92), img = await doc.embedJpg(r.bytes), idx = n - 1;
+      const np = doc.insertPage(idx, [r.w, r.h]); np.drawImage(img, { x: 0, y: 0, width: r.w, height: r.h }); doc.removePage(idx + 1);
+    }
+  } finally { closePj(pj); showLoading(false); }
+  return await doc.save();
+}
+function toolEditPdf() {
+  if (!pdfNeeded()) return;
+  toolTitle.textContent = 'Edit PDF';
+  const res = h('div');
+  const tile = (ic, name, desc, fn) => { const b = h('button', { className: 'tile', title: desc }, h('span', { className: 'ti', textContent: ic }), h('span', { className: 'tl', textContent: name })); b.setAttribute('aria-label', name + '. ' + desc); b.onclick = fn; return b; };
+  const pickImg = () => {
+    const inp = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp' }); inp.hidden = true;
+    inp.onchange = async () => {
+      const f = inp.files[0]; inp.remove(); if (!f) return;
+      if (f.size > 20e6) { toast('Picture is too large (max 20 MB)'); return; }
+      try {
+        const bmp = await createImageBitmap(f); let img = null, w = 0, hh = 0;
+        for (const maxd of [900, 640, 440, 300]) {
+          const sc = Math.min(1, maxd / Math.max(bmp.width, bmp.height)); w = Math.max(1, Math.round(bmp.width * sc)); hh = Math.max(1, Math.round(bmp.height * sc));
+          const c = h('canvas'); c.width = w; c.height = hh; c.getContext('2d').drawImage(bmp, 0, 0, w, hh); const u = c.toDataURL('image/png'); c.width = c.height = 0;
+          if (u.length < 380000) { img = u; break; }
+        }
+        bmp.close && bmp.close();
+        if (!img) { toast('This picture is too detailed. Use a smaller one.'); return; }
+        closeTools(); if (markBar.hidden) openMarkBar(); MK.pendingSig = { img, w, h: hh, picture: true }; setMarkTool('sign'); toast('Tap on the page where the picture should go');
+      } catch { toast('Could not read this picture'); }
+    };
+    document.body.append(inp); inp.click();
+  };
+  const perm = h('button', { className: 'btn-primary', textContent: '🔒 Make edits permanent (old text removed)' });
+  perm.onclick = guarded(async () => {
+    res.replaceChildren();
+    const pgs = [...new Set(S.marks.filter(m => m.edit).map(m => m.page))].sort((a, b) => a - b);
+    if (!pgs.length) { toast('No edited text yet'); return; }
+    if (!confirm('Pages ' + pgs.join(', ') + ' will become pictures so the old text is gone for good. Continue?')) return;
+    const bytes = await rasterizePages(pgs);
+    res.append(resultBox(bytes, baseName() + '-edited.pdf', 'Edited pages are now pictures: the old words cannot be found or copied any more. Other pages are unchanged.'));
+  });
+  toolBody.replaceChildren(backBtn(),
+    h('div', { className: 'tool-hint', textContent: 'Change what is written on a page, add new text or pictures. Your changes show on the page and are saved when you press Download.' }),
+    h('div', { className: 'tgrid' },
+      tile('✏️', 'Change existing text', 'Tap a word or line on the page and type the new text', startEditText),
+      tile('🔤', 'Add new text', 'Tap anywhere and type', () => { closeTools(); openMarkBar(); setMarkTool('text'); }),
+      tile('🖼', 'Insert picture', 'Add a photo or logo from your files', pickImg),
+      tile('🏷', 'Stamp', 'Approved, Draft and more', () => { closeTools(); openStampDialog(); }),
+      tile('✍', 'Sign or draw', 'Signature, pen, shapes', () => { closeTools(); openMarkBar(); }),
+      tile('🔀', 'Pages: move, rotate, delete', 'Organize the pages', toolOrganize)),
+    h('div', { className: 'tool-hint', textContent: 'How "change text" works: the old words are hidden under a box in the page colour and your text is written on top. Anyone could still find the old words inside the file, so for private content press the lock button below.' }),
+    perm, res);
+}
+/* ---------------- CREATE PDF ---------------- */
+const PAPER = { a4: [595.28, 841.89], a5: [419.53, 595.28], letter: [612, 792], legal: [612, 1008] };
+function toolCreatePdf() {
+  toolTitle.textContent = 'Create PDF';
+  const title = h('input', { type: 'text', maxLength: 120, placeholder: 'Title (optional)' });
+  const body = h('textarea', { rows: 8, maxLength: 60000, placeholder: 'Type or paste your text here (Bengali is fine). Leave empty to make blank pages.' });
+  const paper = h('select', {}, opt('a4', 'A4'), opt('a5', 'A5'), opt('letter', 'Letter'), opt('legal', 'Legal')), orient = h('select', {}, opt('p', 'Portrait'), opt('l', 'Landscape'));
+  const size = h('select', {}, ...[10, 11, 12, 14, 16, 18].map(v => opt(String(v), v + ' pt'))); size.value = '12';
+  const margin = h('select', {}, opt('36', 'Narrow'), opt('54', 'Normal'), opt('72', 'Wide')); margin.value = '54';
+  const count = h('input', { type: 'number', min: '1', max: '100', value: '1' });
+  const bg = h('select', {}, opt('plain', 'Plain'), opt('lined', 'Lined'), opt('grid', 'Grid'), opt('dots', 'Dotted'));
+  const num = chk('Add page numbers', true), res = h('div');
+  const go = h('button', { className: 'btn-primary', textContent: 'Create PDF' });
+  go.onclick = guarded(async () => {
+    res.replaceChildren(); showLoading(true, 'Creating…'); await loadLib('pdflib');
+    const { PDFDocument, StandardFonts, rgb } = PDFLib, doc = await PDFDocument.create();
+    let [W, H] = PAPER[paper.value]; if (orient.value === 'l') [W, H] = [H, W];
+    const m = +margin.value, fs = +size.value, lh = fs * 1.4, font = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);
+    const text = body.value.replace(/\r\n?/g, '\n'), hasText = text.trim() || title.value.trim();
+    const decorate = page => {
+      const grey = rgb(0.78, 0.8, 0.86);
+      if (bg.value === 'lined') for (let y = H - m - 10; y > m; y -= 24) page.drawLine({ start: { x: m, y }, end: { x: W - m, y }, thickness: 0.6, color: grey });
+      else if (bg.value === 'grid') { for (let y = H - m; y >= m; y -= 20) page.drawLine({ start: { x: m, y }, end: { x: W - m, y }, thickness: 0.4, color: grey }); for (let x = m; x <= W - m + 0.1; x += 20) page.drawLine({ start: { x, y: m }, end: { x, y: H - m } , thickness: 0.4, color: grey }); }
+      else if (bg.value === 'dots') for (let y = H - m; y >= m; y -= 20) for (let x = m; x <= W - m + 0.1; x += 20) page.drawCircle({ x, y, size: 0.7, color: rgb(0.55, 0.58, 0.66) });
+    };
+    if (!hasText) {
+      const n = Math.max(1, Math.min(100, Math.floor(+count.value) || 1));
+      for (let i = 0; i < n; i++) decorate(doc.addPage([W, H]));
+    } else {
+      const mc = document.createElement('canvas').getContext('2d'), FONT = MARK_FONT, ascii = t => /^[\x20-\x7E]*$/.test(t);
+      const measure = (t, px, b) => { mc.font = (b ? '700 ' : '400 ') + px + 'px ' + FONT; return mc.measureText(t).width; };
+      const wrap = (para, px, b) => {                  // wrap to the text width, breaking at spaces (or anywhere for very long words)
+        const maxW = W - 2 * m, out = []; let line = '';
+        for (const word of para.split(/(\s+)/)) {
+          const t = line + word;
+          if (measure(t, px, b) <= maxW || !line.trim()) { line = t; if (measure(line, px, b) > maxW) { let cur = ''; for (const ch of Array.from(line)) { if (measure(cur + ch, px, b) > maxW) { out.push(cur); cur = ch; } else cur += ch; } line = cur; } }
+          else { out.push(line.trimEnd()); line = word.trimStart(); }
+        }
+        out.push(line.trimEnd()); return out;
+      };
+      const rows = [];                                   // {t, px, bold, gap}
+      if (title.value.trim()) { wrap(title.value.trim(), fs * 1.7, true).forEach(t => rows.push({ t, px: fs * 1.7, bold: true })); rows.push({ t: '', px: fs, gap: true }); }
+      text.split('\n').forEach(par => { if (!par.trim()) rows.push({ t: '', px: fs }); else wrap(par, fs, false).forEach(t => rows.push({ t, px: fs })); });
+      let page = doc.addPage([W, H]); decorate(page); let y = H - m; const imgCache = {};
+      for (const r of rows) {
+        const step = r.px * 1.4;
+        if (y - step < m + 10) { page = doc.addPage([W, H]); decorate(page); y = H - m; }
+        y -= step;
+        if (!r.t) continue;
+        if (ascii(r.t)) page.drawText(r.t, { x: m, y: y + r.px * 0.28, size: r.px, font: r.bold ? bold : font, color: rgb(0.08, 0.08, 0.12) });
+        else {
+          const k = r.t + '|' + r.px + r.bold; if (!imgCache[k]) { const pr = await textPngBytes(r.t, r.px * 3, '#14141f'); imgCache[k] = { img: await doc.embedPng(pr.bytes), w: pr.w / 3, h: pr.h / 3 }; }
+          const im = imgCache[k]; page.drawImage(im.img, { x: m, y: y + r.px * 0.2 - (im.h - r.px * 1.2) / 2 - r.px * 0.1, width: im.w, height: im.h });
+        }
+      }
+    }
+    if (num.input.checked) { const ps = doc.getPages(); ps.forEach((pg, i) => { const t = String(i + 1), w = font.widthOfTextAtSize(t, 10); pg.drawText(t, { x: (W - w) / 2, y: m / 2 - 3, size: 10, font, color: rgb(0.4, 0.4, 0.45) }); }); }
+    doc.setTitle(title.value.trim().slice(0, 120)); doc.setProducer('PDF Reader'); doc.setCreator('PDF Reader');
+    const bytes = await doc.save(); showLoading(false);
+    res.append(resultBox(bytes, (title.value.trim() ? safeFileName(title.value.trim()).replace(/\.pdf$/i, '') : 'New-document') + '.pdf', doc.getPageCount() + ' page(s) created. Open it in the reader to add text, pictures, stamps or a signature.'));
+  });
+  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Make a new PDF. Type some text, or leave the box empty for blank pages (plain, lined, grid or dotted). Afterwards you can open it here and add more text, pictures, stamps and signatures.' }),
+    frow('Title', title), body, frow('Paper', paper), frow('Direction', orient), frow('Text size', size), frow('Margins', margin), frow('Blank pages', count), frow('Page style', bg), num.row, go, res);
+}
+
+/* =====================================================================
    5. SEARCH  (whole document, highlights, next/previous)
    ===================================================================== */
 let searchToken = 0;
@@ -5206,7 +5581,7 @@ function drawAnnots(ctx, vp, list) {              // burn annotations into print
     a.rects.forEach(r => {
       const [x1, y1, x2, y2] = vp.convertToViewportRectangle(r);
       const l = Math.min(x1, x2), t = Math.min(y1, y2), w = Math.abs(x2 - x1), hh = Math.abs(y2 - y1);
-      if (a.type === 'highlight') ctx.fillRect(l, t, w, hh); else ctx.fillRect(l, t + hh - 4, w, 4);
+      if (a.type === 'highlight') ctx.fillRect(l, t, w, hh); else if (a.type === 'strike') ctx.fillRect(l, t + hh / 2 - 1.5, w, 3); else ctx.fillRect(l, t + hh - 4, w, 4);
     });
     ctx.restore();
   });
@@ -5241,8 +5616,9 @@ const pickFile = () => $('fileInput').click();
 $('btnOpen').onclick = pickFile; $('emptyOpen').onclick = pickFile;
 $('fileInput').onchange = e => { openFile(e.target.files[0]); e.target.value = ''; };
 $('btnSidebar').onclick = () => toggleSidebar();
-$('btnPrev').onclick = () => goToPage(S.current - 1, true);
-$('btnNext').onclick = () => goToPage(S.current + 1, true);
+$('btnPrev').onclick = () => turnPage(-1);
+$('btnNext').onclick = () => turnPage(1);
+$('btnView').onclick = () => { openViewMenu(); };
 $('pageInput').onchange = e => goToPage(e.target.value);
 $('pageInput').addEventListener('keydown', e => { if (e.key === 'Enter') { goToPage(e.target.value); container.focus(); } });
 $('btnZoomIn').onclick = zoomIn; $('btnZoomOut').onclick = zoomOut;
@@ -5292,8 +5668,8 @@ window.addEventListener('keydown', e => {
   if (mod && e.key === '0') { e.preventDefault(); setZoom('width'); return; }
   if (typing || mod || !S.pdf) return;
   switch (e.key) {
-    case 'ArrowRight': case 'n': goToPage(S.current + 1, true); break;
-    case 'ArrowLeft': case 'p': goToPage(S.current - 1, true); break;
+    case 'ArrowRight': case 'n': turnPage(1); break;
+    case 'ArrowLeft': case 'p': turnPage(-1); break;
     case 'Home': e.preventDefault(); goToPage(1); break;
     case 'End': e.preventDefault(); goToPage(S.numPages); break;
     case 'r': rotate(); break;
@@ -5318,6 +5694,7 @@ let installEvt = null;
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 if (!isStandalone()) $('btnInstall').hidden = false;           // always offer a way to install; the button explains what to do if the browser has not offered it
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('btnInstall').hidden = false; });
+$('btnEdit').onclick = () => { if (!pdfNeeded()) return; openTools(); toolEditPdf(); };
 $('btnPageNum').onclick = () => { if (!pdfNeeded()) return; openTools(); toolPageNum(); };
 $('btnTranslate').onclick = () => { if (!pdfNeeded()) return; openTools(); toolTranslate(); };
 addEventListener('appinstalled', () => { installEvt = null; $('btnInstall').hidden = true; toast('App installed'); });
