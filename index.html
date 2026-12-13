@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-SjCBTTR5a8iZs5tLNbgSjAfnom34Ff+6EPUhv3RFDX0=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-bwLIdUHoxsfRj/IOJIlDCmJ2IXGnpZo1Qd9jgRTSdq0=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -284,6 +284,54 @@ body.dragging #viewerContainer{outline:3px dashed var(--accent);outline-offset:-
 .invLi{display:flex;gap:6px;align-items:center}.invLi .btn-block{flex:1;text-align:left}.invLi .del{border:0;background:transparent;font-size:18px;cursor:pointer;min-width:44px;min-height:44px}
 @media (max-width:520px){.invRow{grid-template-columns:1fr 1fr 1fr 28px}.invRow.hd{display:none}.invRow textarea{grid-column:1/-1}.invRow .cv{align-self:center}.invMeta input{font-size:12px;padding:3px 0}.invParties{gap:8px}.invPaper{font-size:13px}.invPaper input.invTitle{font-size:20px}.invb .bt{font-size:13px}}
 
+
+
+/* ---------- invoice: tabs, wizard, form ---------- */
+.invTabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:3px}
+.invTab{flex:1;border:0;background:transparent;color:var(--text);font:inherit;font-weight:600;border-radius:9px;padding:8px 6px;cursor:pointer;min-height:40px;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.invTab[aria-selected=true]{background:var(--accent,#4f46e5);color:#fff}
+.invstage.wizard,.invstage.form{background:transparent;padding:0}
+.fr{display:grid;grid-template-columns:190px minmax(0,1fr);gap:6px 12px;align-items:start;margin:8px 0}
+.fr>label{padding-top:9px;font-size:14px;color:var(--text)}
+.fc{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fi{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:9px 10px;width:100%;min-width:0;box-sizing:border-box;min-height:42px}
+textarea.fi{resize:vertical}
+.fi:focus{outline:2px solid var(--accent,#4f46e5)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fhint{font-size:12px;color:var(--muted)}
+.wz{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;min-height:100%}
+.wzSide{display:flex;flex-direction:column;gap:2px;padding:6px 0}
+.wzStep{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--text);font:inherit;text-align:left;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:40px}
+.wzStep.on{background:var(--accent-soft);font-weight:700}
+.wzN{width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.wzStep.on .wzN{background:var(--accent,#4f46e5);color:#fff;border-color:transparent}
+.wzCard{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0}
+.wzHead{font-size:13px;color:var(--muted)}
+.wzProg{height:5px;background:var(--bg);border-radius:4px;margin:6px 0 12px;overflow:hidden}.wzProg i{display:block;height:100%;background:var(--accent,#4f46e5)}
+.wzQ{font-size:19px;font-weight:700;margin:12px 0 8px}
+.wzOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0}
+.wzOpt{display:flex;flex-direction:column;gap:2px;text-align:left;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font:inherit;padding:10px 12px;border-radius:12px;cursor:pointer;min-height:56px}
+.wzOpt span{font-size:12px;color:var(--muted)}
+.wzOpt.on{border-color:var(--accent,#4f46e5);background:var(--accent-soft)}
+.wzNav{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}.wzNav .sp{flex:1}
+.lnk{border:0;background:transparent;color:var(--accent,#4f46e5);text-decoration:underline;font:inherit;cursor:pointer;padding:6px 4px}
+.chipRow{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:16px;padding:5px 12px;font:inherit;cursor:pointer}
+.itRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:12px;margin:8px 0;background:var(--bg)}
+.itD{grid-column:1/-1}.itTot{font-weight:700;text-align:right;grid-column:span 2}.itAct{display:flex;gap:4px;justify-content:flex-end;grid-column:1/-1}
+.itBtn{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:8px;min-width:34px;height:34px;cursor:pointer}
+.adRow{display:grid;grid-template-columns:1fr 120px 36px;gap:6px;margin:6px 0}
+.tbox{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+.tbox .tr{display:flex;justify-content:space-between;padding:3px 0}.tbox .tr.big{font-size:17px;color:var(--accent,#4f46e5);font-weight:800;border-top:1px solid var(--border);margin-top:4px;padding-top:6px}
+.sumBox{background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.doneBtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}
+.lgRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lgImg{max-height:56px;max-width:140px;border:1px solid var(--border);border-radius:8px;background:#fff}
+.frm{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px}
+.fnav{display:flex;flex-direction:column;gap:2px;position:sticky;top:0;align-self:start;max-height:100%;overflow:auto}
+.fjump{display:none;margin-bottom:8px}
+.fsec{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.fsh{display:flex;gap:8px;align-items:center;font-size:17px;margin-bottom:6px}
+.fgo{width:100%;margin:6px 0 16px;min-height:48px}
+@media (max-width:720px){#invOv .invb{min-height:38px;padding:4px 8px}.invTab{min-height:36px}.wz,.frm{grid-template-columns:1fr}.wzSide{flex-direction:row;overflow:auto;padding:0}.wzSide .wzStep span:last-child{display:none}.wzStep.on span:last-child{display:inline}.fnav{display:none}.fjump{display:block}.fr{grid-template-columns:1fr}.fr>label{padding-top:0}.invTab .bt{font-size:13px}}
 
 /* ---------- movable dialogs ---------- */
 .mvHandle{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -676,8 +724,8 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const isMobile = () => window.matchMedia('(max-width:760px)').matches;
 function h(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
-  Object.assign(e, props);
-  kids.forEach(k => e.append(k));
+  for (const k in props) { if (k === 'list' || k.startsWith('aria-') || k.startsWith('data-')) e.setAttribute(k, props[k]); else e[k] = props[k]; }
+  kids.forEach(k => { if (k != null && k !== false) e.append(k); });
   return e;
 }
 let toastTimer;
@@ -5502,50 +5550,99 @@ function toolCreatePdf() {
 }
 
 /* =====================================================================
-   4v. INVOICE MAKER  (visual invoice: load, save, highlight, print, create PDF, settings)
+   4v. INVOICE MAKER  (visual / step-by-step / form; load, save, highlight, print, create PDF, settings)
    ===================================================================== */
-const INV_SET0 = { paper: 'a4', mt: 15, mr: 15, mb: 15, ml: 15, fs: 10, accent: '#4f46e5', hl: '#fff2a8', cur: '৳', dec: 2, taxLabel: 'Tax', pgNum: true };
+const INV_SET0 = { paper: 'a4', mt: 15, mr: 15, mb: 15, ml: 15, fs: 10, accent: '#4f46e5', hl: '#fff2a8', cur: '৳', dec: 2, taxLabel: 'Tax', pgNum: true, lang: 'en' };
 const INV_PAPER = { a4: [210, 297], letter: [215.9, 279.4] };
 const INV_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const INV_DT = [['invoice', 'Invoice'], ['quote', 'Quote'], ['proforma', 'Pro forma invoice'], ['order', 'Order confirmation'], ['delivery', 'Delivery note (no prices)'], ['receipt', 'Receipt'], ['down', 'Down payment invoice'], ['final', 'Final invoice']];
+const INV_PM = [['', '— choose —'], ['bank', 'Bank transfer'], ['bkash', 'bKash'], ['nagad', 'Nagad'], ['rocket', 'Rocket'], ['cash', 'Cash'], ['card', 'Card'], ['cheque', 'Cheque'], ['other', 'Other']];
+const INV_UNITS = [['', '–'], ['pcs', 'pcs'], ['hour', 'hour'], ['day', 'day'], ['month', 'month'], ['kg', 'kg'], ['m', 'm'], ['l', 'litre'], ['set', 'set'], ['service', 'service']];
+const INV_L = {
+  en: { t: { invoice: 'INVOICE', quote: 'QUOTE', proforma: 'PRO FORMA INVOICE', order: 'ORDER CONFIRMATION', delivery: 'DELIVERY NOTE', receipt: 'RECEIPT', down: 'DOWN PAYMENT INVOICE', final: 'FINAL INVOICE' },
+    n: { invoice: 'Invoice no', quote: 'Quote no', proforma: 'Pro forma no', order: 'Order no', delivery: 'Delivery note no', receipt: 'Receipt no', down: 'Invoice no', final: 'Invoice no' },
+    date: 'Date', due: 'Due date', ref: 'Reference', svc: 'Service date', period: 'Period', from: 'FROM', to: 'BILL TO', deliver: 'DELIVER TO', desc: 'Description', qty: 'Qty', rate: 'Rate', amount: 'Amount',
+    sub: 'Subtotal', subnet: 'Subtotal (net)', disc: 'Discount', ship: 'Shipping / other', total: 'TOTAL', paid: 'Paid', bal: 'BALANCE DUE', pay: 'PAYMENT DETAILS', notes: 'NOTES', terms: 'TERMS & CONDITIONS', page: 'Page', of: 'of', incl: 'incl.', allow: 'Allowance', charge: 'Charge' },
+  bn: { t: { invoice: 'চালান', quote: 'কোটেশন', proforma: 'প্রো-ফর্মা চালান', order: 'অর্ডার নিশ্চিতকরণ', delivery: 'ডেলিভারি নোট', receipt: 'রসিদ', down: 'অগ্রিম চালান', final: 'চূড়ান্ত চালান' },
+    n: { invoice: 'চালান নং', quote: 'কোটেশন নং', proforma: 'প্রো-ফর্মা নং', order: 'অর্ডার নং', delivery: 'ডেলিভারি নোট নং', receipt: 'রসিদ নং', down: 'চালান নং', final: 'চালান নং' },
+    date: 'তারিখ', due: 'পরিশোধের শেষ তারিখ', ref: 'রেফারেন্স', svc: 'সেবা/ডেলিভারির তারিখ', period: 'সময়কাল', from: 'প্রেরক', to: 'প্রাপক', deliver: 'ডেলিভারির ঠিকানা', desc: 'বিবরণ', qty: 'পরিমাণ', rate: 'দর', amount: 'মোট',
+    sub: 'উপমোট', subnet: 'উপমোট (নেট)', disc: 'ছাড়', ship: 'শিপিং/অন্যান্য', total: 'সর্বমোট', paid: 'পরিশোধিত', bal: 'বাকি', pay: 'পেমেন্টের তথ্য', notes: 'মন্তব্য', terms: 'শর্তাবলী', page: 'পৃষ্ঠা', of: '/', incl: 'সহ', allow: 'ছাড়', charge: 'অতিরিক্ত' }
+};
 const invStr = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F‪-‮⁦-⁩]/g, '').slice(0, max);
 const invNum = v => { const n = parseFloat(String(v == null ? '' : v).replace(/,/g, '').trim()); return Number.isFinite(n) ? Math.min(Math.max(n, -1e12), 1e12) : 0; };
 const invColor = (v, d) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) ? v : d;
 const invClampN = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+const invDateOk = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
 function invToday() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-function invBlank() { return { logo: '', title: 'INVOICE', no: 'INV-001', date: invToday(), due: '', from: '', to: '', items: [{ d: '', q: '1', r: '' }], disc: '', tax: '', ship: '', paid: '', notes: '', terms: '', sign: 'Authorized signature' }; }
+function invAddDays(iso, n) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return ''; const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + n)); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
+function invNextNo(no) { const m = /^(.*?)(\d+)(\D*)$/.exec(String(no || '')); if (!m) return 'INV-001'; const n = String(+m[2] + 1).padStart(m[2].length, '0'); return m[1] + n + m[3]; }
+const invTitleFor = (dt, lang) => (INV_L[lang] || INV_L.en).t[dt] || 'INVOICE';
+const invKnownTitle = t => Object.values(INV_L).some(l => Object.values(l.t).includes(t));
+const INV_P0 = () => ({ type: 'business', n: '', tn: '', id: '', vat: '', tax: '', st: '', st2: '', zip: '', city: '', ctry: '', cn: '', em: '', ph: '', web: '' });
+const INV_PX0 = () => ({ m: '', holder: '', acc: '', bank: '', bic: '', wal: '', ref: '', terms: '' });
+function invCleanParty(o) { const b = INV_P0(), r = {}; o = o && typeof o === 'object' ? o : {}; for (const k of Object.keys(b)) r[k] = k === 'type' ? (o.type === 'person' ? 'person' : 'business') : invStr(o[k], 120); return r; }
+function invCleanPay(o) { const b = INV_PX0(), r = {}; o = o && typeof o === 'object' ? o : {}; for (const k of Object.keys(b)) r[k] = k === 'm' ? (INV_PM.some(x => x[0] === o.m) ? o.m : '') : invStr(o[k], k === 'terms' ? 300 : 120); return r; }
+function invPartyText(p, seller) {
+  const L = [], t = k => p[k].trim(), nm = t('n'); if (nm) L.push(nm); if (t('tn') && t('tn') !== nm) L.push(t('tn')); if (t('st')) L.push(t('st')); if (t('st2')) L.push(t('st2'));
+  const zc = (t('zip') + ' ' + t('city')).trim(); if (zc) L.push(zc); if (t('ctry')) L.push(t('ctry')); if (t('cn')) L.push('Contact: ' + t('cn')); if (t('ph')) L.push('Phone: ' + t('ph')); if (t('em')) L.push('Email: ' + t('em')); if (t('web')) L.push(t('web'));
+  if (t('vat')) L.push('VAT ID: ' + t('vat')); if (t('tax')) L.push('Tax no: ' + t('tax')); if (t('id')) L.push((seller ? 'Seller ID: ' : 'Customer ID: ') + t('id'));
+  return L.join('\n').slice(0, 700);
+}
+function invPayText(p) {
+  const L = [], m = INV_PM.find(x => x[0] === p.m), t = k => p[k].trim(); if (m && m[0]) L.push('Payment method: ' + m[1]);
+  if (p.m === 'bank' || p.m === 'cheque' || p.m === 'other') { if (t('holder')) L.push('Account holder: ' + t('holder')); if (t('acc')) L.push('Account no. / IBAN: ' + t('acc')); if (t('bank')) L.push('Bank: ' + t('bank')); if (t('bic')) L.push('SWIFT / BIC: ' + t('bic')); }
+  if (['bkash', 'nagad', 'rocket'].includes(p.m)) { if (t('wal')) L.push((m[1]) + ' number: ' + t('wal')); }
+  if (t('ref')) L.push('Payment reference: ' + t('ref')); if (t('terms')) L.push(t('terms'));
+  return L.join('\n').slice(0, 700);
+}
+function invBlank() {
+  return { logo: '', title: 'INVOICE', dt: 'invoice', no: 'INV-001', date: invToday(), due: '', ref: '', svc: '', pf: '', pt: '', from: '', to: '', dlv: '', pay: '', fx: INV_P0(), tx: INV_P0(), px: INV_PX0(),
+    items: [{ d: '', q: '1', r: '', u: '', t: '' }], adj: [], disc: '', tax: '', tm: 'add', legal: '', ship: '', paid: '', notes: '', terms: '', sign: 'Authorized signature' };
+}
 function invClean(o) {                              // never trust saved or loaded data
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
-  const b = invBlank(), dt = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
   const r = { logo: (typeof o.logo === 'string' && o.logo.length <= 700000 && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(o.logo)) ? o.logo : '',
-    title: invStr(o.title, 60), no: invStr(o.no, 40), date: dt(o.date), due: dt(o.due), from: invStr(o.from, 700), to: invStr(o.to, 700),
-    disc: invStr(o.disc, 20), tax: invStr(o.tax, 20), ship: invStr(o.ship, 20), paid: invStr(o.paid, 20), notes: invStr(o.notes, 1500), terms: invStr(o.terms, 1500), sign: invStr(o.sign, 60), items: [] };
-  if (Array.isArray(o.items)) o.items.slice(0, 200).forEach(it => { if (it && typeof it === 'object') r.items.push({ d: invStr(it.d, 400), q: invStr(it.q, 20), r: invStr(it.r, 20) }); });
-  if (!r.items.length) r.items = b.items;
+    title: invStr(o.title, 60), dt: INV_DT.some(x => x[0] === o.dt) ? o.dt : 'invoice', no: invStr(o.no, 40), date: invDateOk(o.date), due: invDateOk(o.due), ref: invStr(o.ref, 60), svc: invDateOk(o.svc), pf: invDateOk(o.pf), pt: invDateOk(o.pt),
+    from: invStr(o.from, 700), to: invStr(o.to, 700), dlv: invStr(o.dlv, 400), pay: invStr(o.pay, 700), fx: invCleanParty(o.fx), tx: invCleanParty(o.tx), px: invCleanPay(o.px),
+    disc: invStr(o.disc, 20), tax: invStr(o.tax, 20), tm: ['add', 'incl', 'none'].includes(o.tm) ? o.tm : 'add', legal: invStr(o.legal, 300), ship: invStr(o.ship, 20), paid: invStr(o.paid, 20),
+    notes: invStr(o.notes, 1500), terms: invStr(o.terms, 1500), sign: invStr(o.sign, 60), items: [], adj: [] };
+  if (Array.isArray(o.items)) o.items.slice(0, 200).forEach(it => { if (it && typeof it === 'object') r.items.push({ d: invStr(it.d, 400), q: invStr(it.q, 20), r: invStr(it.r, 20), u: invStr(it.u, 15), t: invStr(it.t, 10) }); });
+  if (Array.isArray(o.adj)) o.adj.slice(0, 20).forEach(a => { if (a && typeof a === 'object') r.adj.push({ k: a.k === '+' ? '+' : '-', r: invStr(a.r, 80), a: invStr(a.a, 20) }); });
+  if (!r.items.length) r.items = invBlank().items;
   return r;
 }
 function invCleanSet(o) {
   o = o && typeof o === 'object' ? o : {}; const d = INV_SET0;
   return { paper: o.paper === 'letter' ? 'letter' : 'a4', mt: invClampN(o.mt, 0, 50, d.mt), mr: invClampN(o.mr, 0, 50, d.mr), mb: invClampN(o.mb, 0, 50, d.mb), ml: invClampN(o.ml, 0, 50, d.ml),
     fs: invClampN(o.fs, 8, 14, d.fs), accent: invColor(o.accent, d.accent), hl: invColor(o.hl, d.hl), cur: invStr(o.cur == null ? d.cur : o.cur, 6), dec: [0, 2, 3].includes(+o.dec) ? +o.dec : d.dec,
-    taxLabel: invStr(o.taxLabel == null ? d.taxLabel : o.taxLabel, 20) || d.taxLabel, pgNum: o.pgNum !== false };
+    taxLabel: invStr(o.taxLabel == null ? d.taxLabel : o.taxLabel, 20) || d.taxLabel, pgNum: o.pgNum !== false, lang: o.lang === 'bn' ? 'bn' : 'en' };
 }
 function invCalc(inv) {
-  let sub = 0; const amts = inv.items.map(it => { const a = invNum(it.q) * invNum(it.r); sub += a; return a; });
-  const dp = Math.min(100, Math.max(0, invNum(inv.disc))), disc = sub * dp / 100, taxable = sub - disc, tp = Math.max(0, invNum(inv.tax)), tax = taxable * tp / 100, ship = invNum(inv.ship);
-  const total = taxable + tax + ship, paid = invNum(inv.paid);
-  return { amts, sub, dp, disc, tp, tax, ship, total, paid, balance: total - paid };
+  const defRate = inv.tm === 'none' ? 0 : Math.max(0, invNum(inv.tax)), rateOf = it => inv.tm === 'none' ? 0 : (String(it.t).trim() !== '' ? Math.max(0, invNum(it.t)) : defRate);
+  const amts = [], gm = new Map(); let sub = 0;
+  inv.items.forEach(it => {
+    const amt = invNum(it.q) * invNum(it.r), r = rateOf(it), net = inv.tm === 'incl' ? amt / (1 + r / 100) : amt;
+    amts.push(amt); sub += net; gm.set(r, (gm.get(r) || 0) + net);
+  });
+  const dp = Math.min(100, Math.max(0, invNum(inv.disc))), disc = sub * dp / 100;
+  let adj = 0; inv.adj.forEach(a => { const v = Math.abs(invNum(a.a)); adj += a.k === '-' ? -v : v; });
+  const D = -disc + adj; if (!gm.size) gm.set(defRate, 0);
+  const groups = [...gm.entries()].sort((a, b) => a[0] - b[0]).map(([r, base]) => { const share = sub !== 0 ? base / sub : (r === defRate ? 1 : 0), b2 = base + D * share; return { r, base: b2, tax: b2 * r / 100 }; });
+  const taxable = sub + D, tax = groups.reduce((s, g) => s + g.tax, 0), ship = invNum(inv.ship), total = taxable + tax + ship, paid = invNum(inv.paid);
+  return { amts, sub, dp, disc, adj, taxable, tax, tp: defRate, groups, ship, total, paid, balance: total - paid };
 }
-const invMoney = (n, set) => { const s = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: set.dec, maximumFractionDigits: set.dec }); return (n < -0.0000001 && +s > 0 ? '-' : '') + (set.cur ? set.cur + ' ' : '') + s; };
+const invMoney = (n, set) => { const s = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: set.dec, maximumFractionDigits: set.dec }); return (n < -0.0000001 && +s.replace(/,/g, '') > 0 ? '-' : '') + (set.cur ? set.cur + ' ' : '') + s; };
 const invDate = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? (+m[3]) + ' ' + INV_MON[(+m[2] - 1) % 12] + ' ' + m[1] : ''; };
 const invPct = n => String(Math.round(n * 100) / 100);
 
 async function invBuildPdf(inv, set, hl) {
   await loadLib('pdflib');
+  const L = INV_L[set.lang] || INV_L.en, noPrice = inv.dt === 'delivery';
   const { PDFDocument, StandardFonts, rgb } = PDFLib, doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const MM = 72 / 25.4, [pw, ph] = INV_PAPER[set.paper], W = pw * MM, H = ph * MM, ml = set.ml * MM, mr = set.mr * MM, mt = set.mt * MM, mb = Math.max(set.mb * MM, set.pgNum ? 24 : 0), cw = W - ml - mr;
   const hex = c => { const n = parseInt(c.slice(1), 16); return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
-  const INK = '#1a1a24', MUTED = '#66697a', fs = set.fs, calc = invCalc(inv);
+  const INK = '#1a1a24', MUTED = '#66697a', fs = set.fs, calc = invCalc(inv), money = n => invMoney(n, set);
   const mc = document.createElement('canvas').getContext('2d'), ascii = t => /^[\x20-\x7E]*$/.test(t);
   const meas = (t, sz, b) => { if (ascii(t)) return (b ? bold : font).widthOfTextAtSize(t, sz); mc.font = (b ? '700 ' : '400 ') + sz * 4 + 'px ' + MARK_FONT; return mc.measureText(t).width / 4; };
   const txtImg = async (t, sz, css, b) => {
@@ -5555,7 +5652,7 @@ async function invBuildPdf(inv, set, hl) {
   };
   const cache = new Map(); let page, y; const pages = [];
   const newPage = () => { page = doc.addPage([W, H]); pages.push(page); y = H - mt; };
-  const put = async (t, x, base, sz, o = {}) => {                 // draw one line; base = baseline; returns its width
+  const put = async (t, x, base, sz, o = {}) => {
     t = String(t == null ? '' : t); if (!t) return 0;
     const b = !!o.bold, css = o.css || INK, w = meas(t, sz, b), xx = o.align === 'r' ? x - w : o.align === 'c' ? x - w / 2 : x;
     if (hl && !o.nohl) page.drawRectangle({ x: xx - 1.5, y: base - sz * 0.25, width: w + 3, height: sz * 1.1, color: hex(set.hl) });
@@ -5594,27 +5691,30 @@ async function invBuildPdf(inv, set, hl) {
   }
   const tsz = fs * 2.3; let ry = top - tsz * 0.85;
   if (inv.title.trim()) { await put(inv.title.trim(), W - mr, ry, tsz, { align: 'r', bold: true, css: set.accent }); ry -= tsz * 0.6; }
-  for (const [lab, val] of [['Invoice no', inv.no.trim()], ['Date', invDate(inv.date)], ['Due date', invDate(inv.due)]]) {
+  const per = inv.pf && inv.pt ? invDate(inv.pf) + ' - ' + invDate(inv.pt) : invDate(inv.pf || inv.pt);
+  for (const [lab, val] of [[L.n[inv.dt], inv.no.trim()], [L.date, invDate(inv.date)], [L.due, invDate(inv.due)], [L.ref, inv.ref.trim()], [L.svc, invDate(inv.svc)], [L.period, per]]) {
     if (!val) continue; ry -= fs * 1.6; const w = await put(val, W - mr, ry, fs, { align: 'r', bold: true });
     await put(lab, W - mr - w - 8, ry, fs * 0.9, { align: 'r', css: MUTED });
   }
   y = Math.min(top - leftH, ry - fs * 0.6) - fs * 1.6;
-  // ---- parties
-  const colW = cw / 2 - 10, colTop = y; let ye = y;
-  for (const [lab, txt, x0, boldFirst] of [['FROM', inv.from, ml, true], ['BILL TO', inv.to, ml + cw / 2 + 10, false]]) {
-    if (!txt.trim()) continue; let yy = colTop - fs * 0.8; await put(lab, x0, yy, fs * 0.75, { bold: true, css: MUTED });
+  // ---- parties (2 or 3 columns)
+  const cols = [[L.from, inv.from, true], [inv.dt === 'delivery' ? L.deliver : L.to, inv.to, false]]; if (inv.dlv.trim()) cols.push([L.deliver, inv.dlv, false]);
+  const gap = 16, colW = (cw - gap * (cols.length - 1)) / cols.length, colTop = y; let ye = y;
+  for (let ci = 0; ci < cols.length; ci++) {
+    const [lab, txt, boldFirst] = cols[ci], x0 = ml + ci * (colW + gap); if (!txt.trim()) continue;
+    let yy = colTop - fs * 0.8; await put(lab, x0, yy, fs * 0.75, { bold: true, css: MUTED });
     const lines = wrap(txt, fs, false, colW); yy -= fs * 0.4;
     for (let i = 0; i < lines.length; i++) { yy -= fs * 1.4; await put(lines[i], x0, yy, fs, { bold: boldFirst && i === 0 }); }
     ye = Math.min(ye, yy);
   }
   y = ye - fs * 1.6;
   // ---- items table
-  const qW = cw * 0.1, rW = cw * 0.17, aW = cw * 0.2, dW = cw - qW - rW - aW, xQ = ml + dW + qW, xR = xQ + rW, xA = xR + aW;
+  const qW = cw * (noPrice ? 0.2 : 0.14), rW = noPrice ? 0 : cw * 0.17, aW = noPrice ? 0 : cw * 0.2, dW = cw - qW - rW - aW, xQ = ml + dW + qW, xR = xQ + rW, xA = xR + aW;
   const header = async () => {
     const hh = fs * 2.1; page.drawRectangle({ x: ml, y: y - hh, width: cw, height: hh, color: hex(set.accent) });
-    const bs = y - hh / 2 - fs * 0.33;
-    await put('Description', ml + 6, bs, fs * 0.9, { bold: true, css: '#ffffff', nohl: true }); await put('Qty', xQ - 4, bs, fs * 0.9, { bold: true, css: '#ffffff', align: 'r', nohl: true });
-    await put('Rate', xR - 4, bs, fs * 0.9, { bold: true, css: '#ffffff', align: 'r', nohl: true }); await put('Amount', xA - 6, bs, fs * 0.9, { bold: true, css: '#ffffff', align: 'r', nohl: true });
+    const bs = y - hh / 2 - fs * 0.33, o = { bold: true, css: '#ffffff', nohl: true };
+    await put(L.desc, ml + 6, bs, fs * 0.9, o); await put(L.qty, xQ - 4, bs, fs * 0.9, Object.assign({ align: 'r' }, o));
+    if (!noPrice) { await put(L.rate, xR - 4, bs, fs * 0.9, Object.assign({ align: 'r' }, o)); await put(L.amount, xA - 6, bs, fs * 0.9, Object.assign({ align: 'r' }, o)); }
     y -= hh;
   };
   await header();
@@ -5624,26 +5724,31 @@ async function invBuildPdf(inv, set, hl) {
     if (y - rowH < mb) { newPage(); await header(); }
     let yy = y - 4;
     for (let k = 0; k < lines.length; k++) { yy -= fs * 1.4; await put(lines[k], ml + 6, yy + fs * 0.3, fs); }
-    const b1 = y - 4 - fs * 1.1;
-    await put(it.q.trim() || '1', xQ - 4, b1, fs, { align: 'r' }); await put(it.r.trim() ? invMoney(invNum(it.r), set) : '', xR - 4, b1, fs, { align: 'r' }); await put(invMoney(calc.amts[i], set), xA - 6, b1, fs, { align: 'r', bold: true });
+    const b1 = y - 4 - fs * 1.1, qty = ((it.q.trim() || '1') + (it.u ? ' ' + it.u : ''));
+    await put(qty, xQ - 4, b1, fs, { align: 'r' });
+    if (!noPrice) { await put(it.r.trim() ? money(invNum(it.r)) : '', xR - 4, b1, fs, { align: 'r' }); await put(money(calc.amts[i]), xA - 6, b1, fs, { align: 'r', bold: true }); }
     y -= rowH; page.drawLine({ start: { x: ml, y }, end: { x: ml + cw, y }, thickness: 0.5, color: hex('#dcdfea') });
   }
   // ---- totals
-  const rows = [['Subtotal', invMoney(calc.sub, set)]];
-  if (calc.dp > 0) rows.push(['Discount (' + invPct(calc.dp) + '%)', invMoney(-calc.disc, set)]);
-  if (calc.tp > 0) rows.push([set.taxLabel + ' (' + invPct(calc.tp) + '%)', invMoney(calc.tax, set)]);
-  if (calc.ship !== 0) rows.push(['Shipping / other', invMoney(calc.ship, set)]);
-  rows.push(['TOTAL', invMoney(calc.total, set), 1]);
-  if (calc.paid !== 0) { rows.push(['Paid', invMoney(-calc.paid, set)]); rows.push(['BALANCE DUE', invMoney(calc.balance, set), 1]); }
-  if (y - rows.length * fs * 1.9 - 10 < mb) newPage();
-  y -= fs * 0.6; const tx = ml + cw * 0.5;
-  for (const [lab, val, strong] of rows) {
-    y -= fs * 1.9; const sz = strong ? fs * 1.15 : fs;
-    if (strong) { page.drawLine({ start: { x: tx, y: y + fs * 1.45 }, end: { x: ml + cw, y: y + fs * 1.45 }, thickness: 0.8, color: hex(set.accent) }); }
-    await put(lab, tx + 4, y, sz, { bold: !!strong, css: strong ? set.accent : INK }); await put(val, ml + cw - 4, y, sz, { bold: !!strong, align: 'r', css: strong ? set.accent : INK });
+  if (!noPrice) {
+    const rows = [[inv.tm === 'incl' ? L.subnet : L.sub, money(calc.sub)]];
+    if (calc.dp > 0) rows.push([L.disc + ' (' + invPct(calc.dp) + '%)', money(-calc.disc)]);
+    inv.adj.forEach(a => { const v = Math.abs(invNum(a.a)); if (v) rows.push([a.r.trim() || (a.k === '-' ? L.allow : L.charge), money(a.k === '-' ? -v : v)]); });
+    if (inv.tm !== 'none') calc.groups.forEach(g => { if (g.r > 0 || Math.abs(g.tax) > 1e-9) rows.push([set.taxLabel + ' (' + invPct(g.r) + '%' + (inv.tm === 'incl' ? ' ' + L.incl : '') + ')', money(g.tax)]); });
+    if (calc.ship !== 0) rows.push([L.ship, money(calc.ship)]);
+    rows.push([L.total, money(calc.total), 1]);
+    if (calc.paid !== 0) { rows.push([L.paid, money(-calc.paid)]); rows.push([L.bal, money(calc.balance), 1]); }
+    if (y - rows.length * fs * 1.9 - 10 < mb) newPage();
+    y -= fs * 0.6; const tx = ml + cw * 0.5;
+    for (const [lab, val, strong] of rows) {
+      y -= fs * 1.9; const sz = strong ? fs * 1.15 : fs;
+      if (strong) page.drawLine({ start: { x: tx, y: y + fs * 1.45 }, end: { x: ml + cw, y: y + fs * 1.45 }, thickness: 0.8, color: hex(set.accent) });
+      await put(lab, tx + 4, y, sz, { bold: !!strong, css: strong ? set.accent : INK }); await put(val, ml + cw - 4, y, sz, { bold: !!strong, align: 'r', css: strong ? set.accent : INK });
+    }
+    if (inv.tm === 'none' && inv.legal.trim()) for (const ln of wrap(inv.legal.trim(), fs * 0.9, false, cw)) { if (y - fs * 1.4 < mb) newPage(); y -= fs * 1.4; await put(ln, ml, y, fs * 0.9, { css: MUTED }); }
   }
-  // ---- notes, terms, signature
-  for (const [lab, txt] of [['NOTES', inv.notes], ['TERMS & CONDITIONS', inv.terms]]) {
+  // ---- payment, notes, terms, signature
+  for (const [lab, txt] of [[L.pay, noPrice ? '' : inv.pay], [L.notes, inv.notes], [L.terms, inv.terms]]) {
     if (!txt.trim()) continue; if (y - fs * 4 < mb) newPage();
     y -= fs * 2.2; await put(lab, ml, y, fs * 0.8, { bold: true, css: MUTED });
     for (const ln of wrap(txt, fs * 0.95, false, cw)) { if (y - fs * 1.4 < mb) newPage(); y -= fs * 1.4; await put(ln, ml, y, fs * 0.95); }
@@ -5653,7 +5758,7 @@ async function invBuildPdf(inv, set, hl) {
     y -= 52; const sx = ml + cw - Math.min(170, cw * 0.45); page.drawLine({ start: { x: sx, y }, end: { x: ml + cw, y }, thickness: 0.6, color: hex('#555555') });
     await put(inv.sign.trim(), sx + (ml + cw - sx) / 2, y - fs * 1.2, fs * 0.9, { align: 'c', css: MUTED });
   }
-  if (set.pgNum && pages.length > 1) pages.forEach((pg, i) => { const t = 'Page ' + (i + 1) + ' of ' + pages.length, w = font.widthOfTextAtSize(t, 8); pg.drawText(t, { x: (W - w) / 2, y: Math.max(8, mb / 2 - 6), size: 8, font, color: hex('#8a8da0') }); });
+  if (set.pgNum && pages.length > 1) for (let i = 0; i < pages.length; i++) { const t = L.page + ' ' + (i + 1) + ' ' + L.of + ' ' + pages.length; page = pages[i]; await put(t, W / 2, Math.max(8, mb / 2 - 6), 8, { align: 'c', css: '#8a8da0', nohl: true }); }
   doc.setTitle((inv.title + ' ' + inv.no).trim().slice(0, 120)); doc.setProducer('PDF Reader'); doc.setCreator('PDF Reader');
   return await doc.save();
 }
@@ -5682,30 +5787,33 @@ function invMiniDialog(title, ...kids) {
 function toolInvoice() {
   closeTools();
   if ($('invOv')) return;
-  let set = invCleanSet(Store.get('invSet', {})), inv = invClean(Store.get('invDraft', null)) || invBlank(), hl = Store.get('invHl', false) === true;
-  const ov = h('div', { className: 'modal', id: 'invOv' }), dlg = h('div', { className: 'dlg invdlg', role: 'dialog' }); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'Invoice maker'); ov.append(dlg);
-  const paper = h('div', { className: 'invPaper' }), stage = h('div', { className: 'invstage' }, paper);
-  const grow = el => { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; };
-  let saveT = 0;
+  let set = invCleanSet(Store.get('invSet', {})), hl = Store.get('invHl', false) === true, mode = ['visual', 'wizard', 'form'].includes(Store.get('invMode')) ? Store.get('invMode') : 'visual', wz = 0, inv;
+  const live = [];                                   // functions that refresh computed numbers on screen
+  const dueDays = () => (inv.due && inv.date) ? Math.round((Date.parse(inv.due) - Date.parse(inv.date)) / 864e5) : 0;
+  const getProfile = () => { const p = Store.get('invProfile', null); return p && typeof p === 'object' ? p : null; };
+  const newInv = () => {
+    const b = invBlank(), p = getProfile(), last = Store.get('invLastNo', ''); if (typeof last === 'string' && last) b.no = invNextNo(last);
+    if (p) {
+      const c = invClean(Object.assign({}, b, { fx: p.fx, px: p.px, logo: p.logo, sign: p.sign, tax: p.tax, tm: p.tm, notes: p.notes, terms: p.terms }));
+      if (c) { Object.assign(b, { fx: c.fx, px: c.px, logo: c.logo, sign: c.sign || b.sign, tax: c.tax, tm: c.tm, notes: c.notes, terms: c.terms }); b.from = invPartyText(b.fx, true); b.pay = invPayText(b.px); const dd = invClampN(p.days, 0, 365, 0); if (dd) b.due = invAddDays(b.date, dd); }
+    }
+    return b;
+  };
+  inv = invClean(Store.get('invDraft', null)) || newInv();
+  let saveT = 0, profT = 0;
   const draft = () => { clearTimeout(saveT); saveT = setTimeout(() => Store.set('invDraft', inv), 400); };
-  const mark = el => el.classList.toggle('filled', !!el.value.trim());
-  const fld = (tag, get, put, max, cls, attrs) => {
-    const el = h(tag, Object.assign({ className: 'fld ' + (cls || ''), maxLength: max, autocomplete: 'off', spellcheck: false }, attrs || {})); if (tag === 'textarea') el.rows = 1;
-    el.value = get(); mark(el);
-    el.oninput = () => { put(el.value); mark(el); if (tag === 'textarea') grow(el); refresh(); draft(); };
-    return el;
-  };
-  const cv = () => h('span', { className: 'cv' });
-  let amountEls = [], cSub, cDiscAmt, cTaxAmt, cTotal, cBal, taxLab, itemsBox;
-  const buildPaper = () => {
-  // header
-  const logoBox = h('div', { className: 'invLogo', tabIndex: 0, role: 'button', title: 'Add or change your logo' });
-  const drawLogo = () => {
-    logoBox.replaceChildren(); logoBox.classList.toggle('has', !!inv.logo);
-    if (inv.logo) { logoBox.append(h('img', { src: inv.logo, alt: 'Logo' })); const x = h('button', { className: 'lx', type: 'button', textContent: '✕', title: 'Remove logo' }); x.onclick = e => { e.stopPropagation(); inv.logo = ''; drawLogo(); draft(); }; logoBox.append(x); }
-    else logoBox.append(h('span', { textContent: '＋ Your logo' }));
-  };
-  const pickLogo = () => {
+  const saveProfile = () => { clearTimeout(profT); profT = setTimeout(() => Store.set('invProfile', { fx: inv.fx, px: inv.px, logo: inv.logo, sign: inv.sign, tax: inv.tax, tm: inv.tm, notes: inv.notes, terms: inv.terms, days: dueDays() }), 600); };
+  const getCust = () => { const l = Store.get('invCust', []); return Array.isArray(l) ? l.filter(x => x && typeof x === 'object' && typeof x.n === 'string').map(invCleanParty) : []; };
+  const rememberCustomer = () => { if (!inv.tx.n.trim()) return; const l = getCust().filter(x => x.n !== inv.tx.n); l.unshift(invCleanParty(inv.tx)); l.splice(50); Store.set('invCust', l); };
+  const onModel = () => { draft(); live.forEach(f => f()); };
+  const regenTo = () => { inv.to = invPartyText(inv.tx, false); };
+  const regenFrom = () => { inv.from = invPartyText(inv.fx, true); saveProfile(); };
+  const regenPay = () => { inv.pay = invPayText(inv.px); saveProfile(); };
+  const grow = el => { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; };
+  const ov = h('div', { className: 'modal', id: 'invOv' }), dlg = h('div', { className: 'dlg invdlg', role: 'dialog' }); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'Invoice maker'); ov.append(dlg);
+  const paper = h('div', { className: 'invPaper' }), stage = h('div', { className: 'invstage' });
+  // ---------- shared pieces
+  const pickLogo = done => {
     const inp = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp' }); inp.hidden = true; document.body.append(inp);
     inp.onchange = async () => {
       const f = inp.files[0]; inp.remove(); if (!f) return; if (f.size > 20e6) { toast('Picture is too large (max 20 MB)'); return; }
@@ -5715,101 +5823,268 @@ function toolInvoice() {
         let u = c.toDataURL('image/png');
         if (u.length > 260000) { const c2 = h('canvas'); c2.width = c.width; c2.height = c.height; const x2 = c2.getContext('2d'); x2.fillStyle = '#fff'; x2.fillRect(0, 0, c2.width, c2.height); x2.drawImage(c, 0, 0); u = c2.toDataURL('image/jpeg', 0.82); }
         if (u.length > 650000) { toast('This logo is too detailed. Use a smaller picture.'); return; }
-        inv.logo = u; drawLogo(); draft();
+        inv.logo = u; saveProfile(); draft(); done();
       } catch (e) { console.error(e); toast('Could not read this picture'); }
     };
     inp.click();
   };
-  logoBox.onclick = pickLogo; logoBox.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickLogo(); } };
-  const titleIn = fld('input', () => inv.title, v => inv.title = v, 60, 'invTitle', { placeholder: 'INVOICE' });
-  const meta = h('div', { className: 'invMeta' });
-  const metaRow = (lab, el) => meta.append(h('label', { textContent: lab }), el);
-  metaRow('Invoice no', fld('input', () => inv.no, v => inv.no = v, 40, '', { placeholder: 'INV-001' }));
-  metaRow('Date', fld('input', () => inv.date, v => inv.date = v, 10, '', { type: 'date' }));
-  metaRow('Due date', fld('input', () => inv.due, v => inv.due = v, 10, '', { type: 'date' }));
-  const fromT = fld('textarea', () => inv.from, v => inv.from = v, 700, '', { placeholder: 'Your business name\nAddress, phone, email' });
-  const toT = fld('textarea', () => inv.to, v => inv.to = v, 700, '', { placeholder: 'Customer name\nAddress, phone' });
-  // items
-  itemsBox = h('div', { className: 'invItems' });
-  const buildItems = () => {
-    itemsBox.replaceChildren(); amountEls.length = 0;
-    itemsBox.append(h('div', { className: 'invRow hd' }, h('span', { textContent: 'Description' }), h('span', { className: 'r', textContent: 'Qty' }), h('span', { className: 'r', textContent: 'Rate' }), h('span', { className: 'r', textContent: 'Amount' }), h('span')));
-    inv.items.forEach((it, i) => {
-      const a = cv(); amountEls.push(a);
-      const del = h('button', { className: 'del', type: 'button', textContent: '✕', title: 'Remove this line', 'aria-label': 'Remove line ' + (i + 1) });
-      del.onclick = () => { if (inv.items.length > 1) inv.items.splice(i, 1); else inv.items[0] = { d: '', q: '1', r: '' }; buildItems(); growAll(); refresh(); draft(); };
-      itemsBox.append(h('div', { className: 'invRow' }, fld('textarea', () => it.d, v => it.d = v, 400, '', { placeholder: 'Item or service' }),
-        fld('input', () => it.q, v => it.q = v, 20, 'r', { inputMode: 'decimal', placeholder: 'Qty' }), fld('input', () => it.r, v => it.r = v, 20, 'r', { inputMode: 'decimal', placeholder: 'Rate' }), a, del));
-    });
+  const fr = (label, ...kids) => h('div', { className: 'fr' }, h('label', { textContent: label }), h('div', { className: 'fc' }, ...kids.filter(Boolean)));
+  const ctl = (obj, key, o = {}) => {
+    const tag = o.tag || 'input', e = h(tag, Object.assign({ className: 'fi', autocomplete: 'off', spellcheck: false }, o.attrs || {}));
+    if (tag === 'select') (o.opts || []).forEach(([v, t]) => e.append(h('option', { value: v, textContent: t }))); else if (o.max) e.maxLength = o.max;
+    if (tag === 'textarea') e.rows = o.rows || 2;
+    e.value = obj[key] == null ? '' : String(obj[key]);
+    const f = () => { obj[key] = invStr(e.value, o.max || 200); if (o.after) o.after(e); onModel(); };
+    e.oninput = f; if (tag === 'select') e.onchange = f;
+    return e;
   };
-  const add = h('button', { className: 'invAdd', type: 'button', textContent: '＋ Add item' });
-  add.onclick = () => { if (inv.items.length >= 200) { toast('Maximum 200 lines'); return; } inv.items.push({ d: '', q: '1', r: '' }); buildItems(); growAll(); refresh(); draft(); const t = itemsBox.querySelectorAll('textarea'); t[t.length - 1].focus(); };
-  // totals
-  const tot = h('div', { className: 'invTot' }); cSub = cv(); cDiscAmt = cv(); cTaxAmt = cv(); cTotal = cv(); cBal = cv(); taxLab = h('label');
-  const tl = t => h('label', { textContent: t });
-  tot.append(tl('Subtotal'), cSub, tl('Discount %'), fld('input', () => inv.disc, v => inv.disc = v, 20, 'r', { inputMode: 'decimal', placeholder: '0' }), h('span'), cDiscAmt,
-    taxLab, fld('input', () => inv.tax, v => inv.tax = v, 20, 'r', { inputMode: 'decimal', placeholder: '0' }), h('span'), cTaxAmt,
-    tl('Shipping / other'), fld('input', () => inv.ship, v => inv.ship = v, 20, 'r', { inputMode: 'decimal', placeholder: '0.00' }),
-    h('label', { className: 'big', textContent: 'TOTAL' }), Object.assign(cTotal, { className: 'cv big' }),
-    tl('Paid / advance'), fld('input', () => inv.paid, v => inv.paid = v, 20, 'r', { inputMode: 'decimal', placeholder: '0.00' }),
-    h('label', { className: 'big', textContent: 'BALANCE DUE' }), Object.assign(cBal, { className: 'cv big' }));
-  const notesT = fld('textarea', () => inv.notes, v => inv.notes = v, 1500, '', { placeholder: 'Notes (e.g. bank / bKash details, thank you message)' });
-  const termsT = fld('textarea', () => inv.terms, v => inv.terms = v, 1500, '', { placeholder: 'Terms & conditions' });
-  const signIn = fld('input', () => inv.sign, v => inv.sign = v, 60, 'invSign', { placeholder: 'Authorized signature' });
-  paper.replaceChildren(h('div', { className: 'invHead' }, logoBox, h('div', { className: 'invRight' }, titleIn, meta)),
-    h('div', { className: 'invParties' }, h('div', {}, h('div', { className: 'invLbl', textContent: 'From' }), fromT), h('div', {}, h('div', { className: 'invLbl', textContent: 'Bill to' }), toT)),
-    itemsBox, add, tot, h('div', { className: 'invLbl', textContent: 'Notes' }), notesT, h('div', { className: 'invLbl', textContent: 'Terms & conditions' }), termsT, h('div', { className: 'invSignBox' }, signIn));
-  buildItems(); drawLogo();
+  const chips = (opts, cur, pick) => { const box = h('div', { className: 'wzOpts' }); opts.forEach(([v, t, d]) => { const b = h('button', { type: 'button', className: 'wzOpt' + (cur === v ? ' on' : '') }, h('b', { textContent: t }), d ? h('span', { textContent: d }) : null); b.setAttribute('aria-pressed', String(cur === v)); b.onclick = () => pick(v); box.append(b); }); return box; };
+  const totalsBox = () => {
+    const box = h('div', { className: 'tbox' });
+    const upd = () => {
+      const c = invCalc(inv), m = n => invMoney(n, set), rows = [[inv.tm === 'incl' ? 'Subtotal (net)' : 'Subtotal', m(c.sub)]];
+      if (c.dp > 0) rows.push(['Discount (' + invPct(c.dp) + '%)', m(-c.disc)]); if (c.adj !== 0) rows.push(['Allowances / charges', m(c.adj)]);
+      if (inv.tm !== 'none') c.groups.forEach(g => { if (g.r > 0 || Math.abs(g.tax) > 1e-9) rows.push([set.taxLabel + ' ' + invPct(g.r) + '%', m(g.tax)]); });
+      if (c.ship !== 0) rows.push(['Shipping / other', m(c.ship)]); rows.push(['TOTAL', m(c.total), 1]); if (c.paid !== 0) { rows.push(['Paid', m(-c.paid)]); rows.push(['BALANCE DUE', m(c.balance), 1]); }
+      box.replaceChildren(...rows.map(([l, v, s]) => h('div', { className: 'tr' + (s ? ' big' : '') }, h('span', { textContent: l }), h('b', { textContent: v }))));
+    };
+    live.push(upd); upd(); return box;
+  };
+  const itemsEditor = full => {
+    const box = h('div', { className: 'itEd' });
+    const draw = () => {
+      box.replaceChildren();
+      inv.items.forEach((it, i) => {
+        const tot = h('span', { className: 'itTot' }), upd = () => { tot.textContent = invMoney(invNum(it.q) * invNum(it.r), set); }; live.push(upd); upd();
+        const mv = d => { const j = i + d; if (j < 0 || j >= inv.items.length) return; [inv.items[i], inv.items[j]] = [inv.items[j], inv.items[i]]; draw(); onModel(); };
+        const bt = (t, ti, fn) => { const b = h('button', { type: 'button', className: 'itBtn', textContent: t, title: ti, 'aria-label': ti }); b.onclick = fn; return b; };
+        box.append(h('div', { className: 'itRow' }, h('div', { className: 'itD' }, ctl(it, 'd', { attrs: { placeholder: 'Item or service' }, max: 400 })),
+          ctl(it, 'q', { attrs: { placeholder: 'Qty', inputMode: 'decimal', 'aria-label': 'Quantity' }, max: 20 }), ctl(it, 'u', { tag: 'select', opts: INV_UNITS, attrs: { 'aria-label': 'Unit' } }),
+          ctl(it, 'r', { attrs: { placeholder: 'Unit price', inputMode: 'decimal', 'aria-label': 'Unit price' }, max: 20 }),
+          full ? ctl(it, 't', { attrs: { placeholder: 'Tax %', inputMode: 'decimal', title: 'Tax rate for this item (empty = standard rate)', 'aria-label': 'Tax rate' }, max: 10 }) : null,
+          tot, h('div', { className: 'itAct' }, bt('▲', 'Move up', () => mv(-1)), bt('▼', 'Move down', () => mv(1)), bt('✕', 'Remove this item', () => { if (inv.items.length > 1) inv.items.splice(i, 1); else inv.items[0] = { d: '', q: '1', r: '', u: '', t: '' }; draw(); onModel(); }))));
+      });
+      const add = h('button', { type: 'button', className: 'invAdd', textContent: '＋ Add item' });
+      add.onclick = () => { if (inv.items.length >= 200) { toast('Maximum 200 items'); return; } inv.items.push({ d: '', q: '1', r: '', u: '', t: '' }); draw(); onModel(); const t = box.querySelectorAll('.itD input'); t[t.length - 1].focus(); };
+      box.append(add);
+    };
+    draw(); return box;
+  };
+  const adjEditor = kind => {
+    const box = h('div', { className: 'adEd' });
+    const draw = () => {
+      box.replaceChildren();
+      inv.adj.forEach((a, i) => { if (a.k !== kind) return; const del = h('button', { type: 'button', className: 'itBtn', textContent: '✕', title: 'Remove', 'aria-label': 'Remove' }); del.onclick = () => { inv.adj.splice(i, 1); draw(); onModel(); };
+        box.append(h('div', { className: 'adRow' }, ctl(a, 'r', { attrs: { placeholder: kind === '-' ? 'Reason (e.g. loyalty discount)' : 'Reason (e.g. packing)' }, max: 80 }), ctl(a, 'a', { attrs: { placeholder: 'Amount', inputMode: 'decimal' }, max: 20 }), del)); });
+      const add = h('button', { type: 'button', className: 'invAdd', textContent: kind === '-' ? '＋ Add allowance (reduces the total)' : '＋ Add charge (adds to the total)' });
+      add.onclick = () => { if (inv.adj.length >= 20) return; inv.adj.push({ k: kind, r: '', a: '' }); draw(); onModel(); }; box.append(add);
+    };
+    draw(); return box;
+  };
+  const curSel = () => {
+    const base = [['৳', '৳  Taka (BDT)'], ['$', '$  US dollar'], ['€', '€  Euro'], ['£', '£  Pound'], ['₹', '₹  Indian rupee'], ['Rs', 'Rs  Rupee'], ['', '(no sign)']];
+    if (!base.some(x => x[0] === set.cur)) base.push([set.cur, set.cur + '  (custom)']);
+    const s = h('select', { className: 'fi' }, ...base.map(([v, t]) => h('option', { value: v, textContent: t }))); s.value = set.cur;
+    s.onchange = () => { set = invCleanSet(Object.assign({}, set, { cur: s.value })); Store.set('invSet', set); live.forEach(f => f()); if (mode === 'visual') applySet(); }; return s;
+  };
+  const dueRow = () => {
+    const dueIn = ctl(inv, 'due', { attrs: { type: 'date' }, max: 10 }), cur = dueDays(), opts = [['', 'Pick a date'], ['0', 'Due on receipt'], ['7', '7 days'], ['14', '14 days'], ['21', '21 days'], ['30', '30 days'], ['45', '45 days'], ['60', '60 days']];
+    const sel = h('select', { className: 'fi' }, ...opts.map(([v, t]) => h('option', { value: v, textContent: t }))); sel.value = (inv.due && opts.some(o => o[0] === String(cur))) ? String(cur) : '';
+    sel.onchange = () => { if (sel.value === '') return; inv.due = invAddDays(inv.date, +sel.value); dueIn.value = inv.due; saveProfile(); onModel(); };
+    return [dueIn, sel];
+  };
+  const custList = () => h('datalist', { id: 'invCustList' }, ...getCust().map(c => h('option', { value: c.n })));
+  const custName = () => {
+    const e = ctl(inv.tx, 'n', { attrs: { list: 'invCustList', placeholder: inv.tx.type === 'person' ? 'Name' : 'Company name' }, max: 120, after: regenTo });
+    e.addEventListener('change', () => { const c = getCust().find(x => x.n === inv.tx.n); if (c && JSON.stringify(c) !== JSON.stringify(inv.tx)) { Object.assign(inv.tx, c); regenTo(); onModel(); renderMode(true); } });
+    return e;
+  };
+  const partyRows = (p, after, o) => {
+    const f = (k, ph, max) => ctl(p, k, { attrs: { placeholder: ph }, max: max || 120, after });
+    return [o.business ? fr('Trade name', f('tn', 'Trade name')) : null, fr(o.seller ? 'Seller ID' : 'Customer ID', f('id', o.seller ? 'Your supplier number at the customer, or any ID' : 'Customer ID')),
+      o.business ? fr('VAT ID / BIN', f('vat', 'VAT / BIN number')) : null, o.seller ? fr('Tax number / TIN', f('tax', 'Tax number')) : null, fr('Contact person', f('cn', 'Name')), fr('E-mail', f('em', 'name@example.com')), fr('Phone', f('ph', '+880 1X XXXXXXXX')),
+      o.seller ? fr('Website', f('web', 'www.example.com')) : null, fr('Street', f('st', 'Street and number or PO box')), fr('Street 2', f('st2', 'Street 2')), fr('Post code / City', h('div', { className: 'two' }, f('zip', 'Post code'), f('city', 'City'))), fr('Country', f('ctry', 'Country'))];
+  };
+  const payRows = () => {
+    const p = inv.px, f = (k, ph, max) => ctl(p, k, { attrs: { placeholder: ph }, max: max || 120, after: regenPay });
+    const m = ctl(p, 'm', { tag: 'select', opts: INV_PM, after: () => { regenPay(); setTimeout(() => renderMode(true), 0); } });
+    return [fr('Payment method', m),
+      ['bank', 'cheque', 'other'].includes(p.m) ? fr('Account holder', f('holder', 'Name')) : null, ['bank', 'cheque', 'other'].includes(p.m) ? fr('Account no. / IBAN', f('acc', 'Account number or IBAN')) : null,
+      ['bank', 'cheque', 'other'].includes(p.m) ? fr('Bank', f('bank', 'Name of the bank and branch')) : null, p.m === 'bank' ? fr('SWIFT / BIC', f('bic', 'SWIFT or BIC (optional)')) : null,
+      ['bkash', 'nagad', 'rocket'].includes(p.m) ? fr('Mobile number', f('wal', '01XXXXXXXXX')) : null, fr('Payment reference', f('ref', 'e.g. invoice number')), fr('Payment terms', ctl(p, 'terms', { tag: 'textarea', attrs: { placeholder: 'e.g. Please pay within 14 days.' }, max: 300, after: regenPay }))];
+  };
+  const regenAll = () => { regenTo(); regenFrom(); regenPay(); };
+  const onDtChange = () => { if (invKnownTitle(inv.title.trim()) || !inv.title.trim()) inv.title = invTitleFor(inv.dt, set.lang); draft(); renderMode(true); };
+  // ---------- VISUAL mode (the paper)
+  let amountEls = [], cSub, cDiscAmt, cTaxAmt, cAdj, cTotal, cBal, taxLab, itemsBox;
+  const mark = el => el.classList.toggle('filled', !!el.value.trim());
+  const fld = (tag, get, put, max, cls, attrs) => {
+    const el = h(tag, Object.assign({ className: 'fld ' + (cls || ''), maxLength: max, autocomplete: 'off', spellcheck: false }, attrs || {})); if (tag === 'textarea') el.rows = 1;
+    el.value = get(); mark(el);
+    el.oninput = () => { put(el.value); mark(el); if (tag === 'textarea') grow(el); refresh(); draft(); };
+    return el;
+  };
+  const cv = () => h('span', { className: 'cv' });
+  const buildPaper = () => {
+    const logoBox = h('div', { className: 'invLogo', tabIndex: 0, role: 'button', title: 'Add or change your logo' });
+    const drawLogo = () => {
+      logoBox.replaceChildren(); logoBox.classList.toggle('has', !!inv.logo);
+      if (inv.logo) { logoBox.append(h('img', { src: inv.logo, alt: 'Logo' })); const x = h('button', { className: 'lx', type: 'button', textContent: '✕', title: 'Remove logo' }); x.onclick = e => { e.stopPropagation(); inv.logo = ''; drawLogo(); saveProfile(); draft(); }; logoBox.append(x); }
+      else logoBox.append(h('span', { textContent: '＋ Your logo' }));
+    };
+    logoBox.onclick = () => pickLogo(drawLogo); logoBox.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickLogo(drawLogo); } };
+    const titleIn = fld('input', () => inv.title, v => inv.title = v, 60, 'invTitle', { placeholder: 'INVOICE' });
+    const meta = h('div', { className: 'invMeta' }), metaRow = (lab, el) => meta.append(h('label', { textContent: lab }), el);
+    metaRow('Number', fld('input', () => inv.no, v => inv.no = v, 40, '', { placeholder: 'INV-001' }));
+    metaRow('Date', fld('input', () => inv.date, v => inv.date = v, 10, '', { type: 'date' }));
+    metaRow('Due date', fld('input', () => inv.due, v => inv.due = v, 10, '', { type: 'date' }));
+    const fromT = fld('textarea', () => inv.from, v => inv.from = v, 700, '', { placeholder: 'Your business name\nAddress, phone, email' });
+    const toT = fld('textarea', () => inv.to, v => inv.to = v, 700, '', { placeholder: 'Customer name\nAddress, phone' });
+    itemsBox = h('div', { className: 'invItems' });
+    const buildItems = () => {
+      itemsBox.replaceChildren(); amountEls = [];
+      itemsBox.append(h('div', { className: 'invRow hd' }, h('span', { textContent: 'Description' }), h('span', { className: 'r', textContent: 'Qty' }), h('span', { className: 'r', textContent: 'Rate' }), h('span', { className: 'r', textContent: 'Amount' }), h('span')));
+      inv.items.forEach((it, i) => {
+        const a = cv(); amountEls.push(a);
+        const del = h('button', { className: 'del', type: 'button', textContent: '✕', title: 'Remove this line', 'aria-label': 'Remove line ' + (i + 1) });
+        del.onclick = () => { if (inv.items.length > 1) inv.items.splice(i, 1); else inv.items[0] = { d: '', q: '1', r: '', u: '', t: '' }; buildItems(); growAll(); refresh(); draft(); };
+        itemsBox.append(h('div', { className: 'invRow' }, fld('textarea', () => it.d, v => it.d = v, 400, '', { placeholder: 'Item or service' }),
+          fld('input', () => it.q, v => it.q = v, 20, 'r', { inputMode: 'decimal', placeholder: 'Qty' }), fld('input', () => it.r, v => it.r = v, 20, 'r', { inputMode: 'decimal', placeholder: 'Rate' }), a, del));
+      });
+    };
+    const add = h('button', { className: 'invAdd', type: 'button', textContent: '＋ Add item' });
+    add.onclick = () => { if (inv.items.length >= 200) { toast('Maximum 200 lines'); return; } inv.items.push({ d: '', q: '1', r: '', u: '', t: '' }); buildItems(); growAll(); refresh(); draft(); const t = itemsBox.querySelectorAll('textarea'); t[t.length - 1].focus(); };
+    const tot = h('div', { className: 'invTot' }); cSub = cv(); cDiscAmt = cv(); cTaxAmt = cv(); cAdj = cv(); cTotal = cv(); cBal = cv(); taxLab = h('label');
+    const tl = t => h('label', { textContent: t });
+    tot.append(tl('Subtotal'), cSub, tl('Discount %'), fld('input', () => inv.disc, v => inv.disc = v, 20, 'r', { inputMode: 'decimal', placeholder: '0' }), h('span'), cDiscAmt,
+      tl('Allowances / charges'), cAdj, taxLab, fld('input', () => inv.tax, v => inv.tax = v, 20, 'r', { inputMode: 'decimal', placeholder: '0' }), h('span'), cTaxAmt,
+      tl('Shipping / other'), fld('input', () => inv.ship, v => inv.ship = v, 20, 'r', { inputMode: 'decimal', placeholder: '0.00' }),
+      h('label', { className: 'big', textContent: 'TOTAL' }), Object.assign(cTotal, { className: 'cv big' }),
+      tl('Paid / advance'), fld('input', () => inv.paid, v => inv.paid = v, 20, 'r', { inputMode: 'decimal', placeholder: '0.00' }),
+      h('label', { className: 'big', textContent: 'BALANCE DUE' }), Object.assign(cBal, { className: 'cv big' }));
+    const payT = fld('textarea', () => inv.pay, v => inv.pay = v, 700, '', { placeholder: 'Bank / bKash details, payment terms' });
+    const notesT = fld('textarea', () => inv.notes, v => inv.notes = v, 1500, '', { placeholder: 'Notes (e.g. thank you message)' });
+    const termsT = fld('textarea', () => inv.terms, v => inv.terms = v, 1500, '', { placeholder: 'Terms & conditions' });
+    const signIn = fld('input', () => inv.sign, v => inv.sign = v, 60, 'invSign', { placeholder: 'Authorized signature' });
+    paper.replaceChildren(h('div', { className: 'invHead' }, logoBox, h('div', { className: 'invRight' }, titleIn, meta)),
+      h('div', { className: 'invParties' }, h('div', {}, h('div', { className: 'invLbl', textContent: 'From' }), fromT), h('div', {}, h('div', { className: 'invLbl', textContent: 'Bill to' }), toT)),
+      itemsBox, add, tot, h('div', { className: 'invLbl', textContent: 'Payment details' }), payT, h('div', { className: 'invLbl', textContent: 'Notes' }), notesT, h('div', { className: 'invLbl', textContent: 'Terms & conditions' }), termsT, h('div', { className: 'invSignBox' }, signIn));
+    buildItems(); drawLogo();
   };
   const growAll = () => paper.querySelectorAll('textarea').forEach(grow);
   function refresh() {
+    if (!cSub || mode !== 'visual') return;
     const c = invCalc(inv);
-    amountEls.forEach((el, i) => el.textContent = (inv.items[i].d.trim() || inv.items[i].r.trim()) ? invMoney(c.amts[i], set) : '');
-    cSub.textContent = invMoney(c.sub, set); cDiscAmt.textContent = c.dp > 0 ? invMoney(-c.disc, set) : ''; taxLab.textContent = set.taxLabel + ' %'; cTaxAmt.textContent = c.tp > 0 ? invMoney(c.tax, set) : '';
+    amountEls.forEach((el, i) => el.textContent = (inv.items[i] && (inv.items[i].d.trim() || inv.items[i].r.trim())) ? invMoney(c.amts[i], set) : '');
+    cSub.textContent = invMoney(c.sub, set); cDiscAmt.textContent = c.dp > 0 ? invMoney(-c.disc, set) : ''; cAdj.textContent = c.adj !== 0 ? invMoney(c.adj, set) : ''; taxLab.textContent = set.taxLabel + ' %'; cTaxAmt.textContent = Math.abs(c.tax) > 1e-9 ? invMoney(c.tax, set) : '';
     cTotal.textContent = invMoney(c.total, set); cBal.textContent = c.paid !== 0 ? invMoney(c.balance, set) : '';
   }
   function applySet() {
     const pw = INV_PAPER[set.paper][0], pc = v => (v / pw * 100).toFixed(3) + '%';
     paper.style.paddingTop = pc(set.mt); paper.style.paddingRight = pc(set.mr); paper.style.paddingBottom = pc(set.mb); paper.style.paddingLeft = pc(set.ml);
-    paper.style.setProperty('--ac', set.accent); paper.style.setProperty('--hl', set.hl); paper.style.aspectRatio = '';
+    paper.style.setProperty('--ac', set.accent); paper.style.setProperty('--hl', set.hl);
     paper.style.minHeight = 'min(' + (INV_PAPER[set.paper][1] / pw * 100).toFixed(1) + 'vw,' + (INV_PAPER[set.paper][1] / pw * 794).toFixed(0) + 'px)';
     refresh();
   }
-  // toolbar
-  const mkBtn = (ic, txt, fn, extra) => { const b = h('button', { className: 'invb', type: 'button' }, h('span', { textContent: ic }), h('span', { className: 'bt', textContent: txt })); b.onclick = fn; if (extra) b.setAttribute('aria-pressed', 'false'); return b; };
-  const hlBtn = mkBtn('🖍', 'Highlight', () => { hl = !hl; Store.set('invHl', hl); paintHl(); }, true);
-  const paintHl = () => { paper.classList.toggle('hl', hl); hlBtn.setAttribute('aria-pressed', String(hl)); };
-  const close = () => { clearTimeout(saveT); Store.set('invDraft', inv); ov.remove(); document.removeEventListener('keydown', onKey, true); };
-  const onKey = e => { if (e.key === 'Escape' && !document.querySelector('.invmini') && $('invOv')) { e.stopPropagation(); close(); } };
-  document.addEventListener('keydown', onKey, true);
+  // ---------- STEP BY STEP mode
+  const WZ = ['To whom?', 'What for?', 'Tax', 'Payment', 'Your details', 'Done'];
+  const steps = [
+    () => [fr('Document', ctl(inv, 'dt', { tag: 'select', opts: INV_DT, after: onDtChange })), h('div', { className: 'wzQ', textContent: 'Who is the invoice for?' }),
+      chips([['business', 'A business', 'Company, association, self-employed'], ['person', 'A private person', 'A customer without a business']], inv.tx.type, v => { inv.tx.type = v; regenTo(); draft(); renderMode(true); }), custList(),
+      fr(inv.tx.type === 'person' ? 'Name' : 'Company name', custName(), h('div', { className: 'fhint', textContent: 'Your previous customers appear while you type.' })),
+      inv.tx.type === 'business' ? fr('VAT ID / BIN (optional)', ctl(inv.tx, 'vat', { attrs: { placeholder: 'VAT / BIN number' }, max: 120, after: regenTo })) : null,
+      fr('Street and number', ctl(inv.tx, 'st', { attrs: { placeholder: 'Street and number or PO box' }, max: 120, after: regenTo })), fr('Post code / City', h('div', { className: 'two' }, ctl(inv.tx, 'zip', { attrs: { placeholder: 'Post code' }, max: 120, after: regenTo }), ctl(inv.tx, 'city', { attrs: { placeholder: 'City' }, max: 120, after: regenTo }))),
+      fr('Country', ctl(inv.tx, 'ctry', { attrs: { placeholder: 'Country' }, max: 120, after: regenTo })), fr('E-mail (optional)', ctl(inv.tx, 'em', { attrs: { placeholder: 'name@example.com' }, max: 120, after: regenTo })), fr('Phone (optional)', ctl(inv.tx, 'ph', { attrs: { placeholder: 'Phone' }, max: 120, after: regenTo }))],
+    () => [fr('Number', ctl(inv, 'no', { attrs: { placeholder: 'INV-001' }, max: 40 })), fr('Date', ctl(inv, 'date', { attrs: { type: 'date' }, max: 10 })), fr('Reference / PO no. (optional)', ctl(inv, 'ref', { max: 60 })), fr('Service / delivery date (optional)', ctl(inv, 'svc', { attrs: { type: 'date' }, max: 10 })),
+      h('div', { className: 'wzQ', textContent: 'What are you invoicing?' }), itemsEditor(false), totalsBox()],
+    () => [h('div', { className: 'wzQ', textContent: 'How is tax handled?' }), chips([['add', 'Tax is added', 'Prices are without tax'], ['incl', 'Prices include tax', 'Tax is inside the prices'], ['none', 'No tax', 'Small business or exempt']], inv.tm, v => { inv.tm = v; saveProfile(); draft(); renderMode(true); }),
+      inv.tm !== 'none' ? fr('Standard tax rate %', ctl(inv, 'tax', { attrs: { placeholder: 'e.g. 15', inputMode: 'decimal' }, max: 20, after: saveProfile }),
+        h('div', { className: 'chipRow' }, ...['0', '5', '7.5', '10', '15'].map(v => { const b = h('button', { type: 'button', className: 'chip', textContent: v + '%' }); b.onclick = () => { inv.tax = v; saveProfile(); draft(); renderMode(true); }; return b; }))) : fr('Note on the invoice', ctl(inv, 'legal', { tag: 'textarea', attrs: { placeholder: 'e.g. No VAT charged (small business / exempt).' }, max: 300 })),
+      fr('Currency', curSel()), fr('Discount %', ctl(inv, 'disc', { attrs: { placeholder: '0', inputMode: 'decimal' }, max: 20 })), fr('Shipping / other (after tax)', ctl(inv, 'ship', { attrs: { placeholder: '0.00', inputMode: 'decimal' }, max: 20 })),
+      h('div', { className: 'wzQ', textContent: 'Allowances' }), adjEditor('-'), h('div', { className: 'wzQ', textContent: 'Charges' }), adjEditor('+'), totalsBox()],
+    () => [...payRows(), fr('Payment due', ...dueRow()), fr('Already paid / advance', ctl(inv, 'paid', { attrs: { placeholder: '0.00', inputMode: 'decimal' }, max: 20 })), fr('Notes', ctl(inv, 'notes', { tag: 'textarea', attrs: { placeholder: 'e.g. Thank you for your business.' }, max: 1500, after: saveProfile })), fr('Terms & conditions', ctl(inv, 'terms', { tag: 'textarea', attrs: { placeholder: 'Terms & conditions' }, max: 1500, after: saveProfile }))],
+    () => { const lg = h('div', { className: 'lgRow' }); const drawLg = () => { lg.replaceChildren(); if (inv.logo) lg.append(h('img', { src: inv.logo, alt: 'Logo', className: 'lgImg' })); const b = h('button', { type: 'button', className: 'btn-block', textContent: inv.logo ? 'Change logo' : '＋ Choose logo' }); b.onclick = () => pickLogo(drawLg); lg.append(b); if (inv.logo) { const x = h('button', { type: 'button', className: 'btn-block', textContent: 'Remove' }); x.onclick = () => { inv.logo = ''; saveProfile(); draft(); drawLg(); }; lg.append(x); } }; drawLg();
+      const f = (k, ph) => ctl(inv.fx, k, { attrs: { placeholder: ph }, max: 120, after: regenFrom });
+      return [h('div', { className: 'fhint', textContent: 'These details are remembered on this device and filled in on your next invoices.' }), fr('Your company / name', f('n', 'Name')), fr('Street and number', f('st', 'Street and number')), fr('Post code / City', h('div', { className: 'two' }, f('zip', 'Post code'), f('city', 'City'))), fr('Country', f('ctry', 'Country')),
+        fr('Phone', f('ph', 'Phone')), fr('E-mail', f('em', 'name@example.com')), fr('VAT ID / BIN', f('vat', 'VAT / BIN number')), fr('Tax number / TIN', f('tax', 'Tax number')), fr('Logo', lg), fr('Signature line', ctl(inv, 'sign', { max: 60, after: saveProfile }))]; },
+    () => { const c = invCalc(inv); return [h('div', { className: 'wzQ', textContent: 'Everything is ready' }), h('div', { className: 'sumBox' }, h('div', {}, h('b', { textContent: (inv.tx.n || '(no customer name)') }), h('span', { textContent: '  ·  ' + inv.no + '  ·  ' + invDate(inv.date) })), h('div', { textContent: inv.items.filter(i => i.d.trim() || i.r.trim()).length + ' item(s)' })),
+      fr('Title', ctl(inv, 'title', { max: 60 })), totalsBox(), h('div', { className: 'doneBtns' }, ...[['📄 Create PDF', 'pdf'], ['🖨 Print', 'print'], ['💾 Save', 'save'], ['🖼 Edit on the page', 'visual'], ['🆕 New invoice', 'new']].map(([t, k]) => { const b = h('button', { type: 'button', className: k === 'pdf' ? 'btn-primary' : 'btn-block', textContent: t }); b.onclick = () => ({ pdf: doPdf, print: doPrint, save: doSave, visual: () => setMode('visual'), new: askNew })[k](); return b; }))]; }
+  ];
+  const buildWizard = () => {
+    const side = h('div', { className: 'wzSide' }, ...WZ.map((t, i) => { const b = h('button', { type: 'button', className: 'wzStep' + (i === wz ? ' on' : '') }, h('span', { className: 'wzN', textContent: String(i + 1) }), h('span', { textContent: t })); b.onclick = () => { wz = i; renderMode(); }; return b; }));
+    const prog = h('div', { className: 'wzProg' }, h('i')); prog.firstChild.style.width = ((wz + 1) / WZ.length * 100) + '%';
+    const back = h('button', { type: 'button', className: 'btn-block', textContent: '← Back' }); back.hidden = wz === 0; back.onclick = () => { wz--; renderMode(); };
+    const next = h('button', { type: 'button', className: 'btn-primary', textContent: wz === WZ.length - 1 ? '📄 Create PDF' : 'Next →' });
+    next.onclick = () => { if (wz === 0) rememberCustomer(); if (wz === WZ.length - 1) doPdf(); else { wz++; renderMode(); } };
+    const l1 = h('button', { type: 'button', className: 'lnk', textContent: 'All details in the form' }), l2 = h('button', { type: 'button', className: 'lnk', textContent: 'Preview' }); l1.onclick = () => setMode('form'); l2.onclick = () => setMode('visual');
+    return h('div', { className: 'wz' }, side, h('div', { className: 'wzCard' }, h('div', { className: 'wzHead', textContent: 'Step ' + (wz + 1) + ' of ' + WZ.length + ' · ' + WZ[wz] }), prog, h('div', { className: 'wzBody' }, ...steps[wz]().filter(Boolean)), h('div', { className: 'wzNav' }, back, h('span', { className: 'sp' }), l1, l2, next)));
+  };
+  // ---------- FORM mode
+  const buildForm = () => {
+    const secs = [];
+    const sec = (id, ic, title, ...kids) => { const c = h('section', { className: 'fsec', id: 'invs-' + id }, h('div', { className: 'fsh' }, h('span', { textContent: ic }), h('b', { textContent: title })), ...kids.flat().filter(Boolean)); secs.push([id, title, c]); return c; };
+    const per = (a, b) => { const k = h('span', { className: 'chipRow' }); const m = (t, fn) => { const x = h('button', { type: 'button', className: 'lnk', textContent: t }); x.onclick = () => { fn(); draft(); renderMode(true); }; return x; };
+      k.append(m('This month', () => { const d = new Date(), y = d.getFullYear(), mo = d.getMonth(); inv.pf = y + '-' + String(mo + 1).padStart(2, '0') + '-01'; inv.pt = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(new Date(y, mo + 1, 0).getDate()).padStart(2, '0'); }),
+        m('Previous month', () => { const d = new Date(), y = d.getFullYear(), mo = d.getMonth() - 1, dd = new Date(y, mo, 1), yy = dd.getFullYear(), mm = dd.getMonth(); inv.pf = yy + '-' + String(mm + 1).padStart(2, '0') + '-01'; inv.pt = yy + '-' + String(mm + 1).padStart(2, '0') + '-' + String(new Date(yy, mm + 1, 0).getDate()).padStart(2, '0'); })); return k; };
+    sec('data', '📄', 'Invoice data', fr('Title', ctl(inv, 'title', { max: 60 })), fr('Document type', ctl(inv, 'dt', { tag: 'select', opts: INV_DT, after: onDtChange })), fr('Number', ctl(inv, 'no', { max: 40 })), fr('Date', ctl(inv, 'date', { attrs: { type: 'date' }, max: 10 })),
+      fr('Due date', ...dueRow()), fr('Currency', curSel()), fr('Buyer reference / PO no.', ctl(inv, 'ref', { max: 60 })), fr('Delivery / service date', ctl(inv, 'svc', { attrs: { type: 'date' }, max: 10 })),
+      fr('Billing period', h('div', { className: 'two' }, ctl(inv, 'pf', { attrs: { type: 'date' }, max: 10 }), ctl(inv, 'pt', { attrs: { type: 'date' }, max: 10 })), per()));
+    const lgImg = h('div', { className: 'lgRow' }); const drawLg = () => { lgImg.replaceChildren(); if (inv.logo) lgImg.append(h('img', { src: inv.logo, alt: 'Logo', className: 'lgImg' })); const b = h('button', { type: 'button', className: 'btn-block', textContent: inv.logo ? 'Change logo' : '＋ Choose logo' }); b.onclick = () => pickLogo(drawLg); lgImg.append(b); if (inv.logo) { const x = h('button', { type: 'button', className: 'btn-block', textContent: 'Remove' }); x.onclick = () => { inv.logo = ''; saveProfile(); draft(); drawLg(); }; lgImg.append(x); } }; drawLg();
+    sec('biller', '🏢', 'Biller (you)', fr('Company / name', ctl(inv.fx, 'n', { attrs: { placeholder: 'Name' }, max: 120, after: regenFrom })), ...partyRows(inv.fx, regenFrom, { seller: true, business: true }), fr('Logo', lgImg), fr('Signature line', ctl(inv, 'sign', { max: 60, after: saveProfile })));
+    sec('recipient', '🧑‍💼', 'Invoice recipient', custList(), fr('Type', chips([['business', 'A business'], ['person', 'A private person']], inv.tx.type, v => { inv.tx.type = v; regenTo(); draft(); renderMode(true); })), fr(inv.tx.type === 'person' ? 'Name' : 'Company', custName()), ...partyRows(inv.tx, regenTo, { business: inv.tx.type === 'business' }));
+    sec('payment', '💳', 'Payment details', ...payRows(), fr('Already paid / advance', ctl(inv, 'paid', { attrs: { placeholder: '0.00', inputMode: 'decimal' }, max: 20 })));
+    const same = h('button', { type: 'button', className: 'btn-block', textContent: 'Same as invoice recipient' }); same.onclick = () => { inv.dlv = inv.to.slice(0, 400); draft(); renderMode(true); };
+    sec('delivery', '🚚', 'Delivery details', fr('Delivery address', ctl(inv, 'dlv', { tag: 'textarea', rows: 3, attrs: { placeholder: 'Name\nStreet\nCity' }, max: 400 }), same));
+    sec('items', '🧾', 'Items', itemsEditor(true));
+    sec('allow', '％−', 'Allowances', adjEditor('-')); sec('charges', '％＋', 'Charges', adjEditor('+'));
+    const tgroups = h('div', { className: 'tbox' }); const updG = () => { const c = invCalc(inv); tgroups.replaceChildren(...c.groups.map(g => h('div', { className: 'tr' }, h('span', { textContent: set.taxLabel + ' ' + invPct(g.r) + '%  on  ' + invMoney(g.base, set) }), h('b', { textContent: invMoney(g.tax, set) })))); }; live.push(updG); updG();
+    sec('taxes', '🧮', 'Taxes', fr('Tax mode', chips([['add', 'Tax is added', ''], ['incl', 'Prices include tax', ''], ['none', 'No tax', '']], inv.tm, v => { inv.tm = v; saveProfile(); draft(); renderMode(true); })),
+      inv.tm !== 'none' ? fr('Standard tax rate %', ctl(inv, 'tax', { attrs: { placeholder: 'e.g. 15', inputMode: 'decimal' }, max: 20, after: saveProfile })) : fr('Note on the invoice', ctl(inv, 'legal', { tag: 'textarea', max: 300 })), fr('Tax label', (() => { const t = h('input', { className: 'fi', maxLength: 20, value: set.taxLabel, placeholder: 'Tax / VAT' }); t.oninput = () => { set = invCleanSet(Object.assign({}, set, { taxLabel: t.value })); Store.set('invSet', set); live.forEach(f => f()); }; return t; })()), tgroups);
+    sec('totals', 'Σ', 'Totals', fr('Discount %', ctl(inv, 'disc', { attrs: { placeholder: '0', inputMode: 'decimal' }, max: 20 })), fr('Shipping / other (after tax)', ctl(inv, 'ship', { attrs: { placeholder: '0.00', inputMode: 'decimal' }, max: 20 })), totalsBox());
+    sec('notes', '📝', 'Notes and terms', fr('Notes', ctl(inv, 'notes', { tag: 'textarea', rows: 3, max: 1500, after: saveProfile })), fr('Terms & conditions', ctl(inv, 'terms', { tag: 'textarea', rows: 3, max: 1500, after: saveProfile })));
+    const langS = h('select', { className: 'fi' }, h('option', { value: 'en', textContent: 'English' }), h('option', { value: 'bn', textContent: 'বাংলা (Bangla)' })); langS.value = set.lang;
+    langS.onchange = () => { set = invCleanSet(Object.assign({}, set, { lang: langS.value })); Store.set('invSet', set); if (invKnownTitle(inv.title.trim())) inv.title = invTitleFor(inv.dt, set.lang); draft(); renderMode(true); };
+    const paperS = h('select', { className: 'fi' }, h('option', { value: 'a4', textContent: 'A4' }), h('option', { value: 'letter', textContent: 'Letter' })); paperS.value = set.paper; paperS.onchange = () => { set = invCleanSet(Object.assign({}, set, { paper: paperS.value })); Store.set('invSet', set); };
+    const sb = h('button', { type: 'button', className: 'btn-block', textContent: '⚙ Margins, colours and more…' }); sb.onclick = doSettings;
+    sec('out', '⚙', 'Output options', fr('Language of the PDF', langS), fr('Paper', paperS), sb);
+    const nav = h('div', { className: 'fnav' }), jump = h('select', { className: 'fi fjump', 'aria-label': 'Jump to section' });
+    const body = h('div', { className: 'fbody' }, ...secs.map(s => s[2]));
+    secs.forEach(([id, t]) => { const b = h('button', { type: 'button', className: 'wzStep', textContent: t }); b.onclick = () => $('invs-' + id).scrollIntoView({ behavior: 'smooth', block: 'start' }); nav.append(b); jump.append(h('option', { value: id, textContent: t })); });
+    jump.onchange = () => $('invs-' + jump.value).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const go = h('button', { type: 'button', className: 'btn-primary fgo', textContent: '📄 Create PDF' }); go.onclick = () => { rememberCustomer(); doPdf(); };
+    return h('div', { className: 'frm' }, nav, h('div', { className: 'fmain' }, jump, body, go));
+  };
+  // ---------- toolbar actions (save, load, settings, print, PDF)
   const exportPdf = async () => {
     showLoading(true, 'Creating invoice…');
     try { return await invBuildPdf(inv, set, hl); } catch (e) { console.error(e); toast('Could not create the invoice'); return null; } finally { showLoading(false); }
   };
   const fileName = () => safeFileName((inv.title.trim() || 'Invoice') + '-' + (inv.no.trim() || 'new')).replace(/\.pdf$/i, '');
-  // Save
-  const doSave = () => {
-    const name = h('input', { type: 'text', maxLength: 60, value: ((inv.no.trim() || 'Invoice') + ' ' + (inv.to.split('\n')[0] || '').trim()).trim(), autocomplete: 'off' });
+  function doSave() {
+    const name = h('input', { type: 'text', maxLength: 60, value: ((inv.no.trim() || 'Invoice') + ' ' + (inv.tx.n || inv.to.split('\n')[0] || '').trim()).trim(), autocomplete: 'off' });
     const a = h('button', { className: 'btn-primary', type: 'button', textContent: '💾 Save in this browser' }), b = h('button', { className: 'btn-block', type: 'button', textContent: '⬇ Download as a file (.json)' }), c = h('button', { className: 'btn-block', type: 'button', textContent: 'Cancel' });
     const d = invMiniDialog('💾 Save invoice', frow('Name', name), a, b, h('div', { className: 'tool-hint', textContent: 'Saved only on this device. The file option lets you keep a copy or move it to another device, then use Load.' }), c);
     a.onclick = () => {
-      const nm = invStr(name.value, 60).trim() || 'Invoice', list = Store.get('invList', []).filter(x => x && x.name !== nm); list.unshift({ name: nm, t: Date.now(), data: inv }); list.splice(30);
+      const nm = invStr(name.value, 60).trim() || 'Invoice', list = Store.get('invList', []).filter(x => x && x.name !== nm); list.unshift({ name: nm, t: Date.now(), data: inv }); list.splice(30); rememberCustomer();
       if (Store.set('invList', list)) { toast('Saved: ' + nm); d.close(); } else toast('Storage is full. Download the file instead, or delete old saved invoices.');
     };
     b.onclick = () => { const nm = safeFileName((invStr(name.value, 60).trim() || 'Invoice').replace(/\.json$/i, '')).replace(/\.pdf$/i, ''); saveBlob(new Blob([JSON.stringify(inv)], { type: 'application/json' }), nm + '.json'); d.close(); };
     c.onclick = d.close; name.focus(); name.select();
-  };
-  // Load
-  const applyLoaded = o => { const n = invClean(o); if (!n) { toast('This is not an invoice file'); return false; } inv = n; rebuild(); draft(); return true; };
-  const doLoad = () => {
+  }
+  const applyLoaded = o => { const n = invClean(o); if (!n) { toast('This is not an invoice file'); return false; } inv = n; renderMode(); draft(); return true; };
+  function askNew() {
+    const y = h('button', { className: 'btn-primary', type: 'button', textContent: 'Yes, start a new invoice' }), n = h('button', { className: 'btn-block', type: 'button', textContent: 'No, keep this one' });
+    const d = invMiniDialog('🆕 New invoice', h('div', { className: 'tool-hint', textContent: 'The page will be cleared. Your details, logo and the next invoice number are filled in for you. Save the current invoice first if you still need it.' }), y, n);
+    y.onclick = () => { Store.set('invLastNo', inv.no); inv = newInv(); wz = 0; renderMode(); draft(); d.close(); }; n.onclick = d.close;
+  }
+  function doLoad() {
     const list = Store.get('invList', []).filter(x => x && typeof x.name === 'string'), box = h('div', { className: 'invList' });
     const d = invMiniDialog('📂 Load invoice', h('div', { className: 'tool-hint', textContent: 'Loading replaces what is on the page. Save it first if you still need it.' }), box);
     const draw = () => {
       box.replaceChildren(); if (!list.length) box.append(h('div', { className: 'tool-hint', textContent: 'No invoice saved in this browser yet.' }));
       list.forEach((x, i) => {
         const open = h('button', { className: 'btn-block', type: 'button', textContent: invStr(x.name, 60) + '  ·  ' + new Date(+x.t || 0).toLocaleDateString() }), del = h('button', { className: 'del', type: 'button', textContent: '🗑', title: 'Delete', 'aria-label': 'Delete ' + invStr(x.name, 60) });
-        open.onclick = () => { if (applyLoaded(x.data)) d.close(); };
-        del.onclick = () => { list.splice(i, 1); Store.set('invList', list); draw(); };
+        open.onclick = () => { if (applyLoaded(x.data)) d.close(); }; del.onclick = () => { list.splice(i, 1); Store.set('invList', list); draw(); };
         box.append(h('div', { className: 'invLi' }, open, del));
       });
     };
@@ -5820,42 +6095,57 @@ function toolInvoice() {
       inp.onchange = async () => { const f = inp.files[0]; inp.remove(); if (!f) return; if (f.size > 2e6) { toast('This file is too large for an invoice'); return; } try { if (applyLoaded(JSON.parse(await f.text()))) d.close(); } catch { toast('This is not an invoice file'); } };
       inp.click();
     };
-    nb.onclick = () => { inv = invBlank(); rebuild(); draft(); d.close(); }; cb.onclick = d.close; d.dlg.append(fb, nb, cb);
-  };
-  // Settings
-  const doSettings = () => {
-    const num = (k, lo, hi) => { const i = h('input', { type: 'number', min: lo, max: hi, step: 1, value: set[k], inputMode: 'decimal' }); return i; };
+    nb.onclick = () => { d.close(); askNew(); }; cb.onclick = d.close; d.dlg.append(fb, nb, cb);
+  }
+  function doSettings() {
+    const num = (k, lo, hi) => h('input', { type: 'number', min: lo, max: hi, step: 1, value: set[k], inputMode: 'decimal' });
     const paperS = h('select', {}, h('option', { value: 'a4', textContent: 'A4 (210 × 297 mm)' }), h('option', { value: 'letter', textContent: 'Letter (8.5 × 11 in)' })); paperS.value = set.paper;
     const mt = num('mt', 0, 50), mb = num('mb', 0, 50), ml = num('ml', 0, 50), mr = num('mr', 0, 50);
     const fsS = h('select', {}, ...[8, 9, 10, 11, 12, 13, 14].map(n => h('option', { value: n, textContent: n + ' pt' }))); fsS.value = String(set.fs);
     const cur = h('input', { type: 'text', maxLength: 6, value: set.cur, placeholder: '৳  $  €  Rs' }), decS = h('select', {}, ...[[0, '0 (1,200)'], [2, '2 (1,200.00)'], [3, '3 (1,200.000)']].map(([v, t]) => h('option', { value: v, textContent: t }))); decS.value = String(set.dec);
+    const langS = h('select', {}, h('option', { value: 'en', textContent: 'English' }), h('option', { value: 'bn', textContent: 'বাংলা (Bangla)' })); langS.value = set.lang;
     const taxL = h('input', { type: 'text', maxLength: 20, value: set.taxLabel, placeholder: 'Tax / VAT / GST' }), ac = h('input', { type: 'color', value: set.accent }), pg = chk('Show “Page 1 of 2” on long invoices', set.pgNum);
-    const sw = h('div', { className: 'invSw' }); let hlc = set.hl;
-    const hlIn = h('input', { type: 'color', value: set.hl });
+    const sw = h('div', { className: 'invSw' }); let hlc = set.hl; const hlIn = h('input', { type: 'color', value: set.hl });
     [['#fff2a8', 'Yellow'], ['#c9f2c7', 'Green'], ['#cfe6ff', 'Blue'], ['#ffd6e7', 'Pink'], ['#ffe0b8', 'Orange']].forEach(([c, n]) => { const b = h('button', { type: 'button', title: n, 'aria-label': n }); b.style.background = c; b.onclick = () => { hlc = c; hlIn.value = c; }; sw.append(b); });
     hlIn.oninput = () => hlc = hlIn.value;
     const okB = h('button', { className: 'btn-primary', type: 'button', textContent: 'Apply' }), rs = h('button', { className: 'btn-block', type: 'button', textContent: 'Back to the standard settings' }), cb = h('button', { className: 'btn-block', type: 'button', textContent: 'Cancel' });
     const d = invMiniDialog('⚙ Invoice settings', frow('Paper', paperS), h('div', { className: 'dlg-sub', textContent: 'Margins (mm)' }), h('div', { className: 'invG2' }, frow('Top', mt), frow('Bottom', mb), frow('Left', ml), frow('Right', mr)),
-      frow('Text size', fsS), frow('Currency sign', cur), frow('Decimals', decS), frow('Tax name', taxL), frow('Main colour', ac), frow('Highlight colour', sw), hlIn, pg.row, okB, rs, cb);
-    okB.onclick = () => { set = invCleanSet({ paper: paperS.value, mt: mt.value, mb: mb.value, ml: ml.value, mr: mr.value, fs: fsS.value, cur: cur.value, dec: decS.value, taxLabel: taxL.value, accent: ac.value, hl: hlc, pgNum: pg.input.checked }); Store.set('invSet', set); applySet(); growAll(); d.close(); };
-    rs.onclick = () => { set = invCleanSet({}); Store.set('invSet', set); applySet(); growAll(); d.close(); }; cb.onclick = d.close;
-  };
-  // Print + Create PDF
-  const doPrint = async () => { const bytes = await exportPdf(); if (!bytes) return; try { await invPrintBytes(bytes, set); } catch (e) { console.error(e); showLoading(false); toast('Print preparation failed'); } };
+      frow('Text size', fsS), frow('Language of the PDF', langS), frow('Currency sign', cur), frow('Decimals', decS), frow('Tax name', taxL), frow('Main colour', ac), frow('Highlight colour', sw), hlIn, pg.row, okB, rs, cb);
+    const after = () => { Store.set('invSet', set); if (invKnownTitle(inv.title.trim())) inv.title = invTitleFor(inv.dt, set.lang); renderMode(true); d.close(); };
+    okB.onclick = () => { set = invCleanSet({ paper: paperS.value, mt: mt.value, mb: mb.value, ml: ml.value, mr: mr.value, fs: fsS.value, cur: cur.value, dec: decS.value, taxLabel: taxL.value, accent: ac.value, hl: hlc, pgNum: pg.input.checked, lang: langS.value }); after(); };
+    rs.onclick = () => { set = invCleanSet({}); after(); }; cb.onclick = d.close;
+  }
+  const doPrint = async () => { const bytes = await exportPdf(); if (!bytes) return; rememberCustomer(); try { await invPrintBytes(bytes, set); } catch (e) { console.error(e); showLoading(false); toast('Print preparation failed'); } };
   const doPdf = async () => {
-    const bytes = await exportPdf(); if (!bytes) return;
+    const bytes = await exportPdf(); if (!bytes) return; rememberCustomer(); Store.set('invLastNo', inv.no);
     const name = fileName() + '.pdf', blob = new Blob([bytes], { type: 'application/pdf' });
     const dl = h('button', { className: 'btn-primary', type: 'button', textContent: '⬇ Download ' + name + '  (' + fmtSize(bytes.length) + ')' }), op = h('button', { className: 'btn-block', type: 'button', textContent: '📖 Open it in the reader' }), sh = h('button', { className: 'btn-block', type: 'button', textContent: '📤 Share…' }), cb = h('button', { className: 'btn-block', type: 'button', textContent: 'Close' });
     const d = invMiniDialog('✅ Invoice PDF is ready', dl, op, sh, cb);
     dl.onclick = () => saveBytes(bytes, name); op.onclick = () => { d.close(); close(); openData(new Uint8Array(bytes), name); }; sh.onclick = () => { d.close(); openShareDialog(blob, name, false); }; cb.onclick = d.close;
   };
-  function rebuild() { build(); }
-  dlg.append(h('div', { className: 'dlg-head' }, h('div', { className: 'dlg-title', textContent: '🧾 Invoice maker' }), (() => { const x = h('button', { className: 'btn', type: 'button', title: 'Close', textContent: '✕' }); x.onclick = close; return x; })()),
+  // ---------- frame: close, mode tabs, toolbar
+  const close = () => { clearTimeout(saveT); Store.set('invDraft', inv); ov.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = e => { if (e.key === 'Escape' && !document.querySelector('.invmini') && $('invOv')) { e.stopPropagation(); close(); } };
+  document.addEventListener('keydown', onKey, true);
+  const mkBtn = (ic, txt, fn, extra) => { const b = h('button', { className: 'invb', type: 'button' }, h('span', { textContent: ic }), h('span', { className: 'bt', textContent: txt })); b.onclick = fn; if (extra) b.setAttribute('aria-pressed', 'false'); return b; };
+  const hlBtn = mkBtn('🖍', 'Highlight', () => { hl = !hl; Store.set('invHl', hl); paintHl(); }, true);
+  const paintHl = () => { paper.classList.toggle('hl', hl); hlBtn.setAttribute('aria-pressed', String(hl)); };
+  const tabs = h('div', { className: 'invTabs', role: 'tablist' }), tabBtns = {};
+  [['wizard', '🪜', 'Step by step'], ['visual', '🖼', 'Visual'], ['form', '📋', 'Form']].forEach(([m, ic, t]) => { const b = h('button', { type: 'button', className: 'invTab', role: 'tab' }, h('span', { textContent: ic }), h('span', { className: 'bt', textContent: t })); b.onclick = () => setMode(m); tabs.append(b); tabBtns[m] = b; });
+  const paintTabs = () => Object.entries(tabBtns).forEach(([m, b]) => b.setAttribute('aria-selected', String(m === mode)));
+  function setMode(m) { mode = m; Store.set('invMode', m); renderMode(); }
+  function renderMode(keep) {
+    const st = keep ? stage.scrollTop : 0; live.length = 0; stage.className = 'invstage ' + mode; stage.replaceChildren();
+    if (mode === 'visual') { stage.append(paper); buildPaper(); applySet(); paintHl(); growAll(); }
+    else stage.append(mode === 'wizard' ? buildWizard() : buildForm());
+    paintTabs(); stage.scrollTop = st; if (mode === 'visual') setTimeout(growAll, 60);
+  }
+  const xBtn = h('button', { className: 'btn', type: 'button', title: 'Close', textContent: '✕' }); xBtn.onclick = close;
+  dlg.append(h('div', { className: 'dlg-head' }, h('div', { className: 'dlg-title', textContent: '🧾 Invoice maker' }), xBtn), tabs,
     h('div', { className: 'invbar' }, mkBtn('📂', 'Load', doLoad), mkBtn('💾', 'Save', doSave), hlBtn, mkBtn('🖨', 'Print', doPrint), mkBtn('📄', 'Create PDF', doPdf), mkBtn('⚙', 'Settings', doSettings)),
-    stage, h('div', { className: 'tool-hint', textContent: 'Tap any text on the invoice to change it. Your work is kept on this device automatically. Nothing is uploaded.' }));
+    stage, h('div', { className: 'tool-hint', textContent: 'Your work is kept on this device automatically. Nothing is uploaded.' }));
   document.body.append(ov);
-  function build() { buildPaper(); applySet(); paintHl(); growAll(); }
-  build(); setTimeout(growAll, 60);
+  renderMode();
   try { let rw = 0; new ResizeObserver(() => { const w = paper.clientWidth; if (w !== rw) { rw = w; growAll(); } }).observe(paper); } catch {}
 }
 

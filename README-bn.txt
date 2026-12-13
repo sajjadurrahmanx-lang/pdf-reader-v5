@@ -152,3 +152,6 @@ Page numbers: toolbar-e 🔢 button ar Tools-e "Page numbers". Jaygа (6ta: upor
 
 --- v24 ---
 - Dialog gulo ekhon sorano jay: title dhore drag, ba ◀▲▼▶ diye dock, 👁 see-through, ◎ ba double-tap diye middle e ferot. Position mone thake.
+
+--- v25 ---
+- Invoice maker: ekhon 3 mode: Step by step (6 dhap), Visual, Form (shob details). Shudhu Business / Private person. Per-item tax, tax included/none, allowance/charge, payment method (bKash/bank), delivery address, Bangla PDF labels, customer autocomplete, apnar details mone rakhe, auto invoice number.
