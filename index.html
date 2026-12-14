@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-LfUWqShOMHOmt+uAvRjS7xEnbKab/4y//FX76Bjy4HQ=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-Omzi86/rPZUh4hALm8evnBScJzVWGDH9lBtBzwoaBZg=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -535,6 +535,7 @@ body.editing .page{cursor:text}
 .dcFb[aria-pressed=true]{border-color:#4f46e5;background:rgba(79,70,229,.12)}
 .dcNo{color:var(--muted);padding-top:12px;text-align:center;font-size:13px}
 .dcAct{display:flex;gap:2px}.dcAct .btn{min-width:34px;padding:4px}
+.dcRefRow{display:grid;grid-template-columns:24px 1fr auto;gap:6px;align-items:center;margin:5px 0}
 .dcTot{font-weight:700;margin:8px 0}
 .dcChk{display:flex;gap:8px;align-items:center;margin:8px 0}
 @media (max-width:640px){.dcFmt{grid-template-columns:1fr}.dcRow,.dcRow.pk,.dcRow.sm{grid-template-columns:24px 1fr}.dcRow>*:not(.dcNo){grid-column:2}.dcHd{grid-auto-flow:row}}
@@ -1570,7 +1571,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v29 · 14 Dec 2026';
+const APP_VERSION = 'v30 · 14 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -6202,9 +6203,11 @@ function dcCleanSet(o) {
   o = o && typeof o === 'object' ? o : {}; const b = DC_SET0;
   return { paper: o.paper === 'letter' ? 'letter' : 'a4', mt: invClampN(o.mt, 0, 80, b.mt), mb: invClampN(o.mb, 5, 80, b.mb), ml: invClampN(o.ml, 5, 60, b.ml), mr: invClampN(o.mr, 5, 60, b.mr), fs: invClampN(o.fs, 7, 14, b.fs), rs: invClampN(o.rs, 0.4, 3, 1) };
 }
+const DC_BS = { blue: ['Blue box with shadow (like your sample)', '#b9dcf3', '#3f7fd8', true], gray: ['Grey box', '#e3e3e3', '#555555', false], green: ['Green box', '#cfeccf', '#2e8b57', true], plain: ['Plain frame (no colour)', null, '#111111', false], none: ['Text only (no box)', null, null, false] };
+const dcPadRows = rows => { while (rows.length < 6) rows.push({ m: '', d: '', q: '', w: '' }); return rows; };
 function dcBlank(tpl) {
   tpl = DC_TPL[tpl] ? tpl : 'items'; const t = DC_TPL[tpl];
-  return { tpl, title: 'Delivery Challan', cust: '', ref: '', date: invToday(), rl: t.rl, refs: '', subj: '', gt: t.gt, gd: '', hd: t.hd.slice(), kinds: '', mTot: '', rows: [{ m: '', d: '', q: '', w: '' }],
+  return { tpl, title: 'Delivery Challan', cust: '', ref: '', date: invToday(), rl: t.rl, refs: '', subj: '', gt: t.gt, gd: '', hd: t.hd.slice(), kinds: '', mTot: '', rows: dcPadRows([]), bs: 'blue',
     thanks: 'Thank you,', ack: 'Kindly acknowledge the receipt of goods', sn: '', st: '', rb: true, rbl: 'Received by:\nSignature & Date:\nFull Name:\nSeal:\nMobile No:' };
 }
 function dcClean(o) {
@@ -6212,9 +6215,9 @@ function dcClean(o) {
   const b = dcBlank(DC_TPL[o.tpl] ? o.tpl : 'items'), s = (k, m) => typeof o[k] === 'string' ? invStr(o[k], m) : b[k];
   const r = { tpl: b.tpl, title: s('title', 60), cust: s('cust', 600), ref: s('ref', 200), date: invDateOk(o.date) || (o.date === '' ? '' : b.date), rl: s('rl', 60), refs: s('refs', 1500), subj: s('subj', 300), gt: s('gt', 80), gd: s('gd', 1200),
     hd: b.hd.map((x, i) => Array.isArray(o.hd) && typeof o.hd[i] === 'string' ? invStr(o.hd[i], 40) : x), kinds: s('kinds', 120), mTot: s('mTot', 10), rows: [],
-    thanks: s('thanks', 120), ack: s('ack', 160), sn: s('sn', 80), st: s('st', 120), rb: o.rb !== false, rbl: s('rbl', 400) };
+    thanks: s('thanks', 120), ack: s('ack', 160), sn: s('sn', 80), st: s('st', 120), rb: o.rb !== false, rbl: s('rbl', 400), bs: DC_BS[o.bs] ? o.bs : 'blue' };
   if (Array.isArray(o.rows)) for (const x of o.rows.slice(0, 300)) { if (x && typeof x === 'object') r.rows.push({ m: invStr(x.m, 20), d: invStr(x.d, 400), q: invStr(x.q, 40), w: invStr(x.w, 100) }); }
-  if (!r.rows.length) r.rows.push({ m: '', d: '', q: '', w: '' });
+  dcPadRows(r.rows);
   return r;
 }
 const dcPad2 = n => String(n).padStart(2, '0');
@@ -6255,13 +6258,13 @@ async function dcBuildPdf(dc, set) {
   };
   let page, y; const pages = [];
   const newPage = () => { page = doc.addPage([W, H]); pages.push(page); y = H - mt; };
-  const put = async (t, x, base, sz, st, align) => {
+  const put = async (t, x, base, sz, st, align, col) => {
     t = String(t == null ? '' : t); if (!t) return;
     const w = meas(t, sz, st), xx = align === 'r' ? x - w : align === 'c' ? x - w / 2 : x;
-    if (ascii(t)) page.drawText(t, { x: xx, y: base, size: sz, font: F[st], color: hex(INK) });
+    if (ascii(t)) page.drawText(t, { x: xx, y: base, size: sz, font: F[st], color: hex(col || INK) });
     else {
-      const k = t + '|' + sz + '|' + st; let im = cache.get(k);
-      if (!im) { const r = await txtImg(t, sz, INK, st); im = { img: await doc.embedPng(r.bytes), w: r.w / 3, h: r.h / 3 }; cache.set(k, im); }
+      const k = t + '|' + sz + '|' + st + '|' + (col || ''); let im = cache.get(k);
+      if (!im) { const r = await txtImg(t, sz, col || INK, st); im = { img: await doc.embedPng(r.bytes), w: r.w / 3, h: r.h / 3 }; cache.set(k, im); }
       page.drawImage(im.img, { x: xx - 0.67, y: base - (im.h - 1.05 * sz), width: im.w, height: im.h });
     }
   };
@@ -6287,10 +6290,16 @@ async function dcBuildPdf(dc, set) {
   // ---- title badge (right)
   const simple = dc.tpl === 'simple';
   if (simple && dc.title.trim()) { const t = dc.title.trim().toUpperCase(), sz = fs + 8; await put(t, ml + cw / 2, y - sz, sz, 'b', 'c'); y -= sz * 1.5; page.drawLine({ start: { x: ml, y }, end: { x: ml + cw, y }, thickness: 2, color: hex('#111111') }); y -= 12; }
-  { const t = dc.title.trim(); if (t && !simple) {
-    const sz = fs + 7, w = meas(t, sz, 'b') + 28, hh = sz * 1.6 + 8;
-    page.drawRectangle({ x: ml + cw - w + 2, y: y - hh - 2, width: w, height: hh, color: hex('#9aa7bd') });
-    rect(ml + cw - w, y, w, hh, '#c3d3ee'); await put(t, ml + cw - w / 2, y - hh / 2 - sz * 0.33, sz, 'b', 'c'); y -= hh + 14;
+  { const t = dc.title.trim(), bs = DC_BS[dc.bs] || DC_BS.blue; if (t && !simple) {
+    const sz = fs + 7, boxed = !!bs[2], w = meas(t, sz, 'b') + (boxed ? 34 : 0), hh = boxed ? sz * 1.6 + 10 : sz * 1.4, x0 = ml + cw - w;
+    if (boxed) {
+      if (bs[3]) page.drawRectangle({ x: x0 + 2.5, y: y - hh - 2.5, width: w, height: hh, color: hex('#9aa5b5') });
+      page.drawRectangle({ x: x0, y: y - hh, width: w, height: hh, borderColor: hex(bs[2]), borderWidth: 3, color: bs[1] ? hex(bs[1]) : undefined });
+      if (bs[1]) page.drawRectangle({ x: x0 + 3.5, y: y - hh + 3.5, width: w - 7, height: hh - 7, borderColor: hex('#ffffff'), borderWidth: 0.8, opacity: 0, borderOpacity: 0.8 });
+    }
+    const base = y - (boxed ? hh / 2 + sz * 0.33 : sz), tx = x0 + w / 2;
+    if (bs[3]) await put(t, tx + 0.9, base - 0.9, sz, 'b', 'c', '#8a8a8a');
+    await put(t, tx, base, sz, 'b', 'c'); y -= hh + 14;
   } }
   // ---- customer | reference number
   {
@@ -6332,13 +6341,13 @@ async function dcBuildPdf(dc, set) {
     y -= hh;
   };
   await hdRow();
-  const ROWP = simple ? 5 : GX / 2, rowsL = dc.rows.map((r, i) => {
+  const useRows = dc.rows.filter(r => r.d.trim() || r.q.trim() || r.w.trim() || r.m.trim()), ROWP = simple ? 5 : GX / 2, rowsL = useRows.map((r, i) => {
     const mk = dcMarks(dc, r, i);
     if (simple) return { m: String(i + 1), d: wrap(r.d, fs, 'n', cols[1] * cw - 2 * PAD), u: r.m, q: r.q, rm: wrap(r.w, fs - 1, 'i', cols[4] * cw - 2 * PAD) };
     return packing ? { m: mk, d: wrap(r.d, fs, 'n', cols[2] * cw - 2 * PAD), w: r.w.trim() ? dcFmtW(invNum(r.w)) : '' } : { m: dcPad2(i + 1) + '.', d: wrap(r.d, fs, 'n', cols[1] * cw - 2 * PAD), q: r.q };
   });
   const kindsL = packing ? wrap(dc.kinds, fs, 'bi', cols[1] * cw - 2 * PAD) : [];
-  const total = packing ? dcFmtW(dcWeight(dc.rows)) : '', totH = packing ? PAD * 2 + lh : 0;
+  const total = packing ? dcFmtW(dcWeight(useRows)) : '', totH = packing ? PAD * 2 + lh : 0;
   let segTop = y, first = true, kindsDone = false;
   const closeSeg = async (last) => {
     const bot = y - (last && !simple ? GX * (packing ? 1.6 : 0.9) : last ? 6 : 0), hh = Math.max(segTop - bot, 24); rect(ml, segTop, cw, hh); for (let i = 1; i < cols.length; i++) vline(ml + cx[i], segTop, segTop - hh); y = segTop - hh;
@@ -6415,13 +6424,33 @@ function toolChallan() {
       b.onclick = () => { if (k === dc.tpl) return; const old = dc; dc = dcBlank(k); for (const f of ['title', 'cust', 'ref', 'date', 'refs', 'subj', 'gd', 'thanks', 'ack', 'sn', 'st', 'rb', 'rbl']) dc[f] = old[f]; const keep = (k === 'simple' || old.tpl === 'simple') ? ['d', 'q'] : ['m', 'd', 'q', 'w']; dc.rows = old.rows.map(r => { const n = { m: '', d: '', q: '', w: '' }; keep.forEach(f => n[f] = r[f]); return n; }); draft(); render(); };
       tplS.append(b);
     });
-    const exB = h('button', { type: 'button', className: 'btn-block', textContent: '🧪 Fill with an example' }); exB.onclick = () => { const y = h('button', { className: 'btn-primary', type: 'button', textContent: 'Yes, replace it with the example' }), n = h('button', { className: 'btn-block', type: 'button', textContent: 'No' }), d = invMiniDialog('🧪 Example', h('div', { className: 'tool-hint', textContent: 'This replaces everything on the page with a sample challan so you can see how it looks.' }), y, n); y.onclick = () => { dc = dcExample(dc.tpl); draft(); render(); d.close(); }; n.onclick = d.close; };
+    const refsEd = () => {
+      const wrapR = h('div', { className: 'dcF' }, h('label', { textContent: 'Reference lines (empty rows are not printed; the box is hidden if all are empty)' })), list = h('div'), arr = dc.refs.split('\n');
+      while (arr.length < 6) arr.push('');
+      const sync = () => { dc.refs = arr.filter(x => x.trim() !== '').join('\n'); draft(); };
+      const draw = () => {
+        list.replaceChildren();
+        arr.forEach((v, i) => {
+          const inp = h('input', { type: 'text', className: 'fi', maxLength: 200, value: v, placeholder: 'Reference line ' + (i + 1), autocomplete: 'off' }); inp.oninput = () => { arr[i] = inp.value; sync(); };
+          const bt = (ic, ttl, fn, dis) => { const b = h('button', { type: 'button', className: 'btn', textContent: ic, title: ttl, disabled: !!dis }); b.setAttribute('aria-label', ttl); b.onclick = fn; return b; };
+          list.append(h('div', { className: 'dcRefRow' }, h('div', { className: 'dcNo', textContent: String(i + 1) }, ''), inp, h('div', { className: 'dcAct' },
+            bt('▲', 'Move up', () => { const x = arr.splice(i, 1)[0]; arr.splice(i - 1, 0, x); sync(); draw(); }, i === 0), bt('▼', 'Move down', () => { const x = arr.splice(i, 1)[0]; arr.splice(i + 1, 0, x); sync(); draw(); }, i === arr.length - 1),
+            bt('🗑', 'Delete row', () => { arr.splice(i, 1); if (!arr.length) arr.push(''); sync(); draw(); }))));
+        });
+      };
+      draw();
+      const a1 = h('button', { type: 'button', className: 'btn-block', textContent: '＋ Add a row' }), a5 = h('button', { type: 'button', className: 'btn-block', textContent: '＋ Add 5 rows' });
+      const more = n => { if (arr.length + n > 40) { toast('That is the most rows allowed'); return; } for (let k = 0; k < n; k++) arr.push(''); draw(); const l = list.querySelectorAll('input'); l[l.length - n].focus(); };
+      a1.onclick = () => more(1); a5.onclick = () => more(5); wrapR.append(list, a1, a5); return wrapR;
+    };
+    const exB = h('button', { type: 'button', className: 'btn-block', textContent: '🧪 Fill with an example' }); exB.onclick = () => { const y = h('button', { className: 'btn-primary', type: 'button', textContent: 'Yes, replace it with the example' }), n = h('button', { className: 'btn-block', type: 'button', textContent: 'No' }), d = invMiniDialog('🧪 Example', h('div', { className: 'tool-hint', textContent: 'This replaces everything on the page with a sample challan so you can see how it looks.' }), y, n); y.onclick = () => { dc = dcClean(dcExample(dc.tpl)); draft(); render(); d.close(); }; n.onclick = d.close; };
     box.append(sec('Layout', h('div', { className: 'dcSub', textContent: 'Choose the format' }), tplS, exB));
     const dt = h('input', { type: 'date', className: 'fi', value: dc.date }); dt.oninput = () => upd(() => dc.date = invDateOk(dt.value));
     const custL = getCust(), pick = h('select', { className: 'fi' }, h('option', { value: '', textContent: '— choose a saved customer —' }), ...custL.map((c, i) => h('option', { value: String(i), textContent: c.split('\n')[0].slice(0, 60) }))); const custA = area('cust', 4, { ph: 'Customer name\nAddress line\nCity', max: 600 });
     pick.onchange = () => { if (pick.value !== '') { dc.cust = custL[+pick.value]; custA.value = dc.cust; draft(); pick.value = ''; } };
-    box.append(sec('Header', field('Heading (badge at the top right)', txt('title', { max: 60 })), field('Customer (first line is shown in bold)', custA), custL.length ? pick : null, field('Challan ref. no.', txt('ref', { ph: 'e.g. 01.01.08.001.0292/' })), field('Date', dt)));
-    box.append(sec('References and subject', field('Box heading', txt('rl', { max: 60 })), field('Lines (one per line; leave empty to hide the box)', area('refs', 4, { max: 1500, ph: 'Quotation Memo No.: …; Date: …\nAgreement Date: …' })), field('Subject (optional)', txt('subj', { max: 300, ph: 'Delivery of Accessories. (Delivery as per Agreement)' }))));
+    const bsS = h('select', { className: 'fi' }, ...Object.entries(DC_BS).map(([k, v]) => h('option', { value: k, textContent: v[0] }))); bsS.value = dc.bs; bsS.onchange = () => upd(() => dc.bs = bsS.value);
+    box.append(sec('Header', field('Heading (top right)', txt('title', { max: 60 })), field('Heading style', bsS), field('Customer (first line is shown in bold)', custA), custL.length ? pick : null, field('Challan ref. no.', txt('ref', { ph: 'e.g. 01.01.08.001.0292/' })), field('Date', dt)));
+    box.append(sec('References and subject', field('Box heading', txt('rl', { max: 60 })), refsEd(), field('Subject (optional)', txt('subj', { max: 300, ph: 'Delivery of Accessories. (Delivery as per Agreement)' }))));
     box.append(sec('Goods description', field('Heading', txt('gt', { max: 80 })), field(packing ? 'Lines (shown centred)' : 'Lines (machine name, model, serial number…)', area('gd', 3))));
     // table
     const hdr = h('div', { className: 'dcHd' }, ...t.hd.map((x, i) => { const inp = h('input', { type: 'text', className: 'fi', maxLength: 40, value: dc.hd[i], 'aria-label': 'Column ' + (i + 1) + ' heading' }); inp.oninput = () => upd(() => dc.hd[i] = inp.value); return inp; }));
@@ -6439,10 +6468,11 @@ function toolChallan() {
       });
     };
     drawRows(); paintTot();
-    const add = h('button', { type: 'button', className: 'btn-block', textContent: '＋ Add a row' }); add.onclick = () => { if (dc.rows.length >= 300) { toast('That is the most rows allowed'); return; } dc.rows.push({ m: '', d: '', q: '', w: '' }); draft(); drawRows(); const l = list.querySelectorAll('textarea'); if (l.length) l[l.length - 1].focus(); };
+    const addN = n => { if (dc.rows.length + n > 300) { toast('That is the most rows allowed'); return; } for (let k = 0; k < n; k++) dc.rows.push({ m: '', d: '', q: '', w: '' }); draft(); drawRows(); const l = list.querySelectorAll('textarea'); if (l.length) l[l.length - n].focus(); };
+    const add = h('button', { type: 'button', className: 'btn-block', textContent: '＋ Add a row' }), add5 = h('button', { type: 'button', className: 'btn-block', textContent: '＋ Add 5 rows' }); add.onclick = () => addN(1); add5.onclick = () => addN(5);
     const tbl = sec('Items', h('div', { className: 'dcSub', textContent: 'Column headings' }), hdr);
     if (packing) tbl.append(field('Packing: number and kind (shown once in the middle column)', txt('kinds', { max: 120, ph: '08 Nos. wooden boxes' })), field('Total number of packages (to number the marks as 01/42, 02/42 …)', txt('mTot', { max: 10, ph: '42' }), 'You can still type your own marks in any row.'));
-    tbl.append(list, add, tot); box.append(tbl);
+    tbl.append(h('div', { className: 'tool-hint', textContent: 'Empty rows are not printed, so you can leave spare rows.' }), list, add, add5, tot); box.append(tbl);
     const rb = h('input', { type: 'checkbox' }); rb.checked = dc.rb; rb.onchange = () => upd(() => dc.rb = rb.checked);
     box.append(sec('Bottom of the page', field('Left note', txt('thanks', { max: 120 })), field('Right note', txt('ack', { max: 160 })), field('Name of the person who signs', txt('sn', { max: 80 })), field('Designation', txt('st', { max: 120 })),
       h('label', { className: 'dcChk' }, rb, h('span', { textContent: 'Show the “Received by” block (first line is bold)' })), field('“Received by” lines', area('rbl', 5, { max: 400 })), h('div', { className: 'tool-hint', textContent: 'Your name, designation and these notes are remembered for the next challan.' })));
