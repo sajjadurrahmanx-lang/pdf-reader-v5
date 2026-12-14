@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-q9QG8Ap4R9w1/jWgx8H1EQfvbL9NF4MVYfMJOBb8g7k=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-b5F88uR9oGkruvErdb2SVkPSooamISba787q2y5uP/k=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -535,6 +535,9 @@ body.editing .page{cursor:text}
 .dcRow{display:grid;grid-template-columns:24px 1fr 110px auto;gap:6px;align-items:start;margin:6px 0}
 .dcRow.pk{grid-template-columns:24px 90px 1fr 90px auto}
 .dcRow.sm{grid-template-columns:24px 1fr 70px 70px 1fr auto}
+.helpSec{border:1px solid var(--border);border-radius:10px;margin:8px 0;padding:2px 10px;background:var(--panel)}
+.helpSec summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:24px}
+.helpSec ul{margin:0 0 10px;padding-left:20px}.helpSec li{margin:6px 0;line-height:1.5}
 .dcFmt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
 .dcFb{border:2px solid var(--border);background:var(--bg);color:var(--text);border-radius:12px;padding:8px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px;text-align:left}
 .dcFb b{font-size:15px}.dcFb span{font-size:12px;color:var(--muted)}
@@ -618,6 +621,8 @@ body.editing .page{cursor:text}
   <button class="btn" id="btnShare" title="Share this PDF (Gmail, WhatsApp…)">📤</button>
   <button class="btn" id="btnForm" title="Fill form: save, flatten or clear" hidden>📋<span class="hide-sm">Form</span></button>
   <button class="btn" id="btnTools" title="Tools &amp; converters">🧰<span class="hide-sm">Tools</span></button>
+  <button class="btn" id="btnHelp" title="Help and user manual">❓<span class="hide-sm">Help</span></button>
+  <button class="btn" id="btnUpdate" title="Check for update">🔄<span class="hide-sm">Update</span></button>
   <button class="btn" id="btnInstall" title="Install as an app" hidden>📲<span class="hide-sm">Install</span></button>
   <button class="btn" id="btnAcct" title="Sign in">👤</button>
   <button class="btn" id="btnTheme" title="Dark mode (D)">🌙</button>
@@ -1577,11 +1582,13 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v35 · 14 Dec 2026';
+const APP_VERSION = 'v36 · 14 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
   const defs = [
+    ['❓', 'Help / manual', 'How to use every tool: Bengali and English, searchable', toolHelp, false, 'manual guide instructions হেল্প সাহায্য ম্যানুয়াল'],
+    ['🔄', 'Check for update', 'See if a newer version of this app is available and update', toolUpdate, false, 'upgrade version new আপডেট'],
     ['🕘', 'Recent files', 'Reopen files you used before and continue where you stopped', toolRecent, false],
     ['🖼', 'Images → PDF', 'Combine images from your files into one PDF', toolImg2Pdf, false],
     ['➕', 'Merge PDFs', 'Join several PDF files into one', toolMerge, false],
@@ -6544,6 +6551,93 @@ async function docxToDom(buf, notes) {
 }
 
 /* =====================================================================
+   4z. HELP (user manual, Bengali + English, searchable) and CHECK FOR UPDATE
+   ===================================================================== */
+const HELP_DOC = [
+  { ic: '🚀', en: ['Getting started', ['Tap “Open” (or press Ctrl+O), or drag a PDF onto the page. The file stays on your device: nothing is uploaded.', 'Recent files are in Tools → Recent files. Your place in each file is remembered.', 'On a phone you can also choose this app from the “Open with” / Share list of another app.', 'Install the app: tap 📲 Install (or the browser menu → Install app). After that it opens like a normal app and works offline.']],
+    bn: ['শুরু করা', ['“Open” চাপো (বা Ctrl+O), অথবা PDF ফাইল পেজে টেনে এনে ছাড়ো। ফাইল তোমার ডিভাইসেই থাকে, কিছুই আপলোড হয় না।', 'আগে খোলা ফাইল পাবে Tools → Recent files-এ। প্রতিটা ফাইলের কোন পেজে ছিলে সেটাও মনে থাকে।', 'ফোনে অন্য অ্যাপের “Open with” বা Share তালিকা থেকেও এই অ্যাপ বেছে নেওয়া যায়।', 'অ্যাপ হিসেবে বসাতে 📲 Install চাপো (বা ব্রাউজার মেনু → Install app)। এরপর সাধারণ অ্যাপের মতো খোলে এবং ইন্টারনেট ছাড়াও চলে।']] },
+  { ic: '📖', en: ['Reading and moving around', ['Zoom: Ctrl and + / −, Ctrl+0 fits the width. Pinch on a phone.', 'Page: type a number in the page box, or use ◀ ▶, arrow keys, Home and End.', 'Search: Ctrl+F. F3 jumps to the next match.', 'Display modes 📖: one page, two pages, two pages with cover, or several pages. Dark mode: D. Fullscreen: F. Rotate: R. Bookmark: B. Side panel: S.', 'Read aloud 🔊 reads the page (Bengali and English).']],
+    bn: ['পড়া ও পেজে ঘোরা', ['Zoom: Ctrl এবং + / −; Ctrl+0 দিলে পেজের চওড়ায় বসে। ফোনে দুই আঙুলে চিমটি।', 'পেজ: পেজ-বক্সে নম্বর লেখো, বা ◀ ▶, তীর চিহ্ন, Home ও End ব্যবহার করো।', 'খোঁজা: Ctrl+F। F3 চাপলে পরের মিল-এ যায়।', 'Display mode 📖: এক পেজ, দুই পেজ, প্রচ্ছদসহ দুই পেজ, বা অনেক পেজ একসাথে। Dark mode: D। Fullscreen: F। ঘোরানো: R। Bookmark: B। পাশের প্যানেল: S।', '🔊 Read aloud পেজটা পড়ে শোনায় (বাংলা ও ইংরেজি)।']] },
+  { ic: '🖍', en: ['Highlight, notes, drawing and signature', ['Select text, then choose highlight, underline, strike-through or squiggly. Add a note with a comment to any mark.', '✍ opens the drawing bar: pen, shapes, typed text and your signature. Tap a mark to move, resize or delete it. Ctrl+Z undoes.', '🏷 Stamps: Approved, Draft, Confidential or your own text with the date.', 'The comments panel lists every note. You can search, filter and export them.', 'Your marks are saved inside the PDF when you press ⬇ Download or 📤 Share.']],
+    bn: ['হাইলাইট, নোট, আঁকা ও সই', ['লেখা বেছে নিয়ে highlight, underline, strike-through বা squiggly দাও। যেকোনো দাগে মন্তব্য (note) যোগ করা যায়।', '✍ চাপলে আঁকার বার খোলে: কলম, আকার, লেখা বসানো ও সই। দাগে চাপ দিলে সরানো, মাপ বদলানো বা মোছা যায়। Ctrl+Z দিলে ফেরত।', '🏷 Stamps: Approved, Draft, Confidential বা নিজের লেখা, তারিখসহ।', 'Comments panel-এ সব নোটের তালিকা থাকে; খোঁজা, ছাঁকা ও বের করা যায়।', '⬇ Download বা 📤 Share করলে তোমার দাগগুলো PDF-এর ভিতরেই সেভ হয়।']] },
+  { ic: '📋', en: ['Fill a form', ['If the PDF has fields, a 📋 Form button appears. Type in the fields, then save a filled copy, flatten it (make the entries permanent) or clear it.', 'Form entries stay in memory only while the file is open and are never stored in the browser.']],
+    bn: ['ফর্ম পূরণ', ['PDF-এ ঘর থাকলে 📋 Form বোতাম আসে। ঘরে লিখে পূরণ করা কপি সেভ করো, flatten করো (লেখা স্থায়ী করা) বা সব মুছে দাও।', 'ফর্মের লেখা ফাইল খোলা থাকা পর্যন্তই মেমরিতে থাকে, ব্রাউজারে জমা হয় না।']] },
+  { ic: '🧰', en: ['Tools menu and search', ['Open 🧰 Tools. Type in the search box at the top to find a tool quickly (for example “invoice”, “merge”, “ocr”).', 'Greyed-out tools need an open PDF first.', 'Most tool windows can be moved: drag the title, or use the ◀ ▲ ▼ ▶ buttons to dock it to a side, 👁 to see through it, and double-click the title to put it back in the middle.']],
+    bn: ['Tools মেনু ও সার্চ', ['🧰 Tools খোলো। উপরের সার্চ বক্সে লিখলে টুল দ্রুত পাবে (যেমন “invoice”, “merge”, “ocr”)।', 'ধূসর টুলের জন্য আগে একটা PDF খুলতে হয়।', 'বেশির ভাগ টুল-উইন্ডো সরানো যায়: নামের জায়গা ধরে টানো, বা ◀ ▲ ▼ ▶ দিয়ে পাশে লাগাও, 👁 দিয়ে স্বচ্ছ করো, আর নামে ডবল-ট্যাপ করলে মাঝখানে ফেরে।']] },
+  { ic: '🔀', en: ['Pages: merge, organize, split, crop', ['Merge PDFs: add files, order them, join.', 'Organize pages: reorder, rotate, delete or duplicate pages. You can also move a page from the page list.', 'Extract / split: save chosen pages as a new PDF, or split into parts (ZIP).', 'Crop pages: cut white borders automatically, by margins or by dragging a box.', 'Page numbers: 1 2 3, a b c, I II III or ১ ২ ৩, at the place you choose.', 'Watermark and Stamps: put text on pages.']],
+    bn: ['পেজ: জোড়া, সাজানো, ভাগ, ছাঁটা', ['Merge PDFs: ফাইল যোগ করো, ক্রম ঠিক করো, জোড়া লাগাও।', 'Organize pages: পেজ সাজানো, ঘোরানো, মোছা বা কপি করা। পেজ-তালিকা থেকে একটা পেজ অন্য জায়গায়ও সরানো যায়।', 'Extract / split: বাছাই করা পেজ নতুন PDF হিসেবে রাখো, বা ভাগ করে ZIP নাও।', 'Crop pages: সাদা কিনারা নিজে নিজে, মার্জিন দিয়ে বা বক্স টেনে কাটো।', 'Page numbers: 1 2 3, a b c, I II III বা ১ ২ ৩, যেখানে চাও সেখানে।', 'Watermark ও Stamps: পেজের উপর লেখা বসাও।']] },
+  { ic: '✏️', en: ['Edit PDF and Create PDF', ['Edit PDF: change existing text, add text or pictures. Edited pages become pictures, so old words cannot be found or copied.', 'Create PDF: a blank, lined or grid page, or type your own text (Bengali works).', 'Redact: black out names or numbers for good. Redacted pages become pictures and the hidden text is really gone.']],
+    bn: ['PDF সম্পাদনা ও নতুন PDF', ['Edit PDF: আগের লেখা বদলাও, লেখা বা ছবি বসাও। বদলানো পেজ ছবি হয়ে যায়, তাই পুরোনো শব্দ আর খুঁজে বা কপি করা যায় না।', 'Create PDF: সাদা, লাইনটানা বা গ্রিদের পেজ, অথবা নিজের লেখা (বাংলা চলে)।', 'Redact: নাম বা নম্বর চিরতরে কালো করে দাও। এই পেজ ছবি হয়ে যায়, ঢাকা লেখা সত্যিই থাকে না।']] },
+  { ic: '🔄', en: ['Converting files', ['PDF → Word: keeps tables as real Word tables. Pages that are only pictures (scans, photos, a PDF made from an image) are read automatically with OCR. Check the words in Word afterwards.', 'Images → PDF: add pictures from your files (no camera is used). “Create PDF and convert to Word” goes straight to the Word step.', 'PDF → Excel, PDF → Text, PDF → Images, Extract images.', 'Word → PDF, Excel / CSV → PDF, Text → PDF: the file is converted, then press the print button and choose “Save as PDF”. Turn OFF “Headers and footers”. Word tables, borders, colours and pictures are kept.', 'OCR: reads Bengali/English text from scanned pages so you can search and copy. The first time it needs internet for the free language data.', 'Straighten: fixes tilted or wavy photographs of receipts.']],
+    bn: ['ফাইল রূপান্তর', ['PDF → Word: টেবিল আসল Word-টেবিল হয়ে আসে। যে পেজ শুধু ছবি (স্ক্যান, ফোনের ছবি, ছবি থেকে বানানো PDF) সেটার লেখা নিজে নিজে OCR দিয়ে পড়া হয়। পরে Word-এ শব্দগুলো মিলিয়ে নিও।', 'Images → PDF: নিজের ফাইল থেকে ছবি যোগ করো (ক্যামেরা ব্যবহার হয় না)। “Create PDF and convert to Word” সরাসরি Word ধাপে নিয়ে যায়।', 'PDF → Excel, PDF → Text, PDF → Images, Extract images।', 'Word → PDF, Excel / CSV → PDF, Text → PDF: ফাইল রূপান্তরের পর print বোতাম চেপে “Save as PDF” বেছে নাও। “Headers and footers” বন্ধ রাখো। Word-এর টেবিল, border, রং ও ছবি থাকে।', 'OCR: স্ক্যান পেজ থেকে বাংলা/ইংরেজি লেখা পড়ে, যাতে খোঁজা ও কপি করা যায়। প্রথমবার ফ্রি ভাষা-ডেটার জন্য ইন্টারনেট লাগে।', 'Straighten: রসিদের বাঁকা বা ঢেউখেলানো ছবি সোজা করে।']] },
+  { ic: '🧾', en: ['Invoice maker', ['Three ways to fill it: 🪜 Step by step (simple questions), 🖼 Visual (type on the invoice itself) and 📋 Form (all fields). Open them from the Tools tiles or switch with the tabs.', 'Buttons: Load, Save (in this browser or as a file), 🖍 Highlight, 🖨 Print, 📄 Create PDF, ⚙ Settings (paper, margins, language, currency, colours).', 'Your own details, logo and the customers you used are remembered. Invoice numbers go up by themselves.']],
+    bn: ['Invoice maker', ['তিনভাবে ভরা যায়: 🪜 Step by step (সহজ প্রশ্ন), 🖼 Visual (ইনভয়েসের উপরেই লেখা), 📋 Form (সব ঘর)। Tools-এর আলাদা টাইল থেকে বা ট্যাব দিয়ে বদলানো যায়।', 'বোতাম: Load, Save (এই ব্রাউজারে বা ফাইল হিসেবে), 🖍 Highlight, 🖨 Print, 📄 Create PDF, ⚙ Settings (কাগজ, margin, ভাষা, মুদ্রা, রং)।', 'তোমার নিজের তথ্য, লোগো আর আগের গ্রাহকদের নাম মনে থাকে। ইনভয়েস নম্বর নিজে নিজে বাড়ে।']] },
+  { ic: '🚚', en: ['Delivery Challan', ['Choose Format 1 (goods list: Sl. No., Description, QTY), Format 2 (packing list: Marks, Kinds, Description, Weight, with an automatic total) or Format 3 (standard grid).', 'Fill the customer, ref. no., date, reference lines (add rows with ＋), items (empty rows are not printed) and the signer.', '⚙ Settings: paper, margins (top space is 1.7 inch for a printed letterhead), font, text size, heading size, bold, row spacing. “Heading style” changes the box at the top right.', 'Save keeps it in this browser or as a file. Create PDF can be opened in the reader to check, sign or share.']],
+    bn: ['Delivery Challan', ['Format 1 (মালের তালিকা: Sl. No., Description, QTY), Format 2 (প্যাকিং লিস্ট: Marks, Kinds, Description, Weight, মোট ওজন নিজে যোগ হয়) বা Format 3 (সাধারণ গ্রিদ) বেছে নাও।', 'Customer, ref. no., তারিখ, reference লাইন (＋ দিয়ে row বাড়াও), মালের তালিকা (খালি row ছাপা হয় না) ও সইকারীর নাম লেখো।', '⚙ Settings: কাগজ, margin (ছাপা letterhead-এর জন্য উপরে ১.৭ ইঞ্চি ফাঁকা), ফন্ট, লেখার সাইজ, heading সাইজ, bold, row-র ফাঁক। “Heading style” ডানের উপরের বক্সের স্টাইল বদলায়।', 'Save এই ব্রাউজারে বা ফাইল হিসেবে রাখে। Create PDF করা ফাইল reader-এ খুলে দেখা, সই করা বা শেয়ার করা যায়।']] },
+  { ic: '📤', en: ['Share, print and save', ['📤 Share asks what to send: this page, chosen pages or the whole PDF, with or without your marks. The receiver can comment or sign.', '🖨 Print uses the browser print window. To make a PDF, choose “Save as PDF” as the printer.', '⬇ Download saves the PDF with your highlights, notes and form entries inside.']],
+    bn: ['শেয়ার, প্রিন্ট ও সেভ', ['📤 Share জিজ্ঞেস করে কী পাঠাবে: এই পেজ, বাছাই করা পেজ বা পুরো PDF, তোমার দাগসহ বা ছাড়া। যে পাবে সে মন্তব্য বা সই করতে পারবে।', '🖨 Print ব্রাউজারের print উইন্ডো ব্যবহার করে। PDF বানাতে printer হিসেবে “Save as PDF” বাছো।', '⬇ Download করলে হাইলাইট, নোট ও ফর্মের লেখাসহ PDF সেভ হয়।']] },
+  { ic: '🔒', en: ['Privacy and security', ['Your files are processed on your device. The app never uploads them.', 'The only network use besides the app itself is: the free libraries and language data (downloaded once, then kept), and Translate, which sends only the text you choose to the free MyMemory service, and only when you press Translate.', 'Password protection uses strong AES-256 encryption. A forgotten password cannot be recovered by anyone.', 'The app has no camera feature and never asks for the camera.', 'Strict browser security rules (CSP) block foreign scripts. Notes and form data are stored only on your device.']],
+    bn: ['গোপনীয়তা ও নিরাপত্তা', ['তোমার ফাইল ডিভাইসেই প্রক্রিয়া হয়, অ্যাপ কখনো আপলোড করে না।', 'অ্যাপ ছাড়া নেটওয়ার্ক ব্যবহার হয় শুধু: ফ্রি লাইব্রেরি ও ভাষা-ডেটা নামাতে (একবার, তারপর জমানো থাকে), আর Translate-এ, যেখানে তুমি যে লেখা বাছো শুধু সেটাই ফ্রি MyMemory সেবায় যায়, এবং তুমি Translate চাপলেই।', 'পাসওয়ার্ড দিলে শক্তিশালী AES-256 এনক্রিপশন হয়। ভুলে গেলে কেউই ফিরিয়ে দিতে পারে না।', 'অ্যাপে ক্যামেরার কোনো সুবিধা নেই, ক্যামেরার অনুমতিও চায় না।', 'ব্রাউজারের কড়া নিরাপত্তা নিয়ম (CSP) বাইরের স্ক্রিপ্ট আটকায়। নোট ও ফর্মের তথ্য শুধু তোমার ডিভাইসে থাকে।']] },
+  { ic: '🔧', en: ['Problems and answers', ['A tool is greyed out: open a PDF first.', 'OCR or a converter says it cannot download: the first use needs internet. Try Tools → OCR → “Check OCR download files”.', 'The saved PDF shows a date and web address at the top and bottom: turn OFF “Headers and footers” in the print window.', 'Fonts in a Word file look different: the PDF uses the fonts of your own device.', 'Something looks old after an update: press 🔄 Check for update, or close every tab of the app and open it again.', 'Keyboard: Ctrl+O open · Ctrl+F search · Ctrl+P print · Ctrl +/−/0 zoom · arrows or N / P pages · Home / End · R rotate · D dark · F fullscreen · B bookmark · S side panel · Esc close.']],
+    bn: ['সমস্যা ও সমাধান', ['টুল ধূসর: আগে একটা PDF খোলো।', 'OCR বা রূপান্তরে নামাতে পারছে না বলছে: প্রথমবার ইন্টারনেট লাগে। Tools → OCR → “Check OCR download files” চেপে দেখো।', 'সেভ করা PDF-এর উপরে-নিচে তারিখ ও ওয়েব ঠিকানা এসেছে: print উইন্ডোতে “Headers and footers” বন্ধ করো।', 'Word ফাইলের ফন্ট অন্যরকম দেখাচ্ছে: PDF-এ তোমার ডিভাইসে থাকা ফন্ট ব্যবহার হয়।', 'আপডেটের পরও পুরোনো লাগছে: 🔄 Check for update চাপো, বা অ্যাপের সব ট্যাব বন্ধ করে আবার খোলো।', 'কীবোর্ড: Ctrl+O খোলা · Ctrl+F খোঁজা · Ctrl+P প্রিন্ট · Ctrl +/−/0 zoom · তীর বা N / P পেজ · Home / End · R ঘোরানো · D dark · F fullscreen · B bookmark · S পাশের প্যানেল · Esc বন্ধ।']] }
+];
+function toolHelp() {
+  toolTitle.textContent = '❓ Help / হেল্প';
+  let lang = Store.get('helpLang', 'bn') === 'en' ? 'en' : 'bn';
+  const q = h('input', { type: 'search', className: 'tsearch', placeholder: '🔍 Search the manual…  /  ম্যানুয়ালে খোঁজো…', autocomplete: 'off', spellcheck: false }), list = h('div', { className: 'helpList' });
+  q.setAttribute('aria-label', 'Search the manual');
+  const bnB = h('button', { type: 'button', className: 'dcFb' }, h('b', { textContent: 'বাংলা' })), enB = h('button', { type: 'button', className: 'dcFb' }, h('b', { textContent: 'English' }));
+  const upB = h('button', { type: 'button', className: 'btn-block', textContent: '🔄 Check for update' }); upB.onclick = () => toolUpdate();
+  const draw = () => {
+    bnB.setAttribute('aria-pressed', String(lang === 'bn')); enB.setAttribute('aria-pressed', String(lang === 'en'));
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean); list.replaceChildren(); let n = 0;
+    HELP_DOC.forEach(sec => {
+      const [title, lines] = sec[lang], hay = (sec.en[0] + ' ' + sec.en[1].join(' ') + ' ' + sec.bn[0] + ' ' + sec.bn[1].join(' ')).toLowerCase();
+      if (!words.every(w => hay.includes(w))) return; n++;
+      const d = h('details', { className: 'helpSec' }, h('summary', { textContent: sec.ic + '  ' + title }), h('ul', {}, ...lines.map(t => h('li', { textContent: t }))));
+      if (words.length) d.open = true; list.append(d);
+    });
+    if (!n) list.append(h('div', { className: 'tool-hint', textContent: lang === 'bn' ? 'কিছু পাওয়া যায়নি। অন্য শব্দ দিয়ে খোঁজো।' : 'Nothing found. Try another word.' }));
+  };
+  bnB.onclick = () => { lang = 'bn'; Store.set('helpLang', lang); draw(); }; enB.onclick = () => { lang = 'en'; Store.set('helpLang', lang); draw(); };
+  q.oninput = draw;
+  toolBody.replaceChildren(backBtn(), h('div', { className: 'dcFmt', style: 'grid-template-columns:1fr 1fr' }, bnB, enB), q, list, upB,
+    h('div', { className: 'tool-hint', textContent: 'Version ' + APP_VERSION }));
+  draw();
+}
+function toolUpdate() {
+  toolTitle.textContent = '🔄 Check for update';
+  const out = h('div', { className: 'tool-hint' }), act = h('div'), again = h('button', { type: 'button', className: 'btn-block', textContent: '🔄 Check again' });
+  const here = h('div', { className: 'tool-hint', textContent: 'Version in use: ' + APP_VERSION });
+  const run = async () => {
+    act.replaceChildren(); out.style.whiteSpace = 'pre-wrap'; out.textContent = 'Checking…  দেখা হচ্ছে…'; again.disabled = true;
+    try {
+      const url = location.href.split('#')[0].split('?')[0];
+      if (!/^https?:/.test(url)) { out.textContent = 'Updates can be checked only when the app is opened from its web address (or installed).\nআপডেট দেখা যায় শুধু অ্যাপটা ওয়েব ঠিকানা থেকে (বা ইনস্টল করে) খুললে।'; return; }
+      if (!navigator.onLine) { out.textContent = 'You are offline. Connect to the internet and try again.\nতুমি অফলাইনে আছো। ইন্টারনেট চালু করে আবার চেষ্টা করো।'; return; }
+      const res = await fetch(url, { cache: 'no-store' }); if (!res.ok) throw new Error('HTTP ' + res.status);
+      const m = /const APP_VERSION = '([^']{1,40})'/.exec(await res.text());
+      try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) reg.update().catch(() => {}); } catch {}
+      if (!m) { out.textContent = 'Could not read the newest version number.\nনতুন ভার্সনের নম্বর পড়া যায়নি।'; return; }
+      if (m[1] === APP_VERSION) { out.textContent = '✅ You have the newest version (' + APP_VERSION + ').\n✅ তোমার কাছে সবচেয়ে নতুন ভার্সনই আছে।'; return; }
+      out.textContent = '🆕 A newer version is available: ' + m[1] + '  (you have ' + APP_VERSION + ').\n🆕 নতুন ভার্সন পাওয়া গেছে: ' + m[1] + '  (তোমার কাছে ' + APP_VERSION + ')।\nSave your work first: the page will reload.\nআগে কাজ সেভ করে নাও: পেজ নতুন করে লোড হবে।';
+      const go = h('button', { type: 'button', className: 'btn-primary', textContent: '⬆ Update now  /  এখনই আপডেট' });
+      go.onclick = async () => {
+        go.disabled = true; out.textContent = 'Updating…  আপডেট হচ্ছে…';
+        try { if (window.caches) for (const k of await caches.keys()) if (/^pdfr-shell-/.test(k)) await caches.delete(k); } catch {}
+        try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch {}
+        location.reload();
+      };
+      act.append(go);
+    } catch (e) { console.error(e); out.textContent = '❌ Could not check (' + String(e && e.message || e).slice(0, 80) + '). Check your internet and try again.\n❌ দেখা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করো।'; }
+    finally { again.disabled = false; }
+  };
+  again.onclick = run;
+  toolBody.replaceChildren(backBtn(), here, out, act, again, h('div', { className: 'tool-hint', textContent: 'Only the app’s own page is fetched to read its version number. Nothing about you or your files is sent.' }));
+  run();
+}
+
+/* =====================================================================
    4x. DELIVERY CHALLAN  (accessories list or packing list with weights; save, load, print, create PDF)
    ===================================================================== */
 const DC_TPL = {
@@ -7146,6 +7240,8 @@ $('btnDownload').onclick = exportWithAnnotations;      // includes highlights, n
 $('btnNoteTool').onclick = () => { if (S.pdf) setNoteMode(!S.noteMode); };
 $('btnClearData').onclick = clearAllData;
 $('btnTools').onclick = openTools;
+$('btnHelp').onclick = () => { openTools(); toolHelp(); };
+$('btnUpdate').onclick = () => { openTools(); toolUpdate(); };
 $('btnForm').onclick = openFormTool;
 $('toolClose').onclick = closeTools;
 $('toolModal').addEventListener('click', e => { if (e.target === $('toolModal')) closeTools(); });

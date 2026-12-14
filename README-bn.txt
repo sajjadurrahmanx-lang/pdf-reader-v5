@@ -178,3 +178,5 @@ Page numbers: toolbar-e 🔢 button ar Tools-e "Page numbers". Jaygа (6ta: upor
 [v34] PDF -> Word reads picture-only pages with OCR automatically; Images -> PDF has "convert to Word" button.
 
 [v35] Word -> PDF: own .docx reader keeps tables (borders, shading, widths, merged cells, nested), fonts, colours, lists, pictures, text boxes, page size. mammoth kept as fallback.
+
+v36: ❓ Help বোতাম (বাংলা + English ম্যানুয়াল, সার্চসহ) এবং 🔄 Check for update বোতাম — হেডারে ও Tools মেনুতে।
