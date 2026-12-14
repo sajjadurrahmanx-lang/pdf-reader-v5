@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-mJdM4ytBHQGPRXzkRRkM5Ja4UXb3yEwlMH8/ffknhME=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-amZ/mQUd9mIXeqh8Qp2Ehb3VO/C6l+E++QrHHGVHY3s=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -528,11 +528,16 @@ body.editing .page{cursor:text}
 .dcHd{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px}
 .dcRow{display:grid;grid-template-columns:24px 1fr 110px auto;gap:6px;align-items:start;margin:6px 0}
 .dcRow.pk{grid-template-columns:24px 90px 1fr 90px auto}
+.dcRow.sm{grid-template-columns:24px 1fr 70px 70px 1fr auto}
+.dcFmt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.dcFb{border:2px solid var(--border);background:var(--bg);color:var(--text);border-radius:12px;padding:8px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px;text-align:left}
+.dcFb b{font-size:15px}.dcFb span{font-size:12px;color:var(--muted)}
+.dcFb[aria-pressed=true]{border-color:#4f46e5;background:rgba(79,70,229,.12)}
 .dcNo{color:var(--muted);padding-top:12px;text-align:center;font-size:13px}
 .dcAct{display:flex;gap:2px}.dcAct .btn{min-width:34px;padding:4px}
 .dcTot{font-weight:700;margin:8px 0}
 .dcChk{display:flex;gap:8px;align-items:center;margin:8px 0}
-@media (max-width:640px){.dcRow,.dcRow.pk{grid-template-columns:24px 1fr}.dcRow>*:not(.dcNo){grid-column:2}.dcHd{grid-auto-flow:row}}
+@media (max-width:640px){.dcFmt{grid-template-columns:1fr}.dcRow,.dcRow.pk,.dcRow.sm{grid-template-columns:24px 1fr}.dcRow>*:not(.dcNo){grid-column:2}.dcHd{grid-auto-flow:row}}
 .dcSec textarea{height:auto;min-height:60px}
 .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;padding:6px 2px 10px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;min-width:0}
@@ -1565,7 +1570,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v27 · 14 Dec 2026';
+const APP_VERSION = 'v28 · 14 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1591,7 +1596,7 @@ function toolHome() {
     ['🧾', 'Invoice maker', 'Fill in a visual invoice: load, save, highlight, print or create the PDF', () => toolInvoice('visual'), false, 'bill receipt ইনভয়েস বিল'],
     ['🪜', 'Invoice – Step by step', 'Answer simple questions one at a time: who for, what, tax, payment', () => toolInvoice('wizard'), false, 'wizard guided bill ইনভয়েস ধাপে ধাপে'],
     ['📋', 'Invoice – Form', 'Fill in an invoice as a form with all fields: seller, buyer, items, taxes, payment', () => toolInvoice('form'), false, 'bill fields ইনভয়েস ফর্ম'],
-    ['🚚', 'Delivery Challan', 'Make a delivery challan: goods list or packing list with weights, print or create the PDF', toolChallan, false, 'chalan challon delivery note packing list চালান ডেলিভারি'],
+    ['🚚', 'Delivery Challan', 'Make a delivery challan in Format 1 (goods list), Format 2 (packing list with weights) or Format 3 (standard); print or create the PDF', toolChallan, false, 'chalan challon delivery note packing list চালান ডেলিভারি'],
     ['📝', 'Create PDF', 'Make a new PDF: blank, lined, grid, or type your text', toolCreatePdf, false],
     ['✏️', 'Edit PDF', 'Change text, add text and pictures, stamps, make edits permanent', toolEditPdf, true],
     ['🔢', 'Page numbers', 'Add numbers like Word: choose the place and style (1 2 3, a b c, I II III, ১ ২ ৩)', toolPageNum, true],
@@ -6188,8 +6193,9 @@ function toolInvoice(forceMode) {
    4x. DELIVERY CHALLAN  (accessories list or packing list with weights; save, load, print, create PDF)
    ===================================================================== */
 const DC_TPL = {
-  items: { name: 'Delivery of goods (Sl. No., Description, Qty)', hd: ['Sl. No.', 'Description', 'QTY.'], gt: 'Machine Description:', gc: false, rl: 'References:' },
-  packing: { name: 'Packing list (Marks, Kinds of goods, Description, Weight)', hd: ['Marks & Nos.', 'No. & Kinds of Goods', 'Description', 'WEIGHT IN K.G.'], gt: 'Description of the Goods:', gc: true, rl: 'Reference:' }
+  items: { name: 'Format 1 · Goods list (Sl. No., Description, QTY)', short: 'Format 1', sub: 'Goods list: Sl. No., Description, QTY', hd: ['Sl. No.', 'Description', 'QTY.'], gt: 'Machine Description:', gc: false, rl: 'References:' },
+  packing: { name: 'Format 2 · Packing list (Marks, Kinds, Description, Weight)', short: 'Format 2', sub: 'Packing list: Marks, Kinds, Description, Weight + total', hd: ['Marks & Nos.', 'No. & Kinds of Goods', 'Description', 'WEIGHT IN K.G.'], gt: 'Description of the Goods:', gc: true, rl: 'Reference:' },
+  simple: { name: 'Format 3 · Standard (Sl., Description, Unit, Qty, Remarks)', short: 'Format 3', sub: 'Standard: grid table with Unit, Qty, Remarks and 3 signature places', hd: ['Sl.', 'Description', 'Unit', 'Qty', 'Remarks'], gt: '', gc: false, rl: 'Reference:' }
 };
 const DC_SET0 = { paper: 'a4', mt: 14, mr: 18, mb: 14, ml: 18, fs: 10 };
 function dcCleanSet(o) {
@@ -6207,7 +6213,7 @@ function dcClean(o) {
   const r = { tpl: b.tpl, title: s('title', 60), cust: s('cust', 600), ref: s('ref', 200), date: invDateOk(o.date) || (o.date === '' ? '' : b.date), rl: s('rl', 60), refs: s('refs', 1500), subj: s('subj', 300), gt: s('gt', 80), gd: s('gd', 1200),
     hd: b.hd.map((x, i) => Array.isArray(o.hd) && typeof o.hd[i] === 'string' ? invStr(o.hd[i], 40) : x), kinds: s('kinds', 120), mTot: s('mTot', 10), rows: [],
     thanks: s('thanks', 120), ack: s('ack', 160), sn: s('sn', 80), st: s('st', 120), rb: o.rb !== false, rbl: s('rbl', 400) };
-  if (Array.isArray(o.rows)) for (const x of o.rows.slice(0, 300)) { if (x && typeof x === 'object') r.rows.push({ m: invStr(x.m, 20), d: invStr(x.d, 400), q: invStr(x.q, 40), w: invStr(x.w, 20) }); }
+  if (Array.isArray(o.rows)) for (const x of o.rows.slice(0, 300)) { if (x && typeof x === 'object') r.rows.push({ m: invStr(x.m, 20), d: invStr(x.d, 400), q: invStr(x.q, 40), w: invStr(x.w, 100) }); }
   if (!r.rows.length) r.rows.push({ m: '', d: '', q: '', w: '' });
   return r;
 }
@@ -6222,6 +6228,9 @@ function dcExample(tpl) {
     d.ref = '01.01.08.001.0292/'; d.date = '2026-05-02'; d.refs = 'Quotation Memo No.: 01.01.05.001.0001/2062-F; Date: April 05, 2026\nAgreement Date: April 05, 2026';
     d.gd = 'Model: HF 59Plus, Series: Digiscan Compact\n[3.5 KW, High End mobile C-Arm with Stationary Anode X-Ray tube with 21 X 21 Flat Panel Detector]'; d.gt = 'Description of the Goods: C-Arm X-Ray Machine'; d.kinds = '08 Nos. wooden boxes'; d.mTot = '42';
     d.rows = [['HF 59PLUS Control (Sr. No. 2K26030456-DC) with Carriage', '345'], ['Tube Head', '29'], ['Flat Panel Cover Detector, Detector Holding Attachment', '24'], ['AL, C, Handle, Trolley Panel, Monitor attachment, Lead Apron 06 nos. & Thyroid Guard 06 Nos.', '60'], ['Trolley', '87'], ['Acc. Box', '23'], ['Detector, CPU, UPS, Manual, Monitor', '76'], ['Lead Weight', '15']].map(x => ({ m: '', d: x[0], q: '', w: x[1] }));
+  } else if (tpl === 'simple') {
+    d.cust = 'ABC Traders,\nHouse 12, Road 5, Dhanmondi,\nDhaka'; d.ref = 'DC-0001'; d.date = invToday(); d.refs = 'Work order No.: WO-2026-045; Date: 01/12/2026'; d.sn = 'Authorised person'; d.st = '';
+    d.rows = [{ m: 'pcs', d: 'Office chair (black)', q: '10', w: '' }, { m: 'pcs', d: 'Meeting table 6 ft', q: '2', w: 'Packed in carton' }, { m: 'set', d: 'Cable and adapter set', q: '4', w: '' }];
   } else {
     d.ref = '01.01.08.001.0292/'; d.date = '2026-08-17'; d.refs = 'Quotation Memo No.: 01.01.05.001.0001/2062-F; Date: 05/04/2026\nAgreement Date: 05/04/2026\nDelivery Challan No.: 01.01.08.001.0292/9601; Date: 02/05/2026\nInstallation Report No.: 01.01.08.001.0292/9616; Date: 09/05/2026';
     d.rl = 'References:'; d.subj = 'Delivery of Accessories. (Delivery as per Agreement)'; d.gd = 'C-Arm X-Ray Machine\nModel: HF 59PLUS\nSr. No.: 2K25100254-DC';
@@ -6276,7 +6285,9 @@ async function dcBuildPdf(dc, set) {
   const GAP = 8;
   newPage();
   // ---- title badge (right)
-  { const t = dc.title.trim(); if (t) {
+  const simple = dc.tpl === 'simple';
+  if (simple && dc.title.trim()) { const t = dc.title.trim().toUpperCase(), sz = fs + 8; await put(t, ml + cw / 2, y - sz, sz, 'b', 'c'); y -= sz * 1.5; page.drawLine({ start: { x: ml, y }, end: { x: ml + cw, y }, thickness: 2, color: hex('#111111') }); y -= 12; }
+  { const t = dc.title.trim(); if (t && !simple) {
     const sz = fs + 7, w = meas(t, sz, 'b') + 28, hh = sz * 1.6 + 8;
     page.drawRectangle({ x: ml + cw - w + 2, y: y - hh - 2, width: w, height: hh, color: hex('#9aa7bd') });
     rect(ml + cw - w, y, w, hh, '#c3d3ee'); await put(t, ml + cw - w / 2, y - hh / 2 - sz * 0.33, sz, 'b', 'c'); y -= hh + 14;
@@ -6284,13 +6295,13 @@ async function dcBuildPdf(dc, set) {
   // ---- customer | reference number
   {
     const lw = cw * 0.64, rw = cw - lw, cl = [], cu = dc.cust.split('\n');
-    const lbl = 'CUSTOMER:', first = wrap(cu[0] || '', fs, 'b', lw - 2 * PAD), rest = wrap(cu.slice(1).join('\n'), fs, 'n', lw - 2 * PAD);
+    const lbl = simple ? 'DELIVER TO:' : 'CUSTOMER:', first = wrap(cu[0] || '', fs, 'b', lw - 2 * PAD), rest = wrap(cu.slice(1).join('\n'), fs, 'n', lw - 2 * PAD);
     const refL = wrap(dc.ref, fs, 'b', rw - 2 * PAD), dt = dc.date ? 'Date: ' + dcDateTxt(dc.date) : '';
     const hl = PAD + lh + lh * 0.6 + (first.length + rest.length) * lh + PAD, hr = PAD + lh + lh * 0.6 + refL.length * lh + (dt ? lh : 0) + PAD, hh = Math.max(hl, hr, 40);
     need(hh); rect(ml, y, cw, hh); vline(ml + lw, y, y - hh);
     let ty = y - PAD - fs; await put(lbl, ml + PAD, ty, fs, 'bi'); ty -= lh * 1.6;
     if (dc.cust.trim()) { for (const l of first) { await put(l, ml + PAD, ty, fs, 'b'); ty -= lh; } for (const l of rest) { await put(l, ml + PAD, ty, fs, 'n'); ty -= lh; } }
-    ty = y - PAD - fs; await put('Challan Ref. No:', ml + lw + PAD, ty, fs, 'bi'); ty -= lh * 1.6;
+    ty = y - PAD - fs; await put(simple ? 'Challan No.:' : 'Challan Ref. No:', ml + lw + PAD, ty, fs, 'bi'); ty -= lh * 1.6;
     for (const l of refL) { await put(l, ml + lw + PAD, ty, fs, 'b'); ty -= lh; } if (dt) await put(dt, ml + lw + PAD, ty, fs, 'i');
     y -= hh + GAP;
   }
@@ -6308,21 +6319,22 @@ async function dcBuildPdf(dc, set) {
   const packing = dc.tpl === 'packing';
   if (dc.gt.trim() || dc.gd.trim()) {
     const cen = packing ? 'c' : 'l', tl = dc.gt.trim() ? wrap(dc.gt.trim(), fs, 'b', cw - 2 * PAD) : [], dl = dc.gd.trim() ? wrap(dc.gd, fs - (packing ? 0.5 : 0), packing ? 'b' : 'n', cw - 2 * PAD) : [];
-    const hh = PAD * 2 + (tl.length + dl.length) * lh - (lh - fs); need(hh + 40); rect(ml, y, cw, hh);
-    let ty = y - PAD - fs; for (const l of tl) { await put(l, cen === 'c' ? ml + cw / 2 : ml + PAD, ty, fs, 'b', cen); ty -= lh; } for (const l of dl) { await put(l, cen === 'c' ? ml + cw / 2 : ml + PAD, ty, fs - (packing ? 0.5 : 0), packing ? 'b' : 'n', cen); ty -= lh; }
+    const xg = (!packing && tl.length && dl.length) ? lh * 0.6 : 0, hh = PAD * 2 + (tl.length + dl.length) * lh + xg - (lh - fs); need(hh + 40); rect(ml, y, cw, hh);
+    let ty = y - PAD - fs; for (const l of tl) { await put(l, cen === 'c' ? ml + cw / 2 : ml + PAD, ty, fs, 'b', cen); ty -= lh; } ty -= xg; for (const l of dl) { await put(l, cen === 'c' ? ml + cw / 2 : ml + PAD, ty, fs - (packing ? 0.5 : 0), packing ? 'b' : 'n', cen); ty -= lh; }
     y -= hh + (packing ? GAP : 0);
   }
   // ---- table
-  const cols = packing ? [0.14, 0.16, 0.52, 0.18] : [0.12, 0.68, 0.20], cx = [0]; cols.forEach((c, i) => cx.push(cx[i] + c * cw));
+  const cols = packing ? [0.14, 0.16, 0.52, 0.18] : simple ? [0.07, 0.43, 0.11, 0.11, 0.28] : [0.12, 0.68, 0.20], cx = [0]; cols.forEach((c, i) => cx.push(cx[i] + c * cw));
   const hdRow = async () => {
     const ls = dc.hd.map((t, i) => wrap(t, fs, 'bi', cols[i] * cw - 2 * PAD)), hh = PAD * 2 + Math.max(...ls.map(a => a.length)) * lh - (lh - fs);
-    need(hh + lh * 3); rect(ml, y, cw, hh); for (let i = 1; i < cols.length; i++) vline(ml + cx[i], y, y - hh);
+    need(hh + lh * 3); rect(ml, y, cw, hh, simple ? '#e6eaf2' : null); for (let i = 1; i < cols.length; i++) vline(ml + cx[i], y, y - hh);
     for (let i = 0; i < cols.length; i++) { let ty = y - PAD - fs; for (const l of ls[i]) { await put(l, ml + cx[i] + cols[i] * cw / 2, ty, fs, 'bi', 'c'); ty -= lh; } }
     y -= hh;
   };
   await hdRow();
-  const ROWP = 3, rowsL = dc.rows.map((r, i) => {
+  const ROWP = simple ? 5 : packing ? 3 : 6, rowsL = dc.rows.map((r, i) => {
     const mk = dcMarks(dc, r, i);
+    if (simple) return { m: String(i + 1), d: wrap(r.d, fs, 'n', cols[1] * cw - 2 * PAD), u: r.m, q: r.q, rm: wrap(r.w, fs - 1, 'i', cols[4] * cw - 2 * PAD) };
     return packing ? { m: mk, d: wrap(r.d, fs, 'n', cols[2] * cw - 2 * PAD), w: r.w.trim() ? dcFmtW(invNum(r.w)) : '' } : { m: dcPad2(i + 1) + '.', d: wrap(r.d, fs, 'n', cols[1] * cw - 2 * PAD), q: r.q };
   });
   const kindsL = packing ? wrap(dc.kinds, fs, 'bi', cols[1] * cw - 2 * PAD) : [];
@@ -6332,10 +6344,16 @@ async function dcBuildPdf(dc, set) {
     const bot = y - (last ? 6 : 0), hh = Math.max(segTop - bot, 24); rect(ml, segTop, cw, hh); for (let i = 1; i < cols.length; i++) vline(ml + cx[i], segTop, segTop - hh); y = segTop - hh;
   };
   for (let i = 0; i < rowsL.length; i++) {
-    const r = rowsL[i], rh = Math.max(r.d.length, 1) * lh + ROWP * 2;
+    const r = rowsL[i], rh = Math.max(r.d.length, simple ? r.rm.length : 1, 1) * lh + ROWP * 2;
     if (y - rh - (i === rowsL.length - 1 ? totH + 6 : 0) < mb) { await closeSeg(false); newPage(); await hdRow(); segTop = y; first = false; }
     const base = y - ROWP - fs;
-    if (packing) {
+    if (simple) {
+      await put(r.m, ml + cx[0] + cols[0] * cw / 2, base, fs, 'n', 'c');
+      let ty = base; for (const l of r.d) { await put(l, ml + cx[1] + PAD, ty, fs, 'n'); ty -= lh; }
+      await put(r.u, ml + cx[2] + cols[2] * cw / 2, base, fs, 'n', 'c'); await put(r.q, ml + cx[3] + cols[3] * cw / 2, base, fs, 'b', 'c');
+      ty = base; for (const l of r.rm) { await put(l, ml + cx[4] + PAD, ty, fs - 1, 'i'); ty -= lh; }
+      if (i < rowsL.length - 1) page.drawLine({ start: { x: ml, y: y - rh }, end: { x: ml + cw, y: y - rh }, thickness: 0.5, color: hex('#888888') });
+    } else if (packing) {
       if (!kindsDone && kindsL.length) { let ky = y - ROWP - fs; for (const l of kindsL) { await put(l, ml + cx[1] + cols[1] * cw / 2, ky, fs, 'bi', 'c'); ky -= lh; } kindsDone = true; }
       await put(r.m, ml + cx[0] + cols[0] * cw / 2, base, fs - 1, 'i', 'c');
       let ty = base; for (const l of r.d) { await put(l, ml + cx[2] + PAD, ty, fs, 'n'); ty -= lh; }
@@ -6355,8 +6373,14 @@ async function dcBuildPdf(dc, set) {
   // ---- thanks / acknowledge / signature
   y -= 10;
   const sl = [dc.sn.trim(), dc.st.trim()].filter(Boolean), rl = dc.rb ? dc.rbl.split('\n').filter(x => x.trim() !== '') : [];
-  const blockH = lh + 34 + Math.max(sl.length, rl.length) * lh * 1.2; need(blockH);
+  const blockH = lh + 34 + Math.max(sl.length, rl.length, simple ? rl.length + 1 : 0) * lh * 1.2; need(blockH);
   await put(dc.thanks, ml, y - fs, fs - 1, 'i'); await put(dc.ack, ml + cw, y - fs, fs - 1, 'i', 'r'); y -= lh + 30;
+  if (simple) {
+    const cwid = (cw - 40) / 3, labs = [['Prepared by', sl], ['Delivered by', []], [rl[0] || 'Received by', rl.slice(1)]];
+    for (let i = 0; i < 3; i++) { const x0 = ml + i * (cwid + 20); page.drawLine({ start: { x: x0, y: y - 20 }, end: { x: x0 + cwid, y: y - 20 }, thickness: 0.8, color: hex('#111111') }); await put(labs[i][0], x0, y - 20 - fs - 3, fs, 'b'); let yy = y - 20 - fs - 3 - lh * 1.2; for (const l of labs[i][1]) { await put(l, x0, yy, fs - 1, 'n'); yy -= lh * 1.2; } }
+    if (pages.length > 1) pages.forEach((p, i) => { p.drawText('Page ' + (i + 1) + ' of ' + pages.length, { x: W / 2 - 25, y: mb / 2 - 2, size: 8, font: F.n, color: hex('#666666') }); });
+    return await doc.save();
+  }
   let ly = y - fs; for (const l of sl) { await put(l, ml, ly, fs - 1, 'i'); ly -= lh * 1.2; }
   let ry = y - fs; const rx = ml + cw * 0.55; 
   for (let i = 0; i < rl.length; i++) { await put(rl[i], rx, ry, fs, i === 0 ? 'b' : 'n'); ry -= lh * 1.2; }
@@ -6385,10 +6409,14 @@ function toolChallan() {
   const sec = (t, ...kids) => h('section', { className: 'dcSec' }, h('h3', { textContent: t }), ...kids);
   function build() {
     const t = DC_TPL[dc.tpl], packing = dc.tpl === 'packing', box = h('div', { className: 'dcWrap' });
-    const tplS = h('select', { className: 'fi' }, ...Object.entries(DC_TPL).map(([k, v]) => h('option', { value: k, textContent: v.name }))); tplS.value = dc.tpl;
-    tplS.onchange = () => { const n = tplS.value, old = dc; dc = dcBlank(n); for (const k of ['title', 'cust', 'ref', 'date', 'refs', 'subj', 'gd', 'thanks', 'ack', 'sn', 'st', 'rb', 'rbl']) dc[k] = old[k]; dc.rows = old.rows.map(r => Object.assign({}, r)); draft(); render(); };
+    const tplS = h('div', { className: 'dcFmt', role: 'group', 'aria-label': 'Format' });
+    Object.entries(DC_TPL).forEach(([k, v]) => {
+      const b = h('button', { type: 'button', className: 'dcFb' }, h('b', { textContent: v.short }), h('span', { textContent: v.sub })); b.setAttribute('aria-pressed', String(k === dc.tpl));
+      b.onclick = () => { if (k === dc.tpl) return; const old = dc; dc = dcBlank(k); for (const f of ['title', 'cust', 'ref', 'date', 'refs', 'subj', 'gd', 'thanks', 'ack', 'sn', 'st', 'rb', 'rbl']) dc[f] = old[f]; const keep = (k === 'simple' || old.tpl === 'simple') ? ['d', 'q'] : ['m', 'd', 'q', 'w']; dc.rows = old.rows.map(r => { const n = { m: '', d: '', q: '', w: '' }; keep.forEach(f => n[f] = r[f]); return n; }); draft(); render(); };
+      tplS.append(b);
+    });
     const exB = h('button', { type: 'button', className: 'btn-block', textContent: '🧪 Fill with an example' }); exB.onclick = () => { const y = h('button', { className: 'btn-primary', type: 'button', textContent: 'Yes, replace it with the example' }), n = h('button', { className: 'btn-block', type: 'button', textContent: 'No' }), d = invMiniDialog('🧪 Example', h('div', { className: 'tool-hint', textContent: 'This replaces everything on the page with a sample challan so you can see how it looks.' }), y, n); y.onclick = () => { dc = dcExample(dc.tpl); draft(); render(); d.close(); }; n.onclick = d.close; };
-    box.append(sec('Layout', field('Type of challan', tplS), exB));
+    box.append(sec('Layout', h('div', { className: 'dcSub', textContent: 'Choose the format' }), tplS, exB));
     const dt = h('input', { type: 'date', className: 'fi', value: dc.date }); dt.oninput = () => upd(() => dc.date = invDateOk(dt.value));
     const custL = getCust(), pick = h('select', { className: 'fi' }, h('option', { value: '', textContent: '— choose a saved customer —' }), ...custL.map((c, i) => h('option', { value: String(i), textContent: c.split('\n')[0].slice(0, 60) }))); const custA = area('cust', 4, { ph: 'Customer name\nAddress line\nCity', max: 600 });
     pick.onchange = () => { if (pick.value !== '') { dc.cust = custL[+pick.value]; custA.value = dc.cust; draft(); pick.value = ''; } };
@@ -6398,6 +6426,7 @@ function toolChallan() {
     // table
     const hdr = h('div', { className: 'dcHd' }, ...t.hd.map((x, i) => { const inp = h('input', { type: 'text', className: 'fi', maxLength: 40, value: dc.hd[i], 'aria-label': 'Column ' + (i + 1) + ' heading' }); inp.oninput = () => upd(() => dc.hd[i] = inp.value); return inp; }));
     const tot = h('div', { className: 'dcTot' }), paintTot = () => { tot.textContent = packing ? 'TOTAL WEIGHT: ' + dcFmtW(dcWeight(dc.rows)) + ' kg  (added up automatically)' : dc.rows.length + ' line(s)'; };
+    const sm = dc.tpl === 'simple';
     const list = h('div', { className: 'dcRows' });
     const drawRows = () => {
       list.replaceChildren();
@@ -6406,7 +6435,7 @@ function toolChallan() {
         const act = h('div', { className: 'dcAct' });
         const bt = (ic, ttl, fn, dis) => { const b = h('button', { type: 'button', className: 'btn', textContent: ic, title: ttl, disabled: !!dis }); b.setAttribute('aria-label', ttl); b.onclick = fn; return b; };
         act.append(bt('▲', 'Move up', () => { const x = dc.rows.splice(i, 1)[0]; dc.rows.splice(i - 1, 0, x); draft(); drawRows(); }, i === 0), bt('▼', 'Move down', () => { const x = dc.rows.splice(i, 1)[0]; dc.rows.splice(i + 1, 0, x); draft(); drawRows(); }, i === dc.rows.length - 1), bt('🗑', 'Delete row', () => { dc.rows.splice(i, 1); if (!dc.rows.length) dc.rows.push({ m: '', d: '', q: '', w: '' }); draft(); drawRows(); paintTot(); }));
-        list.append(h('div', { className: 'dcRow' + (packing ? ' pk' : '') }, h('div', { className: 'dcNo', textContent: String(i + 1) }), packing ? mk('m', 'Marks (auto: ' + (dc.mTot.trim() ? dcPad2(i + 1) + '/' + dc.mTot.trim() : '01/42') + ')') : null, mk('d', 'Description', { area: true }), packing ? mk('w', 'Weight kg', { max: 20, mode: 'decimal' }) : mk('q', 'Qty, e.g. 02 nos.', { max: 40 }), act));
+        list.append(h('div', { className: 'dcRow' + (packing ? ' pk' : '') + (sm ? ' sm' : '') }, h('div', { className: 'dcNo', textContent: String(i + 1) }), packing ? mk('m', 'Marks (auto: ' + (dc.mTot.trim() ? dcPad2(i + 1) + '/' + dc.mTot.trim() : '01/42') + ')') : null, mk('d', 'Description', { area: true }), sm ? mk('m', 'Unit', { max: 20 }) : null, packing ? mk('w', 'Weight kg', { max: 20, mode: 'decimal' }) : mk('q', sm ? 'Qty' : 'Qty, e.g. 02 nos.', { max: 40 }), sm ? mk('w', 'Remarks', { max: 100 }) : null, act));
       });
     };
     drawRows(); paintTot();
