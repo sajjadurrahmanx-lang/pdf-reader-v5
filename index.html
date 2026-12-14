@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-Omzi86/rPZUh4hALm8evnBScJzVWGDH9lBtBzwoaBZg=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-fNA1VH8j6Efttw4VtTVfi02WUC1shucwwFzVCS4nDLg=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1571,7 +1571,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v30 · 14 Dec 2026';
+const APP_VERSION = 'v31 · 14 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -6203,7 +6203,7 @@ function dcCleanSet(o) {
   o = o && typeof o === 'object' ? o : {}; const b = DC_SET0;
   return { paper: o.paper === 'letter' ? 'letter' : 'a4', mt: invClampN(o.mt, 0, 80, b.mt), mb: invClampN(o.mb, 5, 80, b.mb), ml: invClampN(o.ml, 5, 60, b.ml), mr: invClampN(o.mr, 5, 60, b.mr), fs: invClampN(o.fs, 7, 14, b.fs), rs: invClampN(o.rs, 0.4, 3, 1) };
 }
-const DC_BS = { blue: ['Blue box with shadow (like your sample)', '#b9dcf3', '#3f7fd8', true], gray: ['Grey box', '#e3e3e3', '#555555', false], green: ['Green box', '#cfeccf', '#2e8b57', true], plain: ['Plain frame (no colour)', null, '#111111', false], none: ['Text only (no box)', null, null, false] };
+const DC_BS = { blue: ['Blue box with shadow (like your sample)', '#d6ecfb', '#5d98e0', true], gray: ['Grey box', '#efefef', '#666666', false], green: ['Green box', '#e0f4e0', '#3c9a68', true], plain: ['Plain frame (no colour)', null, '#111111', false], none: ['Text only (no box)', null, null, false] };
 const dcPadRows = rows => { while (rows.length < 6) rows.push({ m: '', d: '', q: '', w: '' }); return rows; };
 function dcBlank(tpl) {
   tpl = DC_TPL[tpl] ? tpl : 'items'; const t = DC_TPL[tpl];
@@ -6383,7 +6383,8 @@ async function dcBuildPdf(dc, set) {
   y -= 10;
   const sl = [dc.sn.trim(), dc.st.trim()].filter(Boolean), rl = dc.rb ? dc.rbl.split('\n').filter(x => x.trim() !== '') : [];
   const blockH = lh + 34 + Math.max(sl.length, rl.length, simple ? rl.length + 1 : 0) * lh * 1.2; need(blockH);
-  await put(dc.thanks, ml, y - fs, fs - 1, 'i'); await put(dc.ack, ml + cw, y - fs, fs - 1, 'i', 'r'); y -= lh + 30;
+  const ackX = simple ? ml + 2 * ((cw - 40) / 3 + 20) : ml + cw * 0.55, ackL = wrap(dc.ack, fs - 1, 'i', ml + cw - ackX);
+  await put(dc.thanks, ml, y - fs, fs - 1, 'i'); for (let k = 0; k < ackL.length; k++) await put(ackL[k], ackX, y - fs - k * lh, fs - 1, 'i'); y -= Math.max(1, ackL.length) * lh + 30;
   if (simple) {
     const cwid = (cw - 40) / 3, labs = [['Prepared by', sl], ['Delivered by', []], [rl[0] || 'Received by', rl.slice(1)]];
     for (let i = 0; i < 3; i++) { const x0 = ml + i * (cwid + 20); page.drawLine({ start: { x: x0, y: y - 20 }, end: { x: x0 + cwid, y: y - 20 }, thickness: 0.8, color: hex('#111111') }); await put(labs[i][0], x0, y - 20 - fs - 3, fs, 'b'); let yy = y - 20 - fs - 3 - lh * 1.2; for (const l of labs[i][1]) { await put(l, x0, yy, fs - 1, 'n'); yy -= lh * 1.2; } }
