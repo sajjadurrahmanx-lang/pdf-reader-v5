@@ -170,3 +170,5 @@ Page numbers: toolbar-e 🔢 button ar Tools-e "Page numbers". Jaygа (6ta: upor
 [v30] Challan: Reference rows (6 rows, add 1 or 5), items start with 6 rows + add 5 rows, heading badge styled like sample (+ style choice).
 
 [v31] Challan: "Kindly acknowledge" now starts at the same left edge as "Received by"; heading badge colour lighter.
+
+[v32] Challan: 1.7 inch (43.2 mm) empty space above the heading on the first page.

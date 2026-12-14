@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-fNA1VH8j6Efttw4VtTVfi02WUC1shucwwFzVCS4nDLg=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-vpHp/qmCgtvb5qVfe/iZQmhFXcPwIUIA4K3L+Oo5AYI=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1571,7 +1571,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v31 · 14 Dec 2026';
+const APP_VERSION = 'v32 · 14 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -6198,7 +6198,7 @@ const DC_TPL = {
   packing: { name: 'Format 2 · Packing list (Marks, Kinds, Description, Weight)', short: 'Format 2', sub: 'Packing list: Marks, Kinds, Description, Weight + total', hd: ['Marks & Nos.', 'No. & Kinds of Goods', 'Description', 'WEIGHT IN K.G.'], gt: 'Description of the Goods:', gc: true, rl: 'Reference:' },
   simple: { name: 'Format 3 · Standard (Sl., Description, Unit, Qty, Remarks)', short: 'Format 3', sub: 'Standard: grid table with Unit, Qty, Remarks and 3 signature places', hd: ['Sl.', 'Description', 'Unit', 'Qty', 'Remarks'], gt: '', gc: false, rl: 'Reference:' }
 };
-const DC_SET0 = { paper: 'a4', mt: 14, mr: 18, mb: 14, ml: 18, fs: 10 };
+const DC_SET0 = { paper: 'a4', mt: 43.2, mr: 18, mb: 14, ml: 18, fs: 10 };
 function dcCleanSet(o) {
   o = o && typeof o === 'object' ? o : {}; const b = DC_SET0;
   return { paper: o.paper === 'letter' ? 'letter' : 'a4', mt: invClampN(o.mt, 0, 80, b.mt), mb: invClampN(o.mb, 5, 80, b.mb), ml: invClampN(o.ml, 5, 60, b.ml), mr: invClampN(o.mr, 5, 60, b.mr), fs: invClampN(o.fs, 7, 14, b.fs), rs: invClampN(o.rs, 0.4, 3, 1) };
@@ -6257,7 +6257,7 @@ async function dcBuildPdf(dc, set) {
     const blob = await new Promise(res => c.toBlob(res, 'image/png')), o = { bytes: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height }; c.width = c.height = 0; return o;
   };
   let page, y; const pages = [];
-  const newPage = () => { page = doc.addPage([W, H]); pages.push(page); y = H - mt; };
+  const newPage = () => { page = doc.addPage([W, H]); pages.push(page); y = H - (pages.length === 1 ? mt : Math.min(mt, 15 * MM)); };
   const put = async (t, x, base, sz, st, align, col) => {
     t = String(t == null ? '' : t); if (!t) return;
     const w = meas(t, sz, st), xx = align === 'r' ? x - w : align === 'c' ? x - w / 2 : x;
@@ -6400,7 +6400,7 @@ async function dcBuildPdf(dc, set) {
 
 function toolChallan() {
   closeTools(); if ($('dcOv')) return;
-  let set = dcCleanSet(Store.get('dcSet', {})), dc, saveT = 0;
+  let set = dcCleanSet((() => { const r = Store.get('dcSet', {}); return r && typeof r === 'object' && r.mt === 14 && !r.v2 ? Object.assign({}, r, { mt: 43.2 }) : r; })()), dc, saveT = 0;
   const getProf = () => { const p = Store.get('dcProfile', null); return p && typeof p === 'object' ? p : null; };
   const newDc = tpl => {
     const b = dcBlank(tpl), p = getProf(); if (p) for (const k of ['sn', 'st', 'thanks', 'ack', 'rbl']) if (typeof p[k] === 'string') b[k] = invStr(p[k], 400); if (p && typeof p.rb === 'boolean') b.rb = p.rb; return b;
@@ -6524,9 +6524,9 @@ function toolChallan() {
     const paperS = h('select', { className: 'fi' }, h('option', { value: 'a4', textContent: 'A4 (210 × 297 mm)' }), h('option', { value: 'letter', textContent: 'Letter (8.5 × 11 in)' })); paperS.value = set.paper;
     const mt = num('mt', 0, 80), mb = num('mb', 5, 80), ml = num('ml', 5, 60), mr = num('mr', 5, 60), fsS = num('fs', 7, 14), rsS = num('rs', 0.4, 3); rsS.step = 0.1;
     const okB = h('button', { className: 'btn-primary', type: 'button', textContent: 'Apply' }), rs = h('button', { className: 'btn-block', type: 'button', textContent: 'Back to the standard settings' }), cb = h('button', { className: 'btn-block', type: 'button', textContent: 'Cancel' });
-    const d = invMiniDialog('⚙ Challan settings', frow('Paper', paperS), h('div', { className: 'dlg-sub', textContent: 'Margins (mm). Make the top bigger if your paper already has a printed letterhead.' }), h('div', { className: 'invG2' }, frow('Top', mt), frow('Bottom', mb), frow('Left', ml), frow('Right', mr)), frow('Text size', fsS), frow('Table row spacing (1 = like your sample, bigger = more space)', rsS), okB, rs, cb);
-    okB.onclick = () => { set = dcCleanSet({ paper: paperS.value, mt: mt.value, mb: mb.value, ml: ml.value, mr: mr.value, fs: fsS.value, rs: rsS.value }); Store.set('dcSet', set); d.close(); toast('Settings saved'); };
-    rs.onclick = () => { set = dcCleanSet({}); Store.set('dcSet', set); d.close(); toast('Standard settings'); }; cb.onclick = d.close;
+    const d = invMiniDialog('⚙ Challan settings', frow('Paper', paperS), h('div', { className: 'dlg-sub', textContent: 'Margins (mm). Top = empty space above “Delivery Challan” on the first page (43.2 mm = 1.7 inch, for the printed letterhead). Later pages use a smaller top space.' }), h('div', { className: 'invG2' }, frow('Top', mt), frow('Bottom', mb), frow('Left', ml), frow('Right', mr)), frow('Text size', fsS), frow('Table row spacing (1 = like your sample, bigger = more space)', rsS), okB, rs, cb);
+    okB.onclick = () => { set = dcCleanSet({ paper: paperS.value, mt: mt.value, mb: mb.value, ml: ml.value, mr: mr.value, fs: fsS.value, rs: rsS.value }); Store.set('dcSet', Object.assign({}, set, { v2: 1 })); d.close(); toast('Settings saved'); };
+    rs.onclick = () => { set = dcCleanSet({}); Store.set('dcSet', Object.assign({}, set, { v2: 1 })); d.close(); toast('Standard settings'); }; cb.onclick = d.close;
   }
   const doPrint = async () => { const bytes = await exportPdf(); if (!bytes) return; rememberCust(); try { await invPrintBytes(bytes, set); } catch (e) { console.error(e); showLoading(false); toast('Print preparation failed'); } };
   const doPdf = async () => {
