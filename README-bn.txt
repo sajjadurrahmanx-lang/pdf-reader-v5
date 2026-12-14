@@ -164,3 +164,5 @@ Page numbers: toolbar-e 🔢 button ar Tools-e "Page numbers". Jaygа (6ta: upor
 [v27] Notun tool: "Delivery Challan" (Tools menu). Duto layout: (1) Sl.No/Description/Qty, (2) Packing list: Marks/Kinds/Description/Weight + auto Total Weight. Save/Load/Print/Create PDF/Settings ache.
 
 [v28] Delivery Challan: Format 1 (goods list), Format 2 (packing list), Format 3 (standard grid).
+
+[v29] Delivery Challan table: column widths, row spacing, header height matched to the sample photos; Settings has "Table row spacing".

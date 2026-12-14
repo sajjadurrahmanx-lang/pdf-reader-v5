@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-amZ/mQUd9mIXeqh8Qp2Ehb3VO/C6l+E++QrHHGVHY3s=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-LfUWqShOMHOmt+uAvRjS7xEnbKab/4y//FX76Bjy4HQ=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1570,7 +1570,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v28 · 14 Dec 2026';
+const APP_VERSION = 'v29 · 14 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -6200,7 +6200,7 @@ const DC_TPL = {
 const DC_SET0 = { paper: 'a4', mt: 14, mr: 18, mb: 14, ml: 18, fs: 10 };
 function dcCleanSet(o) {
   o = o && typeof o === 'object' ? o : {}; const b = DC_SET0;
-  return { paper: o.paper === 'letter' ? 'letter' : 'a4', mt: invClampN(o.mt, 0, 80, b.mt), mb: invClampN(o.mb, 5, 80, b.mb), ml: invClampN(o.ml, 5, 60, b.ml), mr: invClampN(o.mr, 5, 60, b.mr), fs: invClampN(o.fs, 7, 14, b.fs) };
+  return { paper: o.paper === 'letter' ? 'letter' : 'a4', mt: invClampN(o.mt, 0, 80, b.mt), mb: invClampN(o.mb, 5, 80, b.mb), ml: invClampN(o.ml, 5, 60, b.ml), mr: invClampN(o.mr, 5, 60, b.mr), fs: invClampN(o.fs, 7, 14, b.fs), rs: invClampN(o.rs, 0.4, 3, 1) };
 }
 function dcBlank(tpl) {
   tpl = DC_TPL[tpl] ? tpl : 'items'; const t = DC_TPL[tpl];
@@ -6324,15 +6324,15 @@ async function dcBuildPdf(dc, set) {
     y -= hh + (packing ? GAP : 0);
   }
   // ---- table
-  const cols = packing ? [0.14, 0.16, 0.52, 0.18] : simple ? [0.07, 0.43, 0.11, 0.11, 0.28] : [0.12, 0.68, 0.20], cx = [0]; cols.forEach((c, i) => cx.push(cx[i] + c * cw));
+  const cols = packing ? [0.095, 0.125, 0.625, 0.155] : simple ? [0.07, 0.43, 0.11, 0.11, 0.28] : [0.13, 0.62, 0.25], RS = set.rs || 1, GX = (simple ? 0.5 : packing ? 0.6 : 1.0) * lh * RS, cx = [0]; cols.forEach((c, i) => cx.push(cx[i] + c * cw));
   const hdRow = async () => {
-    const ls = dc.hd.map((t, i) => wrap(t, fs, 'bi', cols[i] * cw - 2 * PAD)), hh = PAD * 2 + Math.max(...ls.map(a => a.length)) * lh - (lh - fs);
+    const ls = dc.hd.map((t, i) => wrap(t, fs, 'bi', cols[i] * cw - 2 * PAD)), hh = Math.max(PAD * 2 + Math.max(...ls.map(a => a.length)) * lh - (lh - fs), simple ? 0 : (packing ? 0 : lh * 2.5 * RS));
     need(hh + lh * 3); rect(ml, y, cw, hh, simple ? '#e6eaf2' : null); for (let i = 1; i < cols.length; i++) vline(ml + cx[i], y, y - hh);
     for (let i = 0; i < cols.length; i++) { let ty = y - PAD - fs; for (const l of ls[i]) { await put(l, ml + cx[i] + cols[i] * cw / 2, ty, fs, 'bi', 'c'); ty -= lh; } }
     y -= hh;
   };
   await hdRow();
-  const ROWP = simple ? 5 : packing ? 3 : 6, rowsL = dc.rows.map((r, i) => {
+  const ROWP = simple ? 5 : GX / 2, rowsL = dc.rows.map((r, i) => {
     const mk = dcMarks(dc, r, i);
     if (simple) return { m: String(i + 1), d: wrap(r.d, fs, 'n', cols[1] * cw - 2 * PAD), u: r.m, q: r.q, rm: wrap(r.w, fs - 1, 'i', cols[4] * cw - 2 * PAD) };
     return packing ? { m: mk, d: wrap(r.d, fs, 'n', cols[2] * cw - 2 * PAD), w: r.w.trim() ? dcFmtW(invNum(r.w)) : '' } : { m: dcPad2(i + 1) + '.', d: wrap(r.d, fs, 'n', cols[1] * cw - 2 * PAD), q: r.q };
@@ -6341,10 +6341,10 @@ async function dcBuildPdf(dc, set) {
   const total = packing ? dcFmtW(dcWeight(dc.rows)) : '', totH = packing ? PAD * 2 + lh : 0;
   let segTop = y, first = true, kindsDone = false;
   const closeSeg = async (last) => {
-    const bot = y - (last ? 6 : 0), hh = Math.max(segTop - bot, 24); rect(ml, segTop, cw, hh); for (let i = 1; i < cols.length; i++) vline(ml + cx[i], segTop, segTop - hh); y = segTop - hh;
+    const bot = y - (last && !simple ? GX * (packing ? 1.6 : 0.9) : last ? 6 : 0), hh = Math.max(segTop - bot, 24); rect(ml, segTop, cw, hh); for (let i = 1; i < cols.length; i++) vline(ml + cx[i], segTop, segTop - hh); y = segTop - hh;
   };
   for (let i = 0; i < rowsL.length; i++) {
-    const r = rowsL[i], rh = Math.max(r.d.length, simple ? r.rm.length : 1, 1) * lh + ROWP * 2;
+    const r = rowsL[i], rh = Math.max(r.d.length, simple ? r.rm.length : 1, 1) * lh + ROWP * 2 + (simple ? 0 : GX * 0.5);
     if (y - rh - (i === rowsL.length - 1 ? totH + 6 : 0) < mb) { await closeSeg(false); newPage(); await hdRow(); segTop = y; first = false; }
     const base = y - ROWP - fs;
     if (simple) {
@@ -6355,12 +6355,12 @@ async function dcBuildPdf(dc, set) {
       if (i < rowsL.length - 1) page.drawLine({ start: { x: ml, y: y - rh }, end: { x: ml + cw, y: y - rh }, thickness: 0.5, color: hex('#888888') });
     } else if (packing) {
       if (!kindsDone && kindsL.length) { let ky = y - ROWP - fs; for (const l of kindsL) { await put(l, ml + cx[1] + cols[1] * cw / 2, ky, fs, 'bi', 'c'); ky -= lh; } kindsDone = true; }
-      await put(r.m, ml + cx[0] + cols[0] * cw / 2, base, fs - 1, 'i', 'c');
+      await put(r.m, ml + cx[0] + PAD, base, fs - 1, 'i');
       let ty = base; for (const l of r.d) { await put(l, ml + cx[2] + PAD, ty, fs, 'n'); ty -= lh; }
       await put(r.w, ml + cx[4] - PAD - 4, base, fs, 'i', 'r');
     } else {
       await put(r.m, ml + cx[0] + cols[0] * cw / 2, base, fs, 'n', 'c');
-      let ty = base; for (const l of r.d) { await put(l, ml + cx[1] + PAD + 6, ty, fs, 'b'); ty -= lh; }
+      let ty = base; for (const l of r.d) { await put(l, ml + cx[1] + cols[1] * cw * 0.06, ty, fs, 'b'); ty -= lh; }
       await put(r.q, ml + cx[2] + cols[2] * cw / 2, base, fs, 'i', 'c');
     }
     y -= rh;
@@ -6491,10 +6491,10 @@ function toolChallan() {
   function doSettings() {
     const num = (k, lo, hi) => h('input', { type: 'number', className: 'fi', min: lo, max: hi, step: 1, value: set[k], inputMode: 'decimal' });
     const paperS = h('select', { className: 'fi' }, h('option', { value: 'a4', textContent: 'A4 (210 × 297 mm)' }), h('option', { value: 'letter', textContent: 'Letter (8.5 × 11 in)' })); paperS.value = set.paper;
-    const mt = num('mt', 0, 80), mb = num('mb', 5, 80), ml = num('ml', 5, 60), mr = num('mr', 5, 60), fsS = num('fs', 7, 14);
+    const mt = num('mt', 0, 80), mb = num('mb', 5, 80), ml = num('ml', 5, 60), mr = num('mr', 5, 60), fsS = num('fs', 7, 14), rsS = num('rs', 0.4, 3); rsS.step = 0.1;
     const okB = h('button', { className: 'btn-primary', type: 'button', textContent: 'Apply' }), rs = h('button', { className: 'btn-block', type: 'button', textContent: 'Back to the standard settings' }), cb = h('button', { className: 'btn-block', type: 'button', textContent: 'Cancel' });
-    const d = invMiniDialog('⚙ Challan settings', frow('Paper', paperS), h('div', { className: 'dlg-sub', textContent: 'Margins (mm). Make the top bigger if your paper already has a printed letterhead.' }), h('div', { className: 'invG2' }, frow('Top', mt), frow('Bottom', mb), frow('Left', ml), frow('Right', mr)), frow('Text size', fsS), okB, rs, cb);
-    okB.onclick = () => { set = dcCleanSet({ paper: paperS.value, mt: mt.value, mb: mb.value, ml: ml.value, mr: mr.value, fs: fsS.value }); Store.set('dcSet', set); d.close(); toast('Settings saved'); };
+    const d = invMiniDialog('⚙ Challan settings', frow('Paper', paperS), h('div', { className: 'dlg-sub', textContent: 'Margins (mm). Make the top bigger if your paper already has a printed letterhead.' }), h('div', { className: 'invG2' }, frow('Top', mt), frow('Bottom', mb), frow('Left', ml), frow('Right', mr)), frow('Text size', fsS), frow('Table row spacing (1 = like your sample, bigger = more space)', rsS), okB, rs, cb);
+    okB.onclick = () => { set = dcCleanSet({ paper: paperS.value, mt: mt.value, mb: mb.value, ml: ml.value, mr: mr.value, fs: fsS.value, rs: rsS.value }); Store.set('dcSet', set); d.close(); toast('Settings saved'); };
     rs.onclick = () => { set = dcCleanSet({}); Store.set('dcSet', set); d.close(); toast('Standard settings'); }; cb.onclick = d.close;
   }
   const doPrint = async () => { const bytes = await exportPdf(); if (!bytes) return; rememberCust(); try { await invPrintBytes(bytes, set); } catch (e) { console.error(e); showLoading(false); toast('Print preparation failed'); } };
