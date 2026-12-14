@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-vpHp/qmCgtvb5qVfe/iZQmhFXcPwIUIA4K3L+Oo5AYI=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-q9QG8Ap4R9w1/jWgx8H1EQfvbL9NF4MVYfMJOBb8g7k=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -229,6 +229,12 @@ body.dragging #viewerContainer{outline:3px dashed var(--accent);outline-offset:-
   body>*:not(#printArea):not(#docPrint){display:none!important}
   #docPrint{display:block;font:12pt/1.55 Georgia,"Noto Serif Bengali","Nirmala UI",serif;color:#000;background:#fff}
   #docPrint img{max-width:100%;height:auto}
+  #docPrint .wdoc{font:11pt/1.15 Calibri,Carlito,"Noto Sans Bengali","Nirmala UI",Arial,sans-serif;color:#000}
+  #docPrint .wdoc p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:36pt}
+  #docPrint .wdoc table{border-collapse:collapse;table-layout:fixed;width:auto;margin:0}
+  #docPrint .wdoc td,#docPrint .wdoc th{border:0;padding:0 5.4pt;vertical-align:top;overflow-wrap:anywhere}
+  #docPrint .wdoc tr{break-inside:auto}
+  #docPrint .wdoc img{max-width:100%}
   #docPrint table{border-collapse:collapse;width:100%;margin:8px 0}
   #docPrint td,#docPrint th{border:1px solid #888;padding:4px 6px;vertical-align:top}
   #docPrint h1{font-size:20pt}#docPrint h2{font-size:16pt}#docPrint h3{font-size:14pt}
@@ -1564,14 +1570,14 @@ const frow = (label, ctl) => h('div', { className: 'frow' }, h('label', { textCo
 
 function releaseImgs() { imgItems.forEach(i => URL.revokeObjectURL(i.url)); imgItems = []; mergeItems = []; orgToken++; ocrRun++; }
 function openTools() { toolModal.hidden = false; toolHome(); }
-function closeTools() { toolModal.hidden = true; toolBody.replaceChildren(); releaseImgs(); $('docPrint').replaceChildren(); }
+function closeTools() { toolModal.hidden = true; toolBody.replaceChildren(); releaseImgs(); $('docPrint').replaceChildren(); try { setDocPageRules([]); } catch {} }
 function backBtn() {
   const b = h('button', { className: 'btn', textContent: '← Back' });
   b.onclick = () => { $('docPrint').replaceChildren(); toolHome(); };
   return b;
 }
 
-const APP_VERSION = 'v32 · 14 Dec 2026';
+const APP_VERSION = 'v35 · 14 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1586,7 +1592,7 @@ function toolHome() {
     ['📝', 'PDF → Text (.txt)', 'Extract the text of the open PDF', toolPdf2Txt, true],
     ['🌐', 'Translate', 'Translate a page or any text (Bengali, English, Hindi and more)', toolTranslate, true],
     ['📗', 'PDF → Excel (.xlsx)', 'Turn tables and text of the open PDF into an Excel sheet (or CSV)', toolPdf2Excel, true],
-    ['📘', 'PDF → Word (.docx)', 'Keeps tables as real Word tables, plus text and headings', toolPdf2Word, true],
+    ['📘', 'PDF → Word (.docx)', 'Keeps tables as real Word tables, plus text and headings. Scanned pages and photos are read with OCR', toolPdf2Word, true],
     ['📑', 'Word (.docx) → PDF', 'Convert a Word file, then save it as PDF', toolWord2Pdf, false],
     ['📊', 'Excel / CSV → PDF', 'Convert a spreadsheet (.xlsx or .csv), wide sheets fit the page', toolExcel, false],
     ['📃', 'Text file (.txt) → PDF', 'Convert a plain text file, Bengali supported', toolTxt, false],
@@ -1682,8 +1688,10 @@ function toolImg2Pdf() {
     finally { if (!openAfter) showLoading(false); }
   };
   const dl = h('button', { className: 'btn-primary', textContent: '⬇ Create PDF and download' }); dl.onclick = run(false);
+  const wd = h('button', { className: 'btn-block', textContent: '📘 Create PDF and convert to Word (reads the text with OCR)' });
+  wd.onclick = async () => { await run(true)(); if (S.pdf) { openTools(); toolPdf2Word(); toast('Choose the language, then tap “Convert to Word”'); } };
   const op = h('button', { className: 'btn-block', textContent: '📖 Create PDF and open in reader' }); op.onclick = run(true);
-  toolBody.replaceChildren(backBtn(), addBtn, input, list, frow('Page size', pageSel), frow('Margin', marginSel), strRow, dl, op,
+  toolBody.replaceChildren(backBtn(), addBtn, input, list, frow('Page size', pageSel), frow('Margin', marginSel), strRow, dl, op, wd,
     h('div', { className: 'tool-hint', textContent: 'Phone photos keep their correct rotation. Large images are scaled down to 4000 px to save memory.' }));
   draw();
 }
@@ -1838,12 +1846,31 @@ function toolPdf2Word() {
   toolTitle.textContent = 'PDF → Word';
   const range = h('input', { type: 'text', placeholder: 'All pages, or e.g. 1-3,5' });
   const mode = h('select', {}, opt('smart', 'Keep tables and text layout (recommended)'), opt('plain', 'Plain text only, no tables'));
+  const autoOcr = h('input', { type: 'checkbox' }); autoOcr.checked = true;
+  const ocrRow = h('label', { className: 'dcChk' }, autoOcr, h('span', { textContent: 'If a page is only a picture (scan or photo), read its text automatically (OCR)' }));
+  const ocrLang = h('select', {}, opt('eng', 'English only'), opt('ben+eng', 'Bengali + English'), opt('ben', 'Bengali only')), ocrQ = h('select', {}, opt('best', 'High accuracy (larger first download)'), opt('fast', 'Standard (smaller download)'));
+  const ocrBox = h('div', {}, frow('Language in the picture', ocrLang), frow('Accuracy', ocrQ)); autoOcr.onchange = () => { ocrBox.hidden = !autoOcr.checked; };
   const status = h('div', { className: 'tool-hint' }), res = h('div');
   const go = h('button', { className: 'btn-primary', textContent: 'Convert to Word' });
   go.onclick = guarded(async () => {
     res.replaceChildren(); status.style.whiteSpace = 'pre-wrap'; status.textContent = '';
     const sel = parseRange(range.value, S.numPages); if (!sel || !sel.length) { toast('Invalid page range (document has ' + S.numPages + ' pages)'); return; }
     const pages = [], rep = []; let empty = 0, tables = 0;
+    if (autoOcr.checked) {                                // picture-only pages: read them with OCR first
+      const need = [];
+      for (const n of sel) { showLoading(true, 'Checking page ' + n + '…'); if (!S.ocr[n] && !pageHasText(await (await pgOf(n)).getTextContent())) need.push(n); }
+      if (need.length) {
+        if (need.length > 30 && !confirm('Read the text of ' + need.length + ' picture pages (OCR)? On a phone this can take a long time.')) return;
+        let last = 0;
+        try {
+          await runOcr({ langs: ocrLang.value.split('+'), quality: ocrQ.value, pages: need, isCancelled: () => false, onStatus: m => {
+            if (m.total) { last = m.done; showLoading(true, 'Read ' + m.done + ' / ' + m.total + ' picture page(s)…'); }
+            else if (m.status) showLoading(true, (/load|init/i.test(m.status) ? 'Preparing OCR (first time downloads language data)… ' : 'Reading the picture… ') + Math.round((m.progress || 0) * 100) + '%' + (last ? '  [' + last + ' / ' + need.length + ']' : ''));
+          } });
+          rep.push('Text read from ' + need.length + ' picture page(s) with OCR. Please check the words in Word; OCR can make small mistakes.');
+        } catch (e) { console.error(e); status.textContent = '❌ OCR failed: ' + (e && e.message ? e.message : 'unknown') + '\n(Check your internet for the first-time language download, or try Tools → OCR → "Check OCR download files".)'; return; }
+      }
+    }
     for (const n of sel) {
       showLoading(true, 'Reading page ' + n + ' / ' + S.numPages + '…');
       const pg = await S.pdf.getPage(n), vp = pg.getViewport({ scale: 1 });
@@ -1888,12 +1915,12 @@ function toolPdf2Word() {
         children: pgx.blocks.flatMap(b => b.type === 'p' ? [new Paragraph({ children: [new TextRun(b.text)] })] : b.rows.map(r => new Paragraph({ children: [new TextRun(r.join('    '))] }))).concat([new Paragraph({ children: [] })]) }));
       blob = await Packer.toBlob(new Document({ creator: 'PDF Reader', title: baseName(), sections: flat })); rep.push('(layout fallback used: ' + String(e && e.message).slice(0, 60) + ')');
     }
-    status.textContent = rep.slice(0, 12).join('\n') + (rep.length > 12 ? '\n…' : '') + (empty ? '\n' + empty + ' page(s) had no text (scanned pages: run OCR first).' : '') + '\nTables found: ' + tables + '. Open the file in Word and check the result: complex layouts may need small fixes.';
+    status.textContent = rep.slice(0, 12).join('\n') + (rep.length > 12 ? '\n…' : '') + (empty ? '\n' + empty + ' page(s) had no text' + (autoOcr.checked ? ' even after OCR (the picture may be blank or too unclear).' : ' (tick the OCR box above to read pictures).') : '') + '\nTables found: ' + tables + '. Open the file in Word and check the result: complex layouts may need small fixes.';
     const dl = h('button', { className: 'btn-primary', textContent: '⬇ Download Word file (.docx, ' + fmtSize(blob.size) + ')' }); dl.onclick = () => { saveBlob(blob, baseName() + '.docx'); toast('Word file saved'); };
     res.append(dl);
   });
-  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Makes an editable Word file. Tables in the PDF become real Word tables, and text keeps its size and headings. Works best with PDFs made on a computer; scanned pages need OCR first. Pictures are not copied.' }),
-    frow('Pages', range), frow('Mode', mode), go, status, res);
+  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Makes an editable Word file. Tables in the PDF become real Word tables, and text keeps its size and headings. Pages that are only pictures (scans, photos, or a PDF made from an image) are read automatically with OCR; the first time needs internet for the free language data. Pictures are not copied.' }),
+    frow('Pages', range), frow('Mode', mode), ocrRow, ocrBox, go, status, res);
 }
 
 /* ---------- Word -> PDF (Word file -> clean HTML -> browser "Save as PDF") ---------- */
@@ -1939,13 +1966,22 @@ function toolWord2Pdf() {
     if (f.size > MAX_DOCX_BYTES) { toast('File is too large (max 50 MB)'); return; }
     showLoading(true, 'Converting…');
     try {
-      await loadLib('mammoth');
-      const res = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() });
-      const parsed = new DOMParser().parseFromString(res.value, 'text/html');
-      const area = $('docPrint'); area.replaceChildren(); sanitizeInto(parsed.body, area);
+      const buf = await f.arrayBuffer(), area = $('docPrint'); area.replaceChildren(); setDocPageRules([]);
+      const notes = new Set(); let own = false;
+      try {                                              // our own reader keeps tables, borders, colours, widths, pictures
+        const r = await docxToDom(buf, notes); area.append(r.root); own = true;
+        const P = r.page; setDocPageRules(['@page{size:' + P.w.toFixed(1) + 'pt ' + P.h.toFixed(1) + 'pt;margin:' + [P.mt, P.mr, P.mb, P.ml].map(x => x.toFixed(1) + 'pt').join(' ') + '}']);
+      } catch (e) {
+        console.error(e); area.replaceChildren(); notes.clear();
+        await loadLib('mammoth');                          // fallback: simpler converter
+        const res = await mammoth.convertToHtml({ arrayBuffer: buf });
+        const parsed = new DOMParser().parseFromString(res.value, 'text/html'); sanitizeInto(parsed.body, area);
+        notes.add('The simpler converter was used for this file, so some table borders, colours and widths may be missing.');
+      }
       if (!area.textContent.trim() && !area.querySelector('img')) { toast('The document looks empty'); return; }
       pdfName = safeFileName(f.name.replace(/\.docx$/i, ''));
-      status.textContent = '✅ "' + f.name + '" is ready. Press the button, then choose "Save as PDF" as the destination in the print window.';
+      status.style.whiteSpace = 'pre-wrap';
+      status.textContent = '✅ "' + f.name + '" is ready' + (own ? ' (tables, borders, colours, pictures and page size are kept)' : '') + '. Press the button, then choose "Save as PDF" as the destination in the print window. Turn OFF "Headers and footers" in the print window.' + (notes.size ? '\n\nNote:\n• ' + [...notes].join('\n• ') : '');
       printBtn.hidden = false;
     } catch (e) { console.error(e); toast(e.message || 'Could not read this Word file'); }
     finally { showLoading(false); }
@@ -6191,6 +6227,323 @@ function toolInvoice(forceMode) {
 }
 
 /* =====================================================================
+   4y. WORD (.docx) READER  (own reader: keeps tables, borders, shading, column widths, merged cells,
+       fonts, sizes, colours, lists, pictures and text boxes. The page is built with safe DOM calls only.)
+   ===================================================================== */
+const WD_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', WD_R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const wdK = (p, n) => p ? Array.from(p.children).filter(c => c.localName === n) : [];
+const wdK1 = (p, n) => wdK(p, n)[0] || null;
+const wdA = (el, n) => { if (!el) return null; const v = el.getAttributeNS(WD_NS, n); return v != null ? v : el.getAttribute('w:' + n); };
+const wdN = (el, n) => { const v = parseFloat(wdA(el, n)); return Number.isFinite(v) ? v : null; };
+const wdOn = el => !!el && !['0', 'false', 'off'].includes(String(wdA(el, 'val')).toLowerCase());
+const wdTog = (p, n) => { const e = wdK1(p, n); return e ? wdOn(e) : undefined; };
+const wdHex = v => /^[0-9a-f]{6}$/i.test(v || '') ? '#' + v : '';
+const wdHL = { yellow: '#ffff00', green: '#00ff00', cyan: '#00ffff', magenta: '#ff00ff', blue: '#0000ff', red: '#ff0000', darkBlue: '#000080', darkCyan: '#008080', darkGreen: '#008000', darkMagenta: '#800080', darkRed: '#800000', darkYellow: '#808000', darkGray: '#808080', lightGray: '#c0c0c0', black: '#000000', white: '#ffffff' };
+const wdBN = /[ঀ-৿]/;
+function wdBorder(e) {                                  // -> {css, w} or null (none)
+  if (!e) return undefined;
+  const v = String(wdA(e, 'val') || 'single').toLowerCase(); if (v === 'none' || v === 'nil') return null;
+  const sz = wdN(e, 'sz'), w = Math.max(0.5, Math.min(12, (sz == null ? 4 : sz) / 8)), col = wdHex(wdA(e, 'color')) || '#000000';
+  const st = v.includes('double') ? 'double' : v.includes('dot') ? 'dotted' : v.includes('dash') ? 'dashed' : 'solid';
+  return { css: (st === 'double' ? Math.max(w, 2.25) : w) + 'pt ' + st + ' ' + col };
+}
+function wdBorders(el) { const o = {}; if (!el) return o; for (const s of ['top', 'left', 'bottom', 'right', 'start', 'end', 'insideH', 'insideV']) { const b = wdK1(el, s); if (b) o[s === 'start' ? 'left' : s === 'end' ? 'right' : s] = wdBorder(b); } return o; }
+function wdParseR(r) {
+  const o = {}; if (!r) return o;
+  for (const [k, n] of [['b', 'b'], ['i', 'i'], ['bCs', 'bCs'], ['iCs', 'iCs'], ['caps', 'caps'], ['smallCaps', 'smallCaps'], ['strike', 'strike'], ['vanish', 'vanish']]) { const v = wdTog(r, n); if (v !== undefined) o[k] = v; }
+  const u = wdK1(r, 'u'); if (u) o.u = String(wdA(u, 'val') || 'single') !== 'none';
+  const c = wdK1(r, 'color'); if (c) { const v = wdHex(wdA(c, 'val')); if (v) o.color = v; }
+  const sz = wdN(wdK1(r, 'sz'), 'val'); if (sz != null) o.sz = sz / 2;
+  const szc = wdN(wdK1(r, 'szCs'), 'val'); if (szc != null) o.szCs = szc / 2;
+  const rf = wdK1(r, 'rFonts'); if (rf) { o.font = wdA(rf, 'ascii') || wdA(rf, 'hAnsi') || undefined; o.fontCs = wdA(rf, 'cs') || undefined; o.fontTheme = wdA(rf, 'asciiTheme') || undefined; }
+  const hl = wdK1(r, 'highlight'); if (hl) o.hl = wdHL[wdA(hl, 'val')] || '';
+  const sh = wdK1(r, 'shd'); if (sh) { const v = wdHex(wdA(sh, 'fill')); if (v) o.shd = v; }
+  const va = wdK1(r, 'vertAlign'); if (va) o.vert = wdA(va, 'val');
+  const sp = wdN(wdK1(r, 'spacing'), 'val'); if (sp != null) o.spc = sp / 20;
+  return o;
+}
+function wdParseP(p) {
+  const o = {}; if (!p) return o;
+  const jc = wdA(wdK1(p, 'jc'), 'val'); if (jc) o.jc = { left: 'left', start: 'left', center: 'center', right: 'right', end: 'right', both: 'justify', distribute: 'justify' }[jc] || 'left';
+  const sp = wdK1(p, 'spacing'); if (sp) { const b = wdN(sp, 'before'), a = wdN(sp, 'after'), l = wdN(sp, 'line'); if (b != null) o.before = b / 20; if (a != null) o.after = a / 20; if (l != null) { o.line = l; o.lineRule = wdA(sp, 'lineRule') || 'auto'; } if (wdA(sp, 'beforeAutospacing') === '1') o.before = 14; if (wdA(sp, 'afterAutospacing') === '1') o.after = 14; }
+  const ind = wdK1(p, 'ind'); if (ind) { const l = wdN(ind, 'left') ?? wdN(ind, 'start'), r = wdN(ind, 'right') ?? wdN(ind, 'end'), f = wdN(ind, 'firstLine'), hg = wdN(ind, 'hanging'); if (l != null) o.left = l / 20; if (r != null) o.right = r / 20; if (f != null) o.first = f / 20; if (hg != null) o.first = -hg / 20; }
+  const sh = wdK1(p, 'shd'); if (sh) { const v = wdHex(wdA(sh, 'fill')); if (v) o.shd = v; }
+  const bd = wdK1(p, 'pBdr'); if (bd) o.bdr = wdBorders(bd);
+  const np = wdK1(p, 'numPr'); if (np) { const id = wdA(wdK1(np, 'numId'), 'val'), lv = wdN(wdK1(np, 'ilvl'), 'val'); if (id != null) o.numId = id; if (lv != null) o.ilvl = lv; }
+  if (wdK1(p, 'pageBreakBefore') && wdOn(wdK1(p, 'pageBreakBefore'))) o.pbb = true;
+  if (wdK1(p, 'contextualSpacing')) o.ctxSp = wdOn(wdK1(p, 'contextualSpacing'));
+  return o;
+}
+const wdMerge = (...a) => { const o = {}; for (const x of a) if (x) for (const k in x) if (x[k] !== undefined) o[k] = x[k]; return o; };
+function wdTblPr(el) {
+  const o = {}; if (!el) return o;
+  const w = wdK1(el, 'tblW'); if (w) { o.wType = wdA(w, 'type') || 'dxa'; o.w = wdN(w, 'w'); }
+  const jc = wdA(wdK1(el, 'jc'), 'val'); if (jc) o.jc = jc;
+  const ind = wdN(wdK1(el, 'tblInd'), 'w'); if (ind != null) o.ind = ind / 20;
+  const b = wdK1(el, 'tblBorders'); if (b) o.bdr = wdBorders(b);
+  const m = wdK1(el, 'tblCellMar'); if (m) { o.mar = {}; for (const s of ['top', 'left', 'bottom', 'right', 'start', 'end']) { const e = wdK1(m, s); if (e) o.mar[s === 'start' ? 'left' : s === 'end' ? 'right' : s] = (wdN(e, 'w') || 0) / 20; } }
+  const sh = wdK1(el, 'shd'); if (sh) { const v = wdHex(wdA(sh, 'fill')); if (v) o.shd = v; }
+  const lk = wdK1(el, 'tblLook'); if (lk) { const v = parseInt(wdA(lk, 'val') || '0', 16) || 0, fl = n => { const a = wdA(lk, n); return a == null ? null : (a === '1' || a === 'true'); }; o.look = { first: fl('firstRow') ?? !!(v & 0x20), last: fl('lastRow') ?? !!(v & 0x40), noH: fl('noHBand') ?? !!(v & 0x200) }; }
+  o.styleId = wdA(wdK1(el, 'tblStyle'), 'val') || null;
+  return o;
+}
+
+async function docxToDom(buf, notes) {
+  await loadLib('jszip');
+  let zip; try { zip = await JSZip.loadAsync(buf); } catch { throw new Error('This file is not a valid .docx document'); }
+  let total = 0; Object.values(zip.files).forEach(f => { const u = f._data && f._data.uncompressedSize; if (u) { total += u; if (u > 150e6) throw new Error('The document contains a very large part'); } });
+  if (total > 600e6) throw new Error('The document is too large to open here');
+  const parse = async path => { const f = zip.file(path); if (!f) return null; const d = new DOMParser().parseFromString(await f.async('string'), 'application/xml'); if (d.getElementsByTagName('parsererror').length) throw new Error('Damaged data in ' + path); return d; };
+  const docX = await parse('word/document.xml'); if (!docX) throw new Error('This does not look like a Word (.docx) document');
+  const stX = await parse('word/styles.xml'), numX = await parse('word/numbering.xml'), relX = await parse('word/_rels/document.xml.rels'), thX = await parse('word/theme/theme1.xml');
+  const body = Array.from(docX.documentElement.children).find(c => c.localName === 'body'); if (!body) throw new Error('This document has no body');
+  // ---- theme fonts
+  const theme = { minor: 'Calibri', major: 'Calibri Light' };
+  if (thX) { const mi = thX.getElementsByTagNameNS('*', 'minorFont')[0], ma = thX.getElementsByTagNameNS('*', 'majorFont')[0]; const lt = e => e && Array.from(e.children).find(c => c.localName === 'latin'); if (lt(mi) && lt(mi).getAttribute('typeface')) theme.minor = lt(mi).getAttribute('typeface'); if (lt(ma) && lt(ma).getAttribute('typeface')) theme.major = lt(ma).getAttribute('typeface'); }
+  // ---- styles
+  const styles = new Map(); let defR = {}, defP = {}, defParaId = null, defTblId = null;
+  if (stX) {
+    const dd = wdK1(stX.documentElement, 'docDefaults'); if (dd) { defR = wdParseR(wdK1(wdK1(dd, 'rPrDefault'), 'rPr')); defP = wdParseP(wdK1(wdK1(dd, 'pPrDefault'), 'pPr')); }
+    wdK(stX.documentElement, 'style').forEach(s => {
+      const id = wdA(s, 'styleId'); if (!id) return; const type = wdA(s, 'type');
+      const cond = {}; wdK(s, 'tblStylePr').forEach(t => { cond[wdA(t, 'type')] = { r: wdParseR(wdK1(t, 'rPr')), tc: wdK1(t, 'tcPr'), p: wdParseP(wdK1(t, 'pPr')) }; });
+      styles.set(id, { id, type, basedOn: wdA(wdK1(s, 'basedOn'), 'val'), p: wdParseP(wdK1(s, 'pPr')), r: wdParseR(wdK1(s, 'rPr')), tbl: wdTblPr(wdK1(s, 'tblPr')), tcPr: wdK1(s, 'tcPr'), cond });
+      if (wdA(s, 'default') === '1') { if (type === 'paragraph') defParaId = id; if (type === 'table') defTblId = id; }
+    });
+  }
+  const chain = id => { const out = [], seen = new Set(); while (id && styles.has(id) && !seen.has(id)) { seen.add(id); out.unshift(styles.get(id)); id = styles.get(id).basedOn; } return out; };
+  // ---- numbering
+  const nums = new Map(), absn = new Map();
+  if (numX) {
+    wdK(numX.documentElement, 'abstractNum').forEach(a => { const lv = {}; wdK(a, 'lvl').forEach(l => { const i = wdN(l, 'ilvl') || 0; lv[i] = { fmt: wdA(wdK1(l, 'numFmt'), 'val') || 'decimal', text: wdA(wdK1(l, 'lvlText'), 'val') || '', start: wdN(wdK1(l, 'start'), 'val') ?? 1, p: wdParseP(wdK1(l, 'pPr')), r: wdParseR(wdK1(l, 'rPr')) }; }); absn.set(wdA(a, 'abstractNumId'), lv); });
+    wdK(numX.documentElement, 'num').forEach(n => { const ov = {}; wdK(n, 'lvlOverride').forEach(o => { const s = wdN(wdK1(o, 'startOverride'), 'val'); if (s != null) ov[wdN(o, 'ilvl') || 0] = s; }); nums.set(wdA(n, 'numId'), { abs: wdA(wdK1(n, 'abstractNumId'), 'val'), ov }); });
+  }
+  const counters = new Map();
+  const toAlpha = (n, up) => { let s = ''; n = Math.max(1, n); while (n > 0) { n--; s = String.fromCharCode(97 + (n % 26)) + s; n = Math.floor(n / 26); } return up ? s.toUpperCase() : s; };
+  const toRoman = (n, up) => { const m = [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]; let s = ''; for (const [v, r] of m) while (n >= v) { s += r; n -= v; } return up ? s.toUpperCase() : s; };
+  const fmtNum = (n, fmt) => fmt === 'lowerLetter' ? toAlpha(n) : fmt === 'upperLetter' ? toAlpha(n, true) : fmt === 'lowerRoman' ? toRoman(n) : fmt === 'upperRoman' ? toRoman(n, true) : fmt === 'bengaliNumbers' ? String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : fmt === 'decimalZero' ? String(n).padStart(2, '0') : String(n);
+  const bullet = t => { const c = t.charAt(0); if (!c) return '•'; if (c === 'o') return '◦'; if (/[-]/.test(c)) return c === '' ? '▪' : c === '' ? '➢' : '•'; return t; };
+  const label = (numId, ilvl) => {
+    const nd = nums.get(numId); if (!nd) return null; const lv = absn.get(nd.abs); if (!lv || !lv[ilvl]) return null;
+    let c = counters.get(numId); if (!c) { c = []; counters.set(numId, c); }
+    const def = lv[ilvl]; c[ilvl] = c[ilvl] === undefined ? (nd.ov[ilvl] ?? def.start) : c[ilvl] + 1; c.length = ilvl + 1;
+    if (def.fmt === 'bullet') return { text: bullet(def.text), def };
+    let t = def.text.replace(/%(\d)/g, (m, d) => { const k = +d - 1, ld = lv[k]; if (!ld) return ''; const val = c[k] === undefined ? ld.start : c[k]; return fmtNum(val, ld.fmt); });
+    return { text: t, def };
+  };
+  // ---- relationships and images
+  const rels = new Map(); if (relX) Array.from(relX.documentElement.children).forEach(r => { if (r.localName === 'Relationship') rels.set(r.getAttribute('Id'), { t: r.getAttribute('Target') || '', mode: r.getAttribute('TargetMode') }); });
+  const imgCache = new Map(); let imgBytes = 0;
+  const image = async rid => {
+    const rel = rels.get(rid); if (!rel || rel.mode === 'External') return null;
+    let path = rel.t.startsWith('/') ? rel.t.slice(1) : 'word/' + rel.t; path = path.replace(/\/\.\//g, '/'); while (/[^/]+\/\.\.\//.test(path)) path = path.replace(/[^/]+\/\.\.\//, '');
+    if (imgCache.has(path)) return imgCache.get(path);
+    const f = zip.file(path); let url = null;
+    const ext = (path.split('.').pop() || '').toLowerCase(), mime = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp' }[ext];
+    if (f && mime) { const b64 = await f.async('base64'); imgBytes += b64.length; if (imgBytes > 120e6) throw new Error('The pictures in this document are too large'); url = 'data:' + mime + ';base64,' + b64; } else if (f) notes.add('A picture in a format the browser cannot show (' + ext + ') was left out.');
+    imgCache.set(path, url); return url;
+  };
+  let nodeCount = 0; const bump = () => { if (++nodeCount > 400000) throw new Error('This document is too big to convert here'); };
+  const css = (el, k, v) => { if (v !== undefined && v !== null && v !== '') el.style[k] = v; };
+  const fontCss = (name, bn) => {
+    let n = String(name || '').replace(/[^\w \-.ঀ-৿]/g, '').trim().slice(0, 60); const low = n.toLowerCase();
+    const gen = /(times|cambria|georgia|garamond|palatino|book antiqua|century|serif)/.test(low) && !/sans/.test(low) ? 'serif' : /(courier|consolas|mono|lucida console)/.test(low) ? 'monospace' : 'sans-serif';
+    const bnF = '"Noto Sans Bengali","Nirmala UI",Vrinda,SolaimanLipi';
+    return (n ? '"' + n + '",' : '') + (bn ? bnF + ',' : '') + gen;
+  };
+  // ---- run properties (effective)
+  const resolveR = (pStyleId, rStyleId, direct, tblR) => {
+    const ps = chain(pStyleId || defParaId).map(s => s.r), cs = chain(rStyleId).map(s => s.r);
+    return wdMerge(defR, tblR, ...ps, ...cs, direct);
+  };
+  const resolveP = (pStyleId, direct, tblP) => {
+    const base = chain(defParaId).map(s => s.p), st = pStyleId && pStyleId !== defParaId ? chain(pStyleId).map(s => s.p) : [];
+    return wdMerge(defP, ...base, tblP, ...st, direct);
+  };
+  const themeFont = (o, bn) => bn ? (o.fontCs || o.font) : (o.font || (o.fontTheme ? (/major/i.test(o.fontTheme) ? theme.major : theme.minor) : undefined));
+  // ---- inline content
+  const mkP = (pp, ctx, rBase) => {
+    const el = document.createElement('p'); bump();
+    css(el, 'textAlign', pp.jc); css(el, 'marginTop', (pp.before || 0) + 'pt'); css(el, 'marginBottom', (pp.after || 0) + 'pt');
+    if (pp.left) css(el, 'marginLeft', pp.left + 'pt'); if (pp.right) css(el, 'marginRight', pp.right + 'pt'); if (pp.first) css(el, 'textIndent', pp.first + 'pt');
+    if (pp.line) { if (pp.lineRule === 'auto') css(el, 'lineHeight', String(Math.max(0.6, pp.line / 240 * 1.17))); else css(el, 'lineHeight', Math.max(1, pp.line / 20) + 'pt'); } else css(el, 'lineHeight', '1.17');
+    if (pp.shd) css(el, 'backgroundColor', pp.shd);
+    if (pp.bdr) for (const s of ['top', 'left', 'bottom', 'right']) if (pp.bdr[s]) { el.style['border' + s[0].toUpperCase() + s.slice(1)] = pp.bdr[s].css; el.style['padding' + s[0].toUpperCase() + s.slice(1)] = '1pt'; }
+    if (pp.pbb) css(el, 'breakBefore', 'page');
+    const r = rBase || {}; css(el, 'fontSize', (r.sz || 11) + 'pt'); css(el, 'fontFamily', fontCss(themeFont(r, false) || theme.minor, true));
+    if (r.color) css(el, 'color', r.color);
+    return el;
+  };
+  const styledSpan = (text, rp, bn) => {
+    const sp = document.createElement('span'); bump(); sp.textContent = text;
+    const sz = bn ? (rp.szCs || rp.sz) : rp.sz; let fs = sz || 11; if (rp.vert === 'superscript' || rp.vert === 'subscript') { css(sp, 'verticalAlign', rp.vert === 'superscript' ? 'super' : 'sub'); fs *= 0.65; }
+    css(sp, 'fontSize', fs + 'pt'); css(sp, 'fontFamily', fontCss(themeFont(rp, bn) || theme.minor, bn || wdBN.test(text)));
+    if (bn ? (rp.bCs ?? rp.b) : rp.b) css(sp, 'fontWeight', '700'); if (bn ? (rp.iCs ?? rp.i) : rp.i) css(sp, 'fontStyle', 'italic');
+    const deco = []; if (rp.u) deco.push('underline'); if (rp.strike) deco.push('line-through'); if (deco.length) css(sp, 'textDecoration', deco.join(' '));
+    if (rp.color) css(sp, 'color', rp.color); const bg = rp.hl || rp.shd; if (bg) css(sp, 'backgroundColor', bg);
+    if (rp.caps) css(sp, 'textTransform', 'uppercase'); if (rp.smallCaps) css(sp, 'fontVariant', 'small-caps'); if (rp.spc) css(sp, 'letterSpacing', rp.spc + 'pt');
+    return sp;
+  };
+  const ptOf = emu => Math.max(1, Math.min(2000, (+emu || 0) / 12700));
+  async function drawingNodes(dr, ctx) {                 // pictures and text boxes inside a drawing / picture element
+    const out = [];
+    const walk = async (el, wsp) => {
+      for (const c of Array.from(el.children)) {
+        const ln = c.localName;
+        if (ln === 'Fallback') continue;
+        if (ln === 'AlternateContent') { const ch = Array.from(c.children).find(x => x.localName === 'Choice'); if (ch) await walk(ch, wsp); else { const fb = Array.from(c.children).find(x => x.localName === 'Fallback'); if (fb) await walk(fb, wsp); } continue; }
+        if (ln === 'txbxContent') { out.push(await textBox(c, wsp || el)); continue; }
+        if (ln === 'blip') { const rid = c.getAttributeNS(WD_R, 'embed') || c.getAttribute('r:embed'); const url = rid && await image(rid); if (url) { const im = document.createElement('img'); bump(); im.src = url; im.alt = ''; const ext = dr.getElementsByTagNameNS('*', 'extent')[0]; if (ext) im.style.width = ptOf(ext.getAttribute('cx')) + 'pt'; out.push(im); } continue; }
+        if (ln === 'imagedata') { const rid = c.getAttributeNS(WD_R, 'id') || c.getAttribute('r:id'); const url = rid && await image(rid); if (url) { const im = document.createElement('img'); bump(); im.src = url; im.alt = ''; const st = (el.getAttribute && el.getAttribute('style')) || '', m = /width:\s*([\d.]+)pt/.exec(st); if (m) im.style.width = Math.min(2000, +m[1]) + 'pt'; out.push(im); } continue; }
+        await walk(c, ln === 'wsp' || ln === 'shape' || ln === 'rect' || ln === 'roundrect' ? c : wsp);
+      }
+    };
+    await walk(dr, null);
+    return out;
+  }
+  async function textBox(tx, shape) {
+    const box = document.createElement('div'); bump(); box.className = 'wtx'; css(box, 'display', 'inline-block'); css(box, 'verticalAlign', 'top'); css(box, 'boxSizing', 'border-box');
+    if (shape) {
+      const sp = shape.localName === 'wsp' ? Array.from(shape.children).find(c => c.localName === 'spPr') : null;
+      if (sp) {
+        const fillEl = Array.from(sp.children).find(c => c.localName === 'solidFill'), fc = fillEl && fillEl.getElementsByTagNameNS('*', 'srgbClr')[0]; if (fc && wdHex(fc.getAttribute('val'))) css(box, 'backgroundColor', '#' + fc.getAttribute('val'));
+        const ln = Array.from(sp.children).find(c => c.localName === 'ln'); if (ln && !Array.from(ln.children).some(c => c.localName === 'noFill')) { const lc = ln.getElementsByTagNameNS('*', 'srgbClr')[0], w = Math.max(0.5, (+ln.getAttribute('w') || 9525) / 12700); css(box, 'border', w + 'pt solid ' + (lc && wdHex(lc.getAttribute('val')) ? '#' + lc.getAttribute('val') : '#000000')); }
+      } else if (shape.getAttribute && shape.getAttribute('fillcolor')) { const f = shape.getAttribute('fillcolor').replace('#', ''); if (wdHex(f)) css(box, 'backgroundColor', '#' + f); const s = (shape.getAttribute('strokecolor') || '').replace('#', ''); css(box, 'border', '1pt solid ' + (wdHex(s) ? '#' + s : '#000000')); }
+    }
+    css(box, 'padding', '2pt 4pt');
+    const kids = await blocks(tx, { tblP: null, tblR: null }); kids.forEach(k => box.append(k)); notes.add('Text boxes are placed in the text flow, not at their exact position.');
+    return box;
+  }
+  async function inline(parent, holder, ctx, pStyleId, tblR) {
+    for (const c of Array.from(parent.children)) {
+      const ln = c.localName;
+      if (ln === 'r') await run(c, holder, ctx, pStyleId, tblR);
+      else if (['hyperlink', 'ins', 'smartTag', 'sdtContent', 'moveTo', 'customXml', 'fldSimple'].includes(ln)) await inline(c, holder, ctx, pStyleId, tblR);
+      else if (ln === 'sdt') { const sc = wdK1(c, 'sdtContent'); if (sc) await inline(sc, holder, ctx, pStyleId, tblR); }
+      else if (ln === 'AlternateContent') { const ch = Array.from(c.children).find(x => x.localName === 'Choice') || Array.from(c.children).find(x => x.localName === 'Fallback'); if (ch) await inline(ch, holder, ctx, pStyleId, tblR); }
+    }
+  }
+  async function run(r, holder, ctx, pStyleId, tblR) {
+    const rp = resolveR(pStyleId, wdA(wdK1(wdK1(r, 'rPr'), 'rStyle'), 'val'), wdParseR(wdK1(r, 'rPr')), tblR); if (rp.vanish) return;
+    let buf = '';
+    const flush = () => { if (buf) { const bn = wdBN.test(buf) && !/[A-Za-z]/.test(buf); holder.el.append(styledSpan(buf, rp, bn)); buf = ''; } };
+    for (const c of Array.from(r.children)) {
+      const ln = c.localName;
+      if (ln === 't') buf += c.textContent; else if (ln === 'tab' || ln === 'ptab') buf += '\t'; else if (ln === 'noBreakHyphen') buf += '‑';
+      else if (ln === 'br' || ln === 'cr') {
+        const t = wdA(c, 'type'); if (t === 'page') { flush(); holder.pageBreak(); } else { flush(); holder.el.append(document.createElement('br')); }
+      }
+      else if (ln === 'sym') { const ch = parseInt(wdA(c, 'char') || '', 16); if (ch) buf += (ch >= 0xF000 ? '•' : String.fromCharCode(ch)); }
+      else if (ln === 'drawing' || ln === 'pict' || ln === 'object' || ln === 'AlternateContent') { flush(); const ns = await drawingNodes(c, ctx); ns.forEach(n => holder.el.append(n)); }
+    }
+    flush();
+  }
+  // ---- paragraphs
+  async function paragraph(p, ctx) {
+    const ppr = wdK1(p, 'pPr'), pStyleId = wdA(wdK1(ppr, 'pStyle'), 'val'), direct = wdParseP(ppr);
+    const pp = resolveP(pStyleId, direct, ctx.tblP), markR = resolveR(pStyleId, null, wdParseR(wdK1(ppr, 'rPr')), ctx.tblR);
+    let lab = null; if (pp.numId && pp.numId !== '0') lab = label(pp.numId, pp.ilvl || 0);
+    if (lab) { const lp = lab.def.p; if (lp.left != null) pp.left = lp.left; if (lp.first != null) pp.first = lp.first; }
+    const nodes = []; const mk = () => mkP(pp, ctx, markR);
+    const holder = { nodes, el: mk(), pageBreak() { nodes.push(holder.el); const d = document.createElement('div'); d.style.breakAfter = 'page'; d.style.height = '0'; nodes.push(d); holder.el = mk(); holder.el.style.breakBefore = 'auto'; } };
+    if (lab) { const lr = wdMerge(markR, lab.def.r), sp = styledSpan(lab.text, lr, false); sp.style.display = 'inline-block'; sp.style.textIndent = '0'; const hg = Math.max(0, -(pp.first || 0)); sp.style.minWidth = (hg || 18) + 'pt'; sp.style.whiteSpace = 'pre'; holder.el.append(sp); }
+    await inline(p, holder, ctx, pStyleId, ctx.tblR);
+    if (!holder.el.textContent.trim() && !holder.el.querySelector('img,.wtx,br')) holder.el.append(document.createTextNode('​'));
+    nodes.push(holder.el); nodes.meta = { sid: pStyleId || '', ctx: !!pp.ctxSp, first: nodes[0], last: holder.el };
+    const sp = wdK1(ppr, 'sectPr'); if (sp && wdA(wdK1(sp, 'type'), 'val') !== 'continuous') { const d = document.createElement('div'); d.style.breakAfter = 'page'; d.style.height = '0'; nodes.push(d); }
+    return nodes;
+  }
+  // ---- tables
+  async function table(tbl, ctx) {
+    const tblPr = wdK1(tbl, 'tblPr'), direct = wdTblPr(tblPr), sid = direct.styleId || defTblId, sch = chain(sid);
+    const tp = wdMerge(...sch.map(s => s.tbl), direct), tableP = wdMerge(...sch.map(s => s.p)), tableR = wdMerge(...sch.map(s => s.r)); const sb = {}; [...sch.map(s => s.tbl.bdr), direct.bdr].forEach(b => { if (b) Object.assign(sb, b); }); const bd = sb;
+    const cond = (t) => { const o = { r: {}, p: {}, tc: [] }; sch.forEach(s => { const c = s.cond[t]; if (c) { Object.assign(o.r, c.r); Object.assign(o.p, c.p); if (c.tc) o.tc.push(c.tc); } }); return o; };
+    const grid = wdK1(tbl, 'tblGrid') ? wdK(wdK1(tbl, 'tblGrid'), 'gridCol').map(g => Math.max(0, (wdN(g, 'w') || 0) / 20)) : [];
+    const rowsX = wdK(tbl, 'tr'), el = document.createElement('table'); bump();
+    const mar = Object.assign({ top: 0, left: 5.4, bottom: 0, right: 5.4 }, tp.mar || {});
+    // first pass: lay cells on the grid
+    const rows = [], owners = []; let maxCol = grid.length;
+    rowsX.forEach((tr, ri) => {
+      const trPr = wdK1(tr, 'trPr'), gb = wdN(wdK1(trPr, 'gridBefore'), 'val') || 0; let col = gb; const cells = [];
+      wdK(tr, 'tc').forEach(tc => {
+        const tcPr = wdK1(tc, 'tcPr'), span = Math.max(1, Math.min(60, wdN(wdK1(tcPr, 'gridSpan'), 'val') || 1)), vm = wdK1(tcPr, 'vMerge'), vmv = vm ? (wdA(vm, 'val') || 'continue') : null;
+        if (vmv === 'continue') { const o = owners[col]; if (o) { o.rowSpan++; o.r1 = ri; } col += span; return; }
+        const cell = { tc, tcPr, c0: col, c1: col + span - 1, r0: ri, r1: ri, rowSpan: 1, span }; cells.push(cell); for (let k = 0; k < span; k++) owners[col + k] = cell; col += span;
+      });
+      maxCol = Math.max(maxCol, col); rows.push({ tr, trPr, cells });
+    });
+    const nCols = Math.max(1, maxCol), look = tp.look || { first: true, last: false, noH: false };
+    if (!grid.length) { const w = Array.from({ length: nCols }, () => 0); rows.forEach(r => r.cells.forEach(c => { const tw = wdN(wdK1(c.tcPr, 'tcW'), 'w'); if (tw && c.span === 1) w[c.c0] = Math.max(w[c.c0], tw / 20); })); w.forEach((x, i) => grid[i] = x || 72); }
+    while (grid.length < nCols) grid.push(grid[grid.length - 1] || 72);
+    const sum = grid.reduce((a, b) => a + b, 0); el.style.tableLayout = 'fixed'; el.style.borderCollapse = 'collapse';
+    if (tp.wType === 'pct' && tp.w) el.style.width = Math.min(100, tp.w / 50) + '%'; else el.style.width = sum + 'pt'; el.style.maxWidth = '100%';
+    if (tp.jc === 'center') { el.style.marginLeft = 'auto'; el.style.marginRight = 'auto'; } else if (tp.jc === 'right' || tp.jc === 'end') el.style.marginLeft = 'auto'; else if (tp.ind) el.style.marginLeft = tp.ind + 'pt';
+    const cg = document.createElement('colgroup'); grid.slice(0, nCols).forEach(w => { const c = document.createElement('col'); c.style.width = Math.max(1, w) + 'pt'; cg.append(c); }); el.append(cg);
+    const thead = document.createElement('thead'), tbody = document.createElement('tbody'); let headDone = false, hdrRows = 0;
+    const nRows = rows.length;
+    for (let ri = 0; ri < nRows; ri++) {
+      const R = rows[ri], trEl = document.createElement('tr'); bump();
+      const isHdr = !headDone && !!wdK1(R.trPr, 'tblHeader'); if (!isHdr) headDone = true;
+      const h0 = wdN(wdK1(R.trPr, 'trHeight'), 'val'); if (h0) trEl.style.height = h0 / 20 + 'pt';
+      if (wdK1(R.trPr, 'cantSplit')) trEl.style.breakInside = 'avoid';
+      const firstRow = look.first && ri === 0, lastRow = look.last && ri === nRows - 1, bandIdx = ri - (look.first ? 1 : 0), band = !look.noH && !firstRow && !lastRow ? (bandIdx % 2 === 0 ? 'band1Horz' : 'band2Horz') : null;
+      for (const C of R.cells) {
+        const td = document.createElement('td'); bump(); if (C.span > 1) td.colSpan = C.span; if (C.rowSpan > 1) td.rowSpan = C.rowSpan;
+        const cs = [cond('wholeTable'), band && cond(band), firstRow && cond('firstRow'), lastRow && cond('lastRow')].filter(Boolean);
+        const cr = wdMerge(...cs.map(x => x.r)), cp = wdMerge(...cs.map(x => x.p));
+        // shading: direct > conditional > table
+        let shd = ''; const tcShd = wdK1(C.tcPr, 'shd'); if (tcShd) shd = wdHex(wdA(tcShd, 'fill')); if (!shd) cs.slice().reverse().some(x => x.tc.some(t => { const s = wdK1(t, 'shd'); const v = s && wdHex(wdA(s, 'fill')); if (v) { shd = v; return true; } return false; })); if (!shd && tp.shd) shd = tp.shd;
+        if (shd) td.style.backgroundColor = shd;
+        // borders
+        const cb = wdBorders(wdK1(C.tcPr, 'tcBorders')), last = C.r1 >= nRows - 1, lastC = C.c1 >= nCols - 1, cbs = {};
+        cs.forEach(x => x.tc.forEach(t => Object.assign(cbs, wdBorders(wdK1(t, 'tcBorders')))));
+        const pick = (side, tb) => cb[side] !== undefined ? cb[side] : cbs[side] !== undefined ? cbs[side] : tb;
+        const sides = { top: pick('top', C.r0 === 0 ? bd.top : bd.insideH), bottom: pick('bottom', last ? bd.bottom : bd.insideH), left: pick('left', C.c0 === 0 ? bd.left : bd.insideV), right: pick('right', lastC ? bd.right : bd.insideV) };
+        for (const s in sides) if (sides[s]) td.style['border' + s[0].toUpperCase() + s.slice(1)] = sides[s].css;
+        // margins, alignment
+        const cm = wdK1(C.tcPr, 'tcMar'), m = Object.assign({}, mar); if (cm) for (const s of ['top', 'left', 'bottom', 'right', 'start', 'end']) { const e = wdK1(cm, s); if (e) m[s === 'start' ? 'left' : s === 'end' ? 'right' : s] = (wdN(e, 'w') || 0) / 20; }
+        td.style.padding = [m.top, m.right, m.bottom, m.left].map(x => x + 'pt').join(' ');
+        const va = wdA(wdK1(C.tcPr, 'vAlign'), 'val'); td.style.verticalAlign = va === 'center' ? 'middle' : va === 'bottom' ? 'bottom' : 'top';
+        const kids = await blocks(C.tc, { tblP: wdMerge(ctx.tblP, tableP, cp), tblR: wdMerge(ctx.tblR, tableR, cr) }); kids.forEach(k => td.append(k)); if (!td.childNodes.length) td.append(document.createTextNode('​'));
+        trEl.append(td);
+      }
+      if (isHdr) { thead.append(trEl); hdrRows++; } else tbody.append(trEl);
+    }
+    if (hdrRows) el.append(thead); el.append(tbody);
+    return el;
+  }
+  async function blocks(parent, ctx) {
+    const out = []; let prev = null;
+    for (const c of Array.from(parent.children)) {
+      const ln = c.localName;
+      if (ln === 'p') { const ns = await paragraph(c, ctx), mt = ns.meta; if (mt && mt.ctx && prev && prev.ctx && prev.sid === mt.sid) { prev.last.style.marginBottom = '0'; mt.first.style.marginTop = '0'; } prev = mt && ns.length === 1 ? mt : null; ns.forEach(n => out.push(n)); }
+      else if (ln === 'tbl') { prev = null; out.push(await table(c, ctx)); const sp = document.createElement('div'); sp.style.height = '0'; out.push(sp); }
+      else if (ln === 'sdt') { const sc = wdK1(c, 'sdtContent'); if (sc) (await blocks(sc, ctx)).forEach(n => out.push(n)); }
+      else if (['customXml', 'ins', 'moveTo', 'smartTag'].includes(ln)) (await blocks(c, ctx)).forEach(n => out.push(n));
+    }
+    return out;
+  }
+  // ---- page setup, header, footer
+  const sect = wdK1(body, 'sectPr'), pg = { w: 595.3, h: 841.9, mt: 72, mb: 72, ml: 72, mr: 72 };
+  if (sect) {
+    const sz = wdK1(sect, 'pgSz'), mg = wdK1(sect, 'pgMar'); if (sz) { let w = (wdN(sz, 'w') || 11906) / 20, hh = (wdN(sz, 'h') || 16838) / 20; if (wdA(sz, 'orient') === 'landscape' && w < hh) [w, hh] = [hh, w]; pg.w = w; pg.h = hh; }
+    if (mg) { pg.mt = Math.max(0, (wdN(mg, 'top') ?? 1440) / 20); pg.mb = Math.max(0, (wdN(mg, 'bottom') ?? 1440) / 20); pg.ml = Math.max(0, (wdN(mg, 'left') ?? 1440) / 20); pg.mr = Math.max(0, (wdN(mg, 'right') ?? 1440) / 20); }
+  }
+  const root = document.createElement('div'); root.className = 'wdoc';
+  const partDom = async (typeName) => {
+    if (!sect) return null; const ref = wdK(sect, typeName).find(r => (wdA(r, 'type') || 'default') === 'default'); if (!ref) return null;
+    const rid = ref.getAttributeNS(WD_R, 'id') || ref.getAttribute('r:id'), rel = rels.get(rid); if (!rel) return null;
+    const d = await parse('word/' + rel.t.replace(/^\/?word\//, '')); return d ? d.documentElement : null;
+  };
+  const hdr = await partDom('headerReference');
+  if (hdr) { const k = await blocks(hdr, { tblP: null, tblR: null }); if (k.some(n => (n.textContent || '').replace(/​/g, '').trim() || (n.querySelector && n.querySelector('img')))) { const d = document.createElement('div'); d.className = 'whdr'; k.forEach(n => d.append(n)); root.append(d); notes.add('The page header is shown once at the top (not repeated on every page).'); } }
+  (await blocks(body, { tblP: null, tblR: null })).forEach(n => root.append(n));
+  const ftr = await partDom('footerReference');
+  if (ftr) { const k = await blocks(ftr, { tblP: null, tblR: null }); if (k.some(n => (n.textContent || '').replace(/​/g, '').trim() || (n.querySelector && n.querySelector('img')))) { const d = document.createElement('div'); d.className = 'wftr'; k.forEach(n => d.append(n)); root.append(d); notes.add('The page footer is shown once at the end (not repeated on every page).'); } }
+  return { root, page: pg };
+}
+
+/* =====================================================================
    4x. DELIVERY CHALLAN  (accessories list or packing list with weights; save, load, print, create PDF)
    ===================================================================== */
 const DC_TPL = {
@@ -6198,10 +6551,11 @@ const DC_TPL = {
   packing: { name: 'Format 2 · Packing list (Marks, Kinds, Description, Weight)', short: 'Format 2', sub: 'Packing list: Marks, Kinds, Description, Weight + total', hd: ['Marks & Nos.', 'No. & Kinds of Goods', 'Description', 'WEIGHT IN K.G.'], gt: 'Description of the Goods:', gc: true, rl: 'Reference:' },
   simple: { name: 'Format 3 · Standard (Sl., Description, Unit, Qty, Remarks)', short: 'Format 3', sub: 'Standard: grid table with Unit, Qty, Remarks and 3 signature places', hd: ['Sl.', 'Description', 'Unit', 'Qty', 'Remarks'], gt: '', gc: false, rl: 'Reference:' }
 };
+const DC_FONTS = { helv: ['Arial style (Helvetica)', null], times: ['Times New Roman style (serif)', null], cour: ['Courier (typewriter)', null], verdana: ['Verdana (like your sample; text becomes a picture)', 'Verdana'], tahoma: ['Tahoma (text becomes a picture)', 'Tahoma'], calibri: ['Calibri (text becomes a picture)', 'Calibri'] };
 const DC_SET0 = { paper: 'a4', mt: 43.2, mr: 18, mb: 14, ml: 18, fs: 10 };
 function dcCleanSet(o) {
   o = o && typeof o === 'object' ? o : {}; const b = DC_SET0;
-  return { paper: o.paper === 'letter' ? 'letter' : 'a4', mt: invClampN(o.mt, 0, 80, b.mt), mb: invClampN(o.mb, 5, 80, b.mb), ml: invClampN(o.ml, 5, 60, b.ml), mr: invClampN(o.mr, 5, 60, b.mr), fs: invClampN(o.fs, 7, 14, b.fs), rs: invClampN(o.rs, 0.4, 3, 1) };
+  return { paper: o.paper === 'letter' ? 'letter' : 'a4', mt: invClampN(o.mt, 0, 80, b.mt), mb: invClampN(o.mb, 5, 80, b.mb), ml: invClampN(o.ml, 5, 60, b.ml), mr: invClampN(o.mr, 5, 60, b.mr), fs: invClampN(o.fs, 7, 14, b.fs), rs: invClampN(o.rs, 0.4, 3, 1), ff: DC_FONTS[o.ff] ? o.ff : 'helv', bd: o.bd === true, hs: invClampN(o.hs, 8, 40, 17) };
 }
 const DC_BS = { blue: ['Blue box with shadow (like your sample)', '#d6ecfb', '#5d98e0', true], gray: ['Grey box', '#efefef', '#666666', false], green: ['Green box', '#e0f4e0', '#3c9a68', true], plain: ['Plain frame (no colour)', null, '#111111', false], none: ['Text only (no box)', null, null, false] };
 const dcPadRows = rows => { while (rows.length < 6) rows.push({ m: '', d: '', q: '', w: '' }); return rows; };
@@ -6245,23 +6599,26 @@ function dcExample(tpl) {
 async function dcBuildPdf(dc, set) {
   await loadLib('pdflib');
   const { PDFDocument, StandardFonts, rgb } = PDFLib, doc = await PDFDocument.create();
-  const F = { n: await doc.embedFont(StandardFonts.Helvetica), b: await doc.embedFont(StandardFonts.HelveticaBold), i: await doc.embedFont(StandardFonts.HelveticaOblique), bi: await doc.embedFont(StandardFonts.HelveticaBoldOblique) };
+  const fam0 = set.ff === 'times' ? ['TimesRoman', 'TimesRomanBold', 'TimesRomanItalic', 'TimesRomanBoldItalic'] : set.ff === 'cour' ? ['Courier', 'CourierBold', 'CourierOblique', 'CourierBoldOblique'] : ['Helvetica', 'HelveticaBold', 'HelveticaOblique', 'HelveticaBoldOblique'];
+  const F = { n: await doc.embedFont(StandardFonts[fam0[0]]), b: await doc.embedFont(StandardFonts[fam0[1]]), i: await doc.embedFont(StandardFonts[fam0[2]]), bi: await doc.embedFont(StandardFonts[fam0[3]]) };
+  const cvFam = DC_FONTS[set.ff][1], FAM = cvFam ? '"' + cvFam + '",' + MARK_FONT : MARK_FONT, S2 = st => set.bd ? ({ n: 'b', i: 'bi' }[st] || st) : st;
   const MM = 72 / 25.4, [pw, ph] = INV_PAPER[set.paper], W = pw * MM, H = ph * MM, ml = set.ml * MM, mr = set.mr * MM, mt = set.mt * MM, mb = set.mb * MM, cw = W - ml - mr, fs = set.fs, lh = fs * 1.4, PAD = 6;
   const hex = c => { const n = parseInt(c.slice(1), 16); return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
   const INK = '#111111', mc = document.createElement('canvas').getContext('2d'), ascii = t => /^[\x20-\x7E]*$/.test(t);
-  const meas = (t, sz, st) => { if (ascii(t)) return F[st].widthOfTextAtSize(t, sz); mc.font = (st.includes('i') ? 'italic ' : '') + (st.includes('b') ? '700 ' : '400 ') + sz * 4 + 'px ' + MARK_FONT; return mc.measureText(t).width / 4; };
+  const asc = t => !cvFam && ascii(t);
+  const meas = (t, sz, st) => { st = S2(st); if (asc(t)) return F[st].widthOfTextAtSize(t, sz); mc.font = (st.includes('i') ? 'italic ' : '') + (st.includes('b') ? '700 ' : '400 ') + sz * 4 + 'px ' + FAM; return mc.measureText(t).width / 4; };
   const cache = new Map();
   const txtImg = async (t, sz, css, st) => {
-    const c = h('canvas'), cx = c.getContext('2d'), px = sz * 3, fnt = (st.includes('i') ? 'italic ' : '') + (st.includes('b') ? '700 ' : '400 ') + px + 'px ' + MARK_FONT; cx.font = fnt;
+    const c = h('canvas'), cx = c.getContext('2d'), px = sz * 3, fnt = (st.includes('i') ? 'italic ' : '') + (st.includes('b') ? '700 ' : '400 ') + px + 'px ' + FAM; cx.font = fnt;
     c.width = Math.min(8000, Math.ceil(cx.measureText(t).width) + 6); c.height = Math.ceil(px * 1.35) + 2; cx.font = fnt; cx.fillStyle = css; cx.textBaseline = 'alphabetic'; cx.fillText(t, 1, Math.round(px * 1.05));
     const blob = await new Promise(res => c.toBlob(res, 'image/png')), o = { bytes: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height }; c.width = c.height = 0; return o;
   };
   let page, y; const pages = [];
   const newPage = () => { page = doc.addPage([W, H]); pages.push(page); y = H - (pages.length === 1 ? mt : Math.min(mt, 15 * MM)); };
   const put = async (t, x, base, sz, st, align, col) => {
-    t = String(t == null ? '' : t); if (!t) return;
+    t = String(t == null ? '' : t); if (!t) return; st = S2(st);
     const w = meas(t, sz, st), xx = align === 'r' ? x - w : align === 'c' ? x - w / 2 : x;
-    if (ascii(t)) page.drawText(t, { x: xx, y: base, size: sz, font: F[st], color: hex(col || INK) });
+    if (asc(t)) page.drawText(t, { x: xx, y: base, size: sz, font: F[st], color: hex(col || INK) });
     else {
       const k = t + '|' + sz + '|' + st + '|' + (col || ''); let im = cache.get(k);
       if (!im) { const r = await txtImg(t, sz, col || INK, st); im = { img: await doc.embedPng(r.bytes), w: r.w / 3, h: r.h / 3 }; cache.set(k, im); }
@@ -6291,7 +6648,7 @@ async function dcBuildPdf(dc, set) {
   const simple = dc.tpl === 'simple';
   if (simple && dc.title.trim()) { const t = dc.title.trim().toUpperCase(), sz = fs + 8; await put(t, ml + cw / 2, y - sz, sz, 'b', 'c'); y -= sz * 1.5; page.drawLine({ start: { x: ml, y }, end: { x: ml + cw, y }, thickness: 2, color: hex('#111111') }); y -= 12; }
   { const t = dc.title.trim(), bs = DC_BS[dc.bs] || DC_BS.blue; if (t && !simple) {
-    const sz = fs + 7, boxed = !!bs[2], w = meas(t, sz, 'b') + (boxed ? 34 : 0), hh = boxed ? sz * 1.6 + 10 : sz * 1.4, x0 = ml + cw - w;
+    const sz = set.hs, boxed = !!bs[2], w = meas(t, sz, 'b') + (boxed ? 34 : 0), hh = boxed ? sz * 1.6 + 10 : sz * 1.4, x0 = ml + cw - w;
     if (boxed) {
       if (bs[3]) page.drawRectangle({ x: x0 + 2.5, y: y - hh - 2.5, width: w, height: hh, color: hex('#9aa5b5') });
       page.drawRectangle({ x: x0, y: y - hh, width: w, height: hh, borderColor: hex(bs[2]), borderWidth: 3, color: bs[1] ? hex(bs[1]) : undefined });
@@ -6522,10 +6879,11 @@ function toolChallan() {
   function doSettings() {
     const num = (k, lo, hi) => h('input', { type: 'number', className: 'fi', min: lo, max: hi, step: 1, value: set[k], inputMode: 'decimal' });
     const paperS = h('select', { className: 'fi' }, h('option', { value: 'a4', textContent: 'A4 (210 × 297 mm)' }), h('option', { value: 'letter', textContent: 'Letter (8.5 × 11 in)' })); paperS.value = set.paper;
+    const ffS = h('select', { className: 'fi' }, ...Object.entries(DC_FONTS).map(([k, v]) => h('option', { value: k, textContent: v[0] }))); ffS.value = set.ff; const bdC = h('input', { type: 'checkbox' }); bdC.checked = set.bd; const hsS = num('hs', 8, 40);
     const mt = num('mt', 0, 80), mb = num('mb', 5, 80), ml = num('ml', 5, 60), mr = num('mr', 5, 60), fsS = num('fs', 7, 14), rsS = num('rs', 0.4, 3); rsS.step = 0.1;
     const okB = h('button', { className: 'btn-primary', type: 'button', textContent: 'Apply' }), rs = h('button', { className: 'btn-block', type: 'button', textContent: 'Back to the standard settings' }), cb = h('button', { className: 'btn-block', type: 'button', textContent: 'Cancel' });
-    const d = invMiniDialog('⚙ Challan settings', frow('Paper', paperS), h('div', { className: 'dlg-sub', textContent: 'Margins (mm). Top = empty space above “Delivery Challan” on the first page (43.2 mm = 1.7 inch, for the printed letterhead). Later pages use a smaller top space.' }), h('div', { className: 'invG2' }, frow('Top', mt), frow('Bottom', mb), frow('Left', ml), frow('Right', mr)), frow('Text size', fsS), frow('Table row spacing (1 = like your sample, bigger = more space)', rsS), okB, rs, cb);
-    okB.onclick = () => { set = dcCleanSet({ paper: paperS.value, mt: mt.value, mb: mb.value, ml: ml.value, mr: mr.value, fs: fsS.value, rs: rsS.value }); Store.set('dcSet', Object.assign({}, set, { v2: 1 })); d.close(); toast('Settings saved'); };
+    const d = invMiniDialog('⚙ Challan settings', frow('Paper', paperS), h('div', { className: 'dlg-sub', textContent: 'Margins (mm). Top = empty space above “Delivery Challan” on the first page (43.2 mm = 1.7 inch, for the printed letterhead). Later pages use a smaller top space.' }), h('div', { className: 'invG2' }, frow('Top', mt), frow('Bottom', mb), frow('Left', ml), frow('Right', mr)), frow('Font', ffS), frow('Text size', fsS), frow('Heading size (top right)', hsS), h('label', { className: 'dcChk' }, bdC, h('span', { textContent: 'Make all text bold' })), h('div', { className: 'tool-hint', textContent: 'Verdana, Tahoma and Calibri come from your own device (if it has them). Their text is saved as a picture, so it cannot be selected or searched.' }), frow('Table row spacing (1 = like your sample, bigger = more space)', rsS), okB, rs, cb);
+    okB.onclick = () => { set = dcCleanSet({ paper: paperS.value, mt: mt.value, mb: mb.value, ml: ml.value, mr: mr.value, fs: fsS.value, rs: rsS.value, ff: ffS.value, bd: bdC.checked, hs: hsS.value }); Store.set('dcSet', Object.assign({}, set, { v2: 1 })); d.close(); toast('Settings saved'); };
     rs.onclick = () => { set = dcCleanSet({}); Store.set('dcSet', Object.assign({}, set, { v2: 1 })); d.close(); toast('Standard settings'); }; cb.onclick = d.close;
   }
   const doPrint = async () => { const bytes = await exportPdf(); if (!bytes) return; rememberCust(); try { await invPrintBytes(bytes, set); } catch (e) { console.error(e); showLoading(false); toast('Print preparation failed'); } };

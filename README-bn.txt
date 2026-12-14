@@ -172,3 +172,9 @@ Page numbers: toolbar-e 🔢 button ar Tools-e "Page numbers". Jaygа (6ta: upor
 [v31] Challan: "Kindly acknowledge" now starts at the same left edge as "Received by"; heading badge colour lighter.
 
 [v32] Challan: 1.7 inch (43.2 mm) empty space above the heading on the first page.
+
+[v33] Challan Settings: Font (Arial/Times/Courier/Verdana/Tahoma/Calibri), heading size, bold all text.
+
+[v34] PDF -> Word reads picture-only pages with OCR automatically; Images -> PDF has "convert to Word" button.
+
+[v35] Word -> PDF: own .docx reader keeps tables (borders, shading, widths, merged cells, nested), fonts, colours, lists, pictures, text boxes, page size. mammoth kept as fallback.
