@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-TXzQW2o1p7x6yWSl0CY1ddtlgkvLksnyHj1QCJyQG58=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-IBD3rOG/cGConPFJSnX5TAgS/2eNrS53SW0W1b9ETx4=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1589,7 +1589,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v38 · 16 Dec 2026';
+const APP_VERSION = 'v39 · 16 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1861,7 +1861,7 @@ function toolPdf2Word() {
   toolTitle.textContent = 'PDF → Word';
   const range = h('input', { type: 'text', placeholder: 'All pages, or e.g. 1-3,5' });
   const mode = h('select', {}, opt('smart', 'Keep tables and text layout (recommended)'), opt('plain', 'Plain text only, no tables'));
-  const layoutSel = h('select', {}, opt('page', 'Same pages as the PDF: one Word page for each PDF page (recommended)'), opt('flow', 'Free text flow: easier to edit, page count may change'));
+  const layoutSel = h('select', {}, opt('page', 'Same pages as the PDF: one Word page for each PDF page (recommended)'), opt('frames', 'Exact positions: every text stays exactly where it is (best for labels, forms, columns)'), opt('flow', 'Free text flow: easier to edit, page count may change'));
   const autoOcr = h('input', { type: 'checkbox' }); autoOcr.checked = true;
   const ocrRow = h('label', { className: 'dcChk' }, autoOcr, h('span', { textContent: 'If a page is only a picture (scan or photo), read its text automatically (OCR)' }));
   const ocrLang = h('select', {}, opt('eng', 'English only'), opt('ben+eng', 'Bengali + English'), opt('ben', 'Bengali only')), ocrQ = h('select', {}, opt('best', 'High accuracy (larger first download)'), opt('fast', 'Standard (smaller download)'));
@@ -1907,11 +1907,32 @@ function toolPdf2Word() {
     showLoading(true, 'Creating the Word file…'); await loadLib('docx');
     const D = window.docx, { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle } = D;
     const hs = v => Math.min(144, Math.max(6, Math.round(v * 2)));                       // half-points
-    const hasBn = t => /[ঀ-৿]/.test(t), exactMode = layoutSel.value === 'page', AT = (D.HeightRule && D.HeightRule.AT_LEAST) || 'atLeast';
+    const hasBn = t => /[ঀ-৿]/.test(t), exactMode = layoutSel.value !== 'flow', AT = (D.HeightRule && D.HeightRule.AT_LEAST) || 'atLeast';
     const fontProps = (f, bold) => f ? { font: { ascii: f.name, hAnsi: f.name, cs: 'Nirmala UI', eastAsia: f.name }, bold: !!(f.bold || bold), italics: !!f.italic } : { bold: !!bold };
     const mkRuns = (b, mono) => (b.runs && b.runs.length ? b.runs : [{ text: b.text, fs: b.fs, font: null }]).map(r => new TextRun({ text: r.text, size: hs(r.fs || b.fs), ...fontProps(r.font, b.head && !r.font), ...(mono ? {} : {}) }));
     const sections = pages.map(pgx => {
-      const W = Math.round(pgx.w * 20), Hh = Math.round(pgx.h * 20), kids = [], exact = exactMode && !pgx.scanned && pgx.blocks.length;
+      const W = Math.round(pgx.w * 20), Hh = Math.round(pgx.h * 20), kids = [];
+      const lhOf = b => (b.fs || 11) * (hasBn(b.text || (b.rows ? b.rows.flat().join('') : '')) ? 1.5 : 1.2);
+      const labelLike = () => {                       // side-by-side texts, many small tables, overlapping blocks: normal text flow cannot keep these on the page
+        const bl = pgx.blocks, tb = bl.filter(b => b.type === 'table'); let pb = null;
+        for (const b of bl) { const lh = lhOf(b), top = b.y0 - 0.78 * lh; if (pb != null && top < pb - 0.35 * lh) return true; pb = b.type === 'table' ? b.y1 + 0.3 * lh : b.y0 + (b.nl - 1) * lh + 0.3 * lh; }
+        if (tb.length >= 3 && bl.length - tb.length <= tb.length) return true;       // a page made mostly of many small tables = labels / cards
+        if (tb.length >= 3 && tb.filter(t => t.right - t.left < pgx.w * 0.6).length >= 3) return true;
+        return tb.some(t => t.colX.length >= 4 && t.right - t.left < pgx.w * 0.45);
+      };
+      const useFrames = layoutSel.value !== 'flow' && !pgx.scanned && pgx.blocks.length && (layoutSel.value === 'frames' || labelLike());
+      if (useFrames) {                                // every piece of text is a frame fixed on the page: nothing can push a new page
+        const FA = D.FrameAnchorType || { PAGE: 'page' };
+        pgx.blocks.forEach(b => (b.lines || []).forEach(l => l.cells.forEach(c => {
+          const lh = Math.round(l.fs * (hasBn(c.str) ? 1.5 : 1.2) * 20), x = Math.max(0, Math.round(c.x * 20)), y = Math.max(0, Math.round((l.y - 0.78 * lh / 20) * 20));
+          const width = Math.max(500, Math.round(Math.min(c.w * 1.3 + 14, pgx.w - c.x - 1) * 20));
+          kids.push(new Paragraph({ frame: { type: 'absolute', position: { x, y }, width, height: lh, anchor: { horizontal: FA.PAGE, vertical: FA.PAGE }, rule: 'exact' }, spacing: { before: 0, after: 0, line: lh, lineRule: 'exact' },
+            children: c.runs.map(r => new TextRun({ text: r.text, size: hs(r.fs || l.fs), ...fontProps(r.font, false) })) }));
+        })));
+        kids.push(new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: [new TextRun({ text: '', size: 2 })] }));
+        pgx.framed = true; return { properties: { page: { size: { width: W, height: Hh }, margin: { top: 200, bottom: 200, left: 200, right: 200 } } }, children: kids };
+      }
+      const exact = exactMode && !pgx.scanned && pgx.blocks.length;
       let ML = Math.min(1134, Math.round(W * 0.08)), MR = ML, MT = ML, MB = ML;
       const LH = b => Math.round((b.fs || 11) * (hasBn(b.text || (b.rows ? b.rows.flat().join('') : '')) ? 1.5 : 1.2) * 20);   // exact line height in twips
       if (exact) {                                    // margins = where the text really starts and ends, so wrapping and page count stay as in the PDF
@@ -1945,6 +1966,8 @@ function toolPdf2Word() {
       if (!kids.length) kids.push(new Paragraph({ children: [] }));
       return { properties: { page: { size: { width: W, height: Hh }, margin: { top: MT, bottom: MB, left: ML, right: MR } } }, children: kids };
     });
+    const framedN = pages.filter(x => x.framed).length;
+    if (framedN) rep.push(framedN + ' page(s) (labels, columns, side-by-side text) use exact positions so the page count stays the same. Lines and boxes of the PDF are not copied.');
     let blob;
     try { blob = await Packer.toBlob(new Document({ creator: 'PDF Reader', title: baseName(), styles: { default: { document: { run: { font: 'Arial', size: 22 }, paragraph: { spacing: { line: 240, before: 0, after: 0 } } } } }, sections })); }
     catch (e) {                                        // layout could not be built: fall back to plain paragraphs so the person still gets a Word file
@@ -5225,6 +5248,10 @@ const csvCell = v => { let t = String(v).replace(/[\u0000-\u0008\u000B\u000C\u00
 
 
 /* ---------- text + tables for the Word export: finds table blocks and ordinary paragraphs on a page ---------- */
+function pushRun(runs, it, sep) {                      // add a piece of text to a list of runs (same font and size are joined)
+  const k = it.font ? it.font.name + (it.font.bold ? 'b' : '') + (it.font.italic ? 'i' : '') + '|' + Math.round(it.fs * 2) : '|' + Math.round(it.fs * 2), r = runs[runs.length - 1];
+  if (r && r.k === k) r.text += sep + it.str; else { if (r) r.text += sep; runs.push({ k, text: it.str, font: it.font, fs: it.fs }); }
+}
 function domFont(items) {                              // the font used for most of the letters
   const t = new Map(); for (const it of items) if (it.font) { const k = JSON.stringify(it.font); t.set(k, (t.get(k) || 0) + it.str.length); }
   let b = null, bn = -1; for (const [k, v] of t) if (v > bn) { bn = v; b = k; } return b ? JSON.parse(b) : null;
@@ -5245,7 +5272,7 @@ function itemsToBlocks(items, scanned) {
     l.items.sort((a, b) => a.x - b.x); l.cells = [];
     for (const it of l.items) {
       const c = l.cells[l.cells.length - 1], gap = c ? it.x - (c.x + c.w) : 0;
-      if (c && gap < 0.9 * l.fs) { c.str += (gap > 0.15 * l.fs ? ' ' : '') + it.str; c.w = it.x + it.w - c.x; } else l.cells.push({ x: it.x, w: it.w, str: it.str });
+      if (c && gap < 0.9 * l.fs) { c.str += (gap > 0.15 * l.fs ? ' ' : '') + it.str; c.w = it.x + it.w - c.x; pushRun(c.runs, it, gap > 0.15 * l.fs ? ' ' : ''); } else { const nc = { x: it.x, w: it.w, str: it.str, runs: [] }; pushRun(nc.runs, it, ''); l.cells.push(nc); }
     }
     l.left = l.items[0].x; l.right = Math.max(...l.items.map(i => i.x + i.w)); l.text = l.cells.map(c => c.str).join(' ');
     l.runs = []; let pv = null;                       // pieces with their own font and size (bold word in the middle of a line, etc.)
@@ -5266,7 +5293,7 @@ function itemsToBlocks(items, scanned) {
         const part = lines.slice(i, j), grid = itemsToGrid(part.flatMap(x => x.items), true), n = grid.colX.length;
         grid.forEach(r => { while (r.length < n) r.push(''); });
         const right = Math.max(...part.map(x => x.right));
-        blocks.push({ type: 'table', rows: grid, colX: grid.colX, left: Math.min(...part.map(x => x.left)), right, fs: med, y0: part[0].y, y1: part[part.length - 1].y, font: domFont(part.flatMap(x => x.items)) });
+        blocks.push({ type: 'table', rows: grid, colX: grid.colX, left: Math.min(...part.map(x => x.left)), right, fs: med, y0: part[0].y, y1: part[part.length - 1].y, font: domFont(part.flatMap(x => x.items)), lines: part });
         i = j; continue;
       }
     }
@@ -5274,13 +5301,13 @@ function itemsToBlocks(items, scanned) {
   }
   const out = [];                                     // 4. lines -> paragraphs (join wrapped lines of one paragraph)
   let cur = null;
-  const flush = () => { if (cur) { out.push({ type: 'p', text: cur.text.trim(), runs: cur.runs, fs: cur.fs, head: cur.fs >= 1.25 * med, x0: cur.left, x1: cur.right, y0: cur.y0, y1: cur.y, nl: cur.nl }); cur = null; } };
+  const flush = () => { if (cur) { out.push({ type: 'p', text: cur.text.trim(), runs: cur.runs, fs: cur.fs, head: cur.fs >= 1.25 * med, x0: cur.left, x1: cur.right, y0: cur.y0, y1: cur.y, nl: cur.nl, lines: cur.lines }); cur = null; } };
   const lens = lines.map(l => l.right), pageRight = lens.sort((a, b) => a - b)[Math.floor(lens.length * 0.85)] || 0;
   for (const b of blocks) {
     if (b.type === 'table') { flush(); out.push(b); continue; }
     const l = b.l, head = l.fs >= 1.25 * med;
-    if (!scanned && cur && !cur.head && !head && Math.abs(l.fs - cur.fs) < 0.2 * med && l.y - cur.y < 1.55 * l.fs && cur.right >= pageRight - 4 * med && Math.abs(l.left - cur.left) < 3 * med) { cur.text += ' ' + l.text; cur.y = l.y; cur.right = Math.max(cur.right, l.right); cur.nl++; const lr = cur.runs[cur.runs.length - 1]; if (lr) lr.text += ' '; cur.runs = cur.runs.concat(l.runs.map(r => ({ ...r }))); }
-    else { flush(); cur = { text: l.text, fs: l.fs, y: l.y, y0: l.y, nl: 1, left: l.left, right: l.right, head, runs: l.runs.map(r => ({ ...r })) }; }
+    if (!scanned && cur && !cur.head && !head && Math.abs(l.fs - cur.fs) < 0.2 * med && l.y - cur.y < 1.55 * l.fs && cur.right >= pageRight - 4 * med && Math.abs(l.left - cur.left) < 3 * med) { cur.text += ' ' + l.text; cur.y = l.y; cur.right = Math.max(cur.right, l.right); cur.nl++; cur.lines.push(l); const lr = cur.runs[cur.runs.length - 1]; if (lr) lr.text += ' '; cur.runs = cur.runs.concat(l.runs.map(r => ({ ...r }))); }
+    else { flush(); cur = { text: l.text, fs: l.fs, y: l.y, y0: l.y, nl: 1, left: l.left, right: l.right, head, lines: [l], runs: l.runs.map(r => ({ ...r })) }; }
     if (head) flush();
   }
   flush();
