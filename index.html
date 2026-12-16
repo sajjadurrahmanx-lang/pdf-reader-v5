@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-b5F88uR9oGkruvErdb2SVkPSooamISba787q2y5uP/k=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-TXzQW2o1p7x6yWSl0CY1ddtlgkvLksnyHj1QCJyQG58=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -564,6 +564,13 @@ body.editing .page{cursor:text}
 .pnGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1;min-width:230px}
 .pnPos{min-height:44px;border:2px solid var(--border);background:var(--panel);color:var(--text,inherit);border-radius:12px;font-size:12.5px;font-weight:600;cursor:pointer;padding:4px}
 .pnPos.on{border-color:#6d4aff;background:#efeaff;color:#4a3fd0}
+.pnStageWrap{display:flex;justify-content:center;margin:8px 0}
+.pnStage{position:relative;display:inline-block;line-height:0;box-shadow:0 3px 14px rgba(40,30,100,.3);background:#fff;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.pnStage canvas{display:block}
+.pnTag{position:absolute;transform:translate(-50%,-50%);line-height:1;white-space:nowrap;font-family:Helvetica,Arial,sans-serif;outline:2px dashed #6d4aff;outline-offset:3px;cursor:move;padding:0;background:rgba(255,255,255,.35)}
+.pnTag:focus-visible{outline-style:solid}
+.pnNav{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.pnNb{min-width:48px;min-height:44px;border:2px solid var(--border);border-radius:12px;background:var(--panel);color:inherit;font-size:18px;cursor:pointer}
 .pnPrev{position:relative;width:96px;height:128px;background:#fff;border:1px solid #cfcfe0;border-radius:6px;box-shadow:0 3px 10px rgba(40,30,100,.2);flex:none;
   background-image:repeating-linear-gradient(#fff 0 10px,#e9e9f2 10px 12px);background-size:70% 80%;background-repeat:no-repeat;background-position:center}
 .pnLab{position:absolute;font-size:10px;white-space:nowrap;background:#fff;padding:0 2px}
@@ -1582,7 +1589,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v36 · 14 Dec 2026';
+const APP_VERSION = 'v38 · 16 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1603,7 +1610,7 @@ function toolHome() {
     ['📑', 'Word (.docx) → PDF', 'Convert a Word file, then save it as PDF', toolWord2Pdf, false],
     ['📊', 'Excel / CSV → PDF', 'Convert a spreadsheet (.xlsx or .csv), wide sheets fit the page', toolExcel, false],
     ['📃', 'Text file (.txt) → PDF', 'Convert a plain text file, Bengali supported', toolTxt, false],
-    ['📐', 'Straighten crooked / bent scans', 'Fix tilted or wavy lines, e.g. a photographed receipt (PDF or picture)', toolStraighten, false],
+    ['📐', 'Scan clean-up & straighten', 'Photo of a receipt or page → cropped, flat, white and clear (also fixes tilted / wavy lines)', toolStraighten, false, 'straighten scan crop whiten clean receipt deskew flatten wps সোজা স্ক্যান'],
     ['📉', 'Compress PDF', 'Make the file smaller for email or WhatsApp', toolCompress, true],
     ['🔐', 'Protect with password', 'Lock the PDF with strong AES-256 encryption', toolProtect, true],
     ['🔓', 'Unlock (remove password)', 'Make a copy that needs no password', toolUnlock, true],
@@ -1656,7 +1663,7 @@ function toolImg2Pdf() {
   const pageSel = h('select', {}, opt('a4', 'A4'), opt('letter', 'Letter'), opt('fit', 'Same size as the image'));
   const marginSel = h('select', {}, opt('0', 'None'), opt('18', 'Small'), opt('36', 'Normal'));
   marginSel.value = '18';
-  const strChk = h('select', {}, opt('0', 'Off'), opt('bent', 'Automatic: fix tilt and bent lines (recommended)'), opt('tilt', 'Fix tilt only')); strChk.value = 'bent';
+  const strChk = h('select', {}, opt('0', 'Off'), opt('bent', 'Automatic: fix tilt and bent lines (recommended)'), opt('tilt', 'Fix tilt only'), opt('scan', 'Scan clean-up: cut out the paper, flatten, whiten (photos of receipts / pages)'), opt('scanc', 'Scan clean-up, keep colours'), opt('scanb', 'Scan clean-up, black & white')); strChk.value = 'bent';
   const strRow = frow('Straighten', strChk);
 
   const draw = () => {
@@ -1720,16 +1727,17 @@ async function imagesToPdf(files, pageSize, margin, straighten, report) {
       if (bmp.close) bmp.close();
       let outC = c;
       if (straighten) { const r = straightenCanvas(c, straighten); if (r.changed) { outC = r.canvas; report && report.push(safeFileName(files[i].name) + ': ' + straightenNote(r)); } }
+      const cw2 = outC.width, ch2 = outC.height;
       const blob = await new Promise(r => outC.toBlob(r, 'image/jpeg', 0.92));
       if (outC !== c) outC.width = outC.height = 0;
       c.width = c.height = 0;
       if (!blob) throw new Error('Could not process image: ' + safeFileName(files[i].name));
       const img = await doc.embedJpg(new Uint8Array(await blob.arrayBuffer()));
       let pw, ph;
-      if (pageSize === 'fit') { pw = cw * 0.75 + margin * 2; ph = ch * 0.75 + margin * 2; }
-      else { [pw, ph] = cw > ch ? [base[1], base[0]] : base; }
-      const s = Math.min((pw - margin * 2) / cw, (ph - margin * 2) / ch);
-      const w = cw * s, hh = ch * s;
+      if (pageSize === 'fit') { pw = cw2 * 0.75 + margin * 2; ph = ch2 * 0.75 + margin * 2; }
+      else { [pw, ph] = cw2 > ch2 ? [base[1], base[0]] : base; }
+      const s = Math.min((pw - margin * 2) / cw2, (ph - margin * 2) / ch2);
+      const w = cw2 * s, hh = ch2 * s;
       doc.addPage([pw, ph]).drawImage(img, { x: (pw - w) / 2, y: (ph - hh) / 2, width: w, height: hh });
     }
     showLoading(true, 'Saving PDF…');
@@ -1791,7 +1799,7 @@ async function pdfToImages(fmt, dpi, pages) {
     c.width = c.height = 0;
     if (!blob) throw new Error('Could not create the image (page too large?)');
     const name = base + '-page-' + String(pages[i]).padStart(pad, '0') + '.' + ext;
-    if (zip) zip.file(name, blob, { binary: true }); else saveBlob(blob, name);
+    if (zip) zip.file(name, blob, { binary: true }); else saveBlob(blob, name, true);
   }
   if (zip) { showLoading(true, 'Creating ZIP…'); saveBlob(await zip.generateAsync({ type: 'blob', compression: 'STORE' }), base + '-images.zip'); }
 }
@@ -1853,6 +1861,7 @@ function toolPdf2Word() {
   toolTitle.textContent = 'PDF → Word';
   const range = h('input', { type: 'text', placeholder: 'All pages, or e.g. 1-3,5' });
   const mode = h('select', {}, opt('smart', 'Keep tables and text layout (recommended)'), opt('plain', 'Plain text only, no tables'));
+  const layoutSel = h('select', {}, opt('page', 'Same pages as the PDF: one Word page for each PDF page (recommended)'), opt('flow', 'Free text flow: easier to edit, page count may change'));
   const autoOcr = h('input', { type: 'checkbox' }); autoOcr.checked = true;
   const ocrRow = h('label', { className: 'dcChk' }, autoOcr, h('span', { textContent: 'If a page is only a picture (scan or photo), read its text automatically (OCR)' }));
   const ocrLang = h('select', {}, opt('eng', 'English only'), opt('ben+eng', 'Bengali + English'), opt('ben', 'Bengali only')), ocrQ = h('select', {}, opt('best', 'High accuracy (larger first download)'), opt('fast', 'Standard (smaller download)'));
@@ -1882,7 +1891,7 @@ function toolPdf2Word() {
       showLoading(true, 'Reading page ' + n + ' / ' + S.numPages + '…');
       const pg = await S.pdf.getPage(n), vp = pg.getViewport({ scale: 1 });
       let blocks, scanned = false;
-      if (mode.value === 'smart') { const its = await pageTextItems(n); scanned = !!its.ocr; blocks = itemsToBlocks(its, scanned); }
+      if (mode.value === 'smart') { const its = await pageTextItems(n, true); scanned = !!its.ocr; blocks = itemsToBlocks(its, scanned); }
       else blocks = (await pageParagraphs(await pgOf(n))).map(t => ({ type: 'p', text: t, fs: 11 }));
       if (!blocks.length) { empty++; pages.push({ w: vp.width, h: vp.height, blocks: [] }); continue; }
       const t = blocks.filter(b => b.type === 'table').length; tables += t;
@@ -1892,42 +1901,62 @@ function toolPdf2Word() {
         blocks.forEach(b => { b.fs = b.head && b.fs >= 1.35 * (fss[fss.length >> 1] || 11) ? b.fs * k : 11; b.head = b.head && b.fs > 12.5; if (b.type === 'table') { b.colX = b.colX.map(x => x * k); b.left *= k; b.right *= k; } });
         pw = 595; ph = 842;
       }
-      pages.push({ w: pw, h: ph, blocks }); rep.push('Page ' + n + ': ' + blocks.filter(b => b.type === 'p').length + ' paragraphs, ' + t + ' table(s)');
+      pages.push({ w: pw, h: ph, blocks, scanned }); rep.push('Page ' + n + ': ' + blocks.filter(b => b.type === 'p').length + ' paragraphs, ' + t + ' table(s)');
     }
     if (pages.every(p => !p.blocks.length)) { status.textContent = NO_TEXT; return; }
     showLoading(true, 'Creating the Word file…'); await loadLib('docx');
     const D = window.docx, { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle } = D;
-    const medFs = x => Math.min(72, Math.max(8, Math.round(x)));
+    const hs = v => Math.min(144, Math.max(6, Math.round(v * 2)));                       // half-points
+    const hasBn = t => /[ঀ-৿]/.test(t), exactMode = layoutSel.value === 'page', AT = (D.HeightRule && D.HeightRule.AT_LEAST) || 'atLeast';
+    const fontProps = (f, bold) => f ? { font: { ascii: f.name, hAnsi: f.name, cs: 'Nirmala UI', eastAsia: f.name }, bold: !!(f.bold || bold), italics: !!f.italic } : { bold: !!bold };
+    const mkRuns = (b, mono) => (b.runs && b.runs.length ? b.runs : [{ text: b.text, fs: b.fs, font: null }]).map(r => new TextRun({ text: r.text, size: hs(r.fs || b.fs), ...fontProps(r.font, b.head && !r.font), ...(mono ? {} : {}) }));
     const sections = pages.map(pgx => {
-      const W = Math.round(pgx.w * 20), Hh = Math.round(pgx.h * 20), M = Math.min(1134, Math.round(W * 0.08)), usable = W - 2 * M, kids = [];
-      pgx.blocks.forEach(b => {
-        if (b.type === 'p') kids.push(new Paragraph({ children: [new TextRun({ text: b.text, bold: !!b.head, size: medFs(b.fs) * 2 })], spacing: { after: b.head ? 200 : 120, before: b.head ? 120 : 0 } }));
-        else {
+      const W = Math.round(pgx.w * 20), Hh = Math.round(pgx.h * 20), kids = [], exact = exactMode && !pgx.scanned && pgx.blocks.length;
+      let ML = Math.min(1134, Math.round(W * 0.08)), MR = ML, MT = ML, MB = ML;
+      const LH = b => Math.round((b.fs || 11) * (hasBn(b.text || (b.rows ? b.rows.flat().join('') : '')) ? 1.5 : 1.2) * 20);   // exact line height in twips
+      if (exact) {                                    // margins = where the text really starts and ends, so wrapping and page count stay as in the PDF
+        const bl = pgx.blocks, minL = Math.min(...bl.map(b => b.type === 'table' ? b.left : b.x0)), maxR = Math.max(...bl.map(b => b.type === 'table' ? b.right : b.x1));
+        ML = Math.max(0, Math.round(minL * 20)); MR = Math.max(0, Math.round((pgx.w - maxR - 0.07 * (maxR - minL)) * 20));
+        const f0 = bl[0], lh0 = LH(f0) / 20; MT = Math.max(0, Math.round(((f0.y0 != null ? f0.y0 : 40) - 0.78 * lh0) * 20));
+        const fl = bl[bl.length - 1]; MB = Math.min(720, Math.max(80, Hh - Math.round((fl.y1 + 0.3 * LH(fl) / 20 + 6) * 20)));
+        if (MT + MB > Hh - 400) { MT = Math.min(MT, 720); MB = 400; }
+      }
+      const usable = W - ML - MR; let prevBottom = null;                       // bottom of the previous block, in points
+      pgx.blocks.forEach((b, bi) => {
+        const lh = LH(b), mono = false;
+        if (b.type === 'p') {
+          let before = b.head ? 120 : 0, ind = 0;
+          if (exact) { const top = b.y0 - 0.78 * lh / 20; before = prevBottom == null ? 0 : Math.max(0, Math.round((top - prevBottom) * 20)); ind = Math.max(0, Math.round((b.x0 - ML / 20) * 20)); prevBottom = top + b.nl * lh / 20; }
+          kids.push(new Paragraph({ children: mkRuns(b, mono), indent: ind > 80 ? { left: ind } : undefined, spacing: exact ? { before, after: 0, line: lh, lineRule: 'exact' } : { after: b.head ? 200 : 120, before: b.head ? 120 : 0 } }));
+        } else {
           const n = b.colX.length, ext = Math.max(40, b.right - b.left), tw = Math.min(usable, Math.round(ext * 20 * 1.1) + n * 400);
           const deltas = b.colX.map((x, k) => k < n - 1 ? b.colX[k + 1] - x : Math.max(b.fs * 2, b.right - x) + b.fs * 1.5), tot = deltas.reduce((a, c) => a + c, 0) || 1;
           let widths = deltas.map(d => Math.max(900, Math.round(tw * d / tot))); const sum = widths.reduce((a, c) => a + c, 0); widths = widths.map(w => Math.floor(w * tw / sum));
-          const line = { style: BorderStyle.SINGLE, size: 4, color: '808080' };
-          const rows = b.rows.map((r, ri) => new TableRow({ children: r.map((txt, ci) => new TableCell({ width: { size: widths[ci], type: WidthType.DXA }, borders: { top: line, bottom: line, left: line, right: line }, margins: { top: 40, bottom: 40, left: 80, right: 80 },
-            children: [new Paragraph({ children: [new TextRun({ text: txt, size: medFs(b.fs) * 2, bold: ri === 0 && b.rows.length > 2 })] })] })) }));
-          kids.push(new Table({ rows, columnWidths: widths, width: { size: widths.reduce((a, c) => a + c, 0), type: WidthType.DXA } }), new Paragraph({ children: [], spacing: { after: 120 } }));
+          const line = { style: BorderStyle.SINGLE, size: 4, color: '808080' }, R = b.rows.length, pitch = exact && R > 1 ? Math.max(lh + 80, Math.round((b.y1 - b.y0) / (R - 1) * 20)) : 0;
+          const tf = b.font || null;
+          const rows = b.rows.map((r, ri) => new TableRow({ height: pitch ? { value: pitch, rule: AT } : undefined, children: r.map((txt, ci) => new TableCell({ width: { size: widths[ci], type: WidthType.DXA }, borders: { top: line, bottom: line, left: line, right: line }, margins: { top: 40, bottom: 40, left: 80, right: 80 },
+            children: [new Paragraph({ spacing: exact ? { before: 0, after: 0, line: lh, lineRule: 'exact' } : undefined, children: [new TextRun({ text: txt, size: hs(b.fs), ...fontProps(tf, ri === 0 && R > 2) })] })] })) }));
+          const tInd = exact ? Math.max(0, Math.round((b.left - ML / 20) * 20)) : 0;
+          kids.push(new Table({ rows, columnWidths: widths, width: { size: widths.reduce((a, c) => a + c, 0), type: WidthType.DXA }, indent: tInd > 80 ? { size: tInd, type: WidthType.DXA } : undefined }));
+          if (exact) { prevBottom = b.y0 - 0.78 * lh / 20 - 3 + (pitch || lh + 80) * R / 20; if (bi < pgx.blocks.length - 1) kids.push(new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: [new TextRun({ text: '', size: 2 })] })); prevBottom += 1; }
+          else kids.push(new Paragraph({ children: [], spacing: { after: 120 } }));
         }
       });
       if (!kids.length) kids.push(new Paragraph({ children: [] }));
-      return { properties: { page: { size: { width: W, height: Hh }, margin: { top: M, bottom: M, left: M, right: M } } }, children: kids };
+      return { properties: { page: { size: { width: W, height: Hh }, margin: { top: MT, bottom: MB, left: ML, right: MR } } }, children: kids };
     });
     let blob;
-    try { blob = await Packer.toBlob(new Document({ creator: 'PDF Reader', title: baseName(), sections })); }
+    try { blob = await Packer.toBlob(new Document({ creator: 'PDF Reader', title: baseName(), styles: { default: { document: { run: { font: 'Arial', size: 22 }, paragraph: { spacing: { line: 240, before: 0, after: 0 } } } } }, sections })); }
     catch (e) {                                        // layout could not be built: fall back to plain paragraphs so the person still gets a Word file
       const flat = pages.map(pgx => ({ properties: { page: { size: { width: Math.round(pgx.w * 20), height: Math.round(pgx.h * 20) } } },
         children: pgx.blocks.flatMap(b => b.type === 'p' ? [new Paragraph({ children: [new TextRun(b.text)] })] : b.rows.map(r => new Paragraph({ children: [new TextRun(r.join('    '))] }))).concat([new Paragraph({ children: [] })]) }));
       blob = await Packer.toBlob(new Document({ creator: 'PDF Reader', title: baseName(), sections: flat })); rep.push('(layout fallback used: ' + String(e && e.message).slice(0, 60) + ')');
     }
     status.textContent = rep.slice(0, 12).join('\n') + (rep.length > 12 ? '\n…' : '') + (empty ? '\n' + empty + ' page(s) had no text' + (autoOcr.checked ? ' even after OCR (the picture may be blank or too unclear).' : ' (tick the OCR box above to read pictures).') : '') + '\nTables found: ' + tables + '. Open the file in Word and check the result: complex layouts may need small fixes.';
-    const dl = h('button', { className: 'btn-primary', textContent: '⬇ Download Word file (.docx, ' + fmtSize(blob.size) + ')' }); dl.onclick = () => { saveBlob(blob, baseName() + '.docx'); toast('Word file saved'); };
-    res.append(dl);
+    res.append(saveRow(blob, baseName() + '.docx'));
   });
   toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Makes an editable Word file. Tables in the PDF become real Word tables, and text keeps its size and headings. Pages that are only pictures (scans, photos, or a PDF made from an image) are read automatically with OCR; the first time needs internet for the free language data. Pictures are not copied.' }),
-    frow('Pages', range), frow('Mode', mode), ocrRow, ocrBox, go, status, res);
+    frow('Pages', range), frow('Mode', mode), frow('Page layout', layoutSel), ocrRow, ocrBox, go, status, res);
 }
 
 /* ---------- Word -> PDF (Word file -> clean HTML -> browser "Save as PDF") ---------- */
@@ -3243,10 +3272,10 @@ async function straightenPdf(range, dpi, report, onProgress, mode) {
 }
 
 function toolStraighten() {
-  toolTitle.textContent = 'Straighten crooked scans';
+  toolTitle.textContent = 'Straighten & clean up scans';
   const range = h('input', { type: 'text', placeholder: 'All pages, or e.g. 1-3,5' });
   const dpi = h('select', {}, opt('150', '150 dpi (small file)'), opt('200', '200 dpi (good)'), opt('300', '300 dpi (best, slower)')); dpi.value = '200';
-  const method = h('select', {}, opt('bent', 'Automatic: fix tilt and bent / wavy lines (recommended)'), opt('tilt', 'Fix tilt only (whole page rotated)')); method.value = 'bent';
+  const method = h('select', {}, opt('bent', 'Automatic: fix tilt and bent / wavy lines (recommended)'), opt('tilt', 'Fix tilt only (whole page rotated)'), opt('scan', '📄 Scan clean-up: cut out the paper, flatten, whiten (photos of receipts / pages)'), opt('scanc', '📄 Scan clean-up, keep colours'), opt('scanb', '📄 Scan clean-up, black & white')); method.value = 'scan';
   const status = h('div', { className: 'tool-hint' }), res = h('div');
   const go = h('button', { className: 'btn-primary', textContent: 'Straighten pages' });
   // a single picture file (photo of a receipt, a scan...)
@@ -3266,8 +3295,7 @@ function toolStraighten() {
       status.textContent = '✅ ' + straightenNote(r) + '.';
       const blob = await new Promise(rs => r.canvas.toBlob(rs, 'image/png')), jpg = await new Promise(rs => r.canvas.toBlob(rs, 'image/jpeg', 0.92));
       const nm = safeFileName(f.name.replace(/\.[^.]+$/, '')) + '-straight';
-      const d1 = h('button', { className: 'btn-primary', textContent: '⬇ Download picture (JPG, ' + fmtSize(jpg.size) + ')' }); d1.onclick = () => saveBlob(jpg, nm + '.jpg');
-      const d2 = h('button', { className: 'btn-block', textContent: '⬇ Download as PNG (' + fmtSize(blob.size) + ')' }); d2.onclick = () => saveBlob(blob, nm + '.png');
+      const d1 = saveRow(jpg, nm + '.jpg'), d2 = h('div', {}, h('div', { className: 'tool-hint', textContent: 'Or as PNG (sharper, larger):' }), saveRow(blob, nm + '.png'));
       const d3 = h('button', { className: 'btn-block', textContent: '📄 Make a PDF from it' });
       d3.onclick = async () => { showLoading(true, 'Making PDF…'); try { await loadLib('pdflib'); const doc = await PDFLib.PDFDocument.create(), im = await doc.embedJpg(new Uint8Array(await jpg.arrayBuffer())), pg = doc.addPage([im.width * 0.75, im.height * 0.75]); pg.drawImage(im, { x: 0, y: 0, width: pg.getWidth(), height: pg.getHeight() }); saveBytes(await doc.save(), nm + '.pdf'); } catch { toast('Could not make the PDF'); } finally { showLoading(false); } };
       res.append(d1, d2, d3);
@@ -3284,14 +3312,14 @@ function toolStraighten() {
       status.textContent = report.join('\n') + '\n' + (changed ? '✅ ' + changed + ' page(s) straightened.' : 'No page needed straightening.');
       if (changed) {
         const base = (S.fileName || 'document').replace(/\.pdf$/i, '');
-        const dl = h('button', { className: 'btn-primary', textContent: '⬇ Download straightened PDF' }); dl.onclick = () => saveBytes(bytes, base + '-straight.pdf');
+        const dl = saveRow(bytes, base + '-straight.pdf');
         const op = h('button', { className: 'btn-block', textContent: '📖 Open it in the reader' }); op.onclick = () => { closeTools(); openData(new Uint8Array(bytes), base + '-straight.pdf'); };
         res.append(dl, op, h('div', { className: 'tool-hint', textContent: 'Straightened pages become pictures, so their text is no longer selectable. Run the OCR tool afterwards to make them searchable again. Notes and highlights you added in this session are not applied to straightened pages.' }));
       }
     } catch (e) { console.error(e); isEncryptedError(e) ? await offerUnlock() : toast(e.message === 'Page range is not valid' ? e.message : 'Could not straighten this PDF'); status.textContent = ''; }
     finally { showLoading(false); }
   };
-  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Fixes pages scanned or photographed at an angle (up to about 14°). "Bent lines" also fixes lines that slope differently from place to place, like a photographed receipt or a curled page. Works on the open PDF, or on a picture file.' }), frow('Method', method), frow('Pages', range), frow('Quality', dpi), go, imgBtn, imgIn, status, res);
+  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Best for a photo of a paper: “Scan clean-up” finds the paper, cuts the background away, flattens the curve and the camera angle, evens out shadows and makes the paper white and the text dark, like a scanner app. The other methods only fix tilt. Fixes pages scanned or photographed at an angle (up to about 14°). "Bent lines" also fixes lines that slope differently from place to place, like a photographed receipt or a curled page. Works on the open PDF, or on a picture file.' }), frow('Method', method), frow('Pages', range), frow('Quality', dpi), go, imgBtn, imgIn, status, res);
 }
 
 /* =====================================================================
@@ -4118,10 +4146,9 @@ function chk(label, on) {
   const input = h('input', { type: 'checkbox' }); input.checked = !!on;
   return { input, row: h('label', { className: 'frow' }, input, h('span', { textContent: label })) };
 }
-function resultBox(bytes, name, note) {            // download + open buttons for a finished PDF
-  const dl = h('button', { className: 'btn-primary', textContent: '⬇ Download ' + name + '  (' + fmtSize(bytes.length) + ')' }); dl.onclick = () => saveBytes(bytes, name);
+function resultBox(bytes, name, note) {            // save + download + open buttons for a finished PDF
   const op = h('button', { className: 'btn-block', textContent: '📖 Open it in the reader' }); op.onclick = () => { closeTools(); openData(new Uint8Array(bytes), name); };
-  return h('div', {}, dl, op, note ? h('div', { className: 'tool-hint', textContent: note }) : '');
+  return h('div', {}, saveRow(bytes, name), op, note ? h('div', { className: 'tool-hint', textContent: note }) : '');
 }
 async function openPdfjsBytes(bytes) {
   await needPdfjs();
@@ -4671,8 +4698,7 @@ function toolExtractImages() {
     showLoading(true, 'Making ZIP…');
     const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
     status.textContent = ok + ' picture(s) extracted.' + (skipped ? '\n' + skipped + ' picture(s) skipped (unsupported format).' : '') + (tinyN ? '\n' + tinyN + ' tiny picture(s) ignored.' : '');
-    const dl = h('button', { className: 'btn-primary', textContent: '⬇ Download ZIP (' + fmtSize(blob.size) + ')' }); dl.onclick = () => saveBlob(blob, baseName() + '-images.zip');
-    res.append(dl);
+    res.append(saveRow(blob, baseName() + '-images.zip'));
   });
   toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Saves the original pictures inside the PDF (photos keep their full quality). Each picture is saved once.' }), tiny.row, frow('Pages', range), go, status, res);
 }
@@ -4795,6 +4821,7 @@ function dewarpCanvas(src) {                       // up to 3 passes: each one r
 }
 /* tilt first (whole-page angle), then bent lines when asked */
 function straightenCanvas(c, mode) {
+  if (/^scan/.test(mode || '')) return scanDocument(c, { scan: 'gray', scanc: 'color', scanb: 'bw', scann: 'none' }[mode] || 'gray');
   const t = deskewCanvas(c); let cur = t.canvas, angle = t.angle, bent = null;
   if (mode === 'bent') {
     const r = dewarpCanvas(cur);
@@ -4802,19 +4829,322 @@ function straightenCanvas(c, mode) {
   }
   return { canvas: cur, angle, measured: t.measured, bent, changed: cur !== c };
 }
-const straightenNote = r => (r.bent ? 'bent lines fixed' + (r.angle ? ' + tilt ' + Math.abs(r.angle) + '°' : '') : 'straightened by ' + Math.abs(r.angle) + '°');
+const straightenNote = r => r.scanNote ? r.scanNote : (r.bent ? 'bent lines fixed' + (r.angle ? ' + tilt ' + Math.abs(r.angle) + '°' : '') : 'straightened by ' + Math.abs(r.angle) + '°');
+
+/* =====================================================================
+   4n2. SCAN CLEAN-UP (photo of a paper -> flat, cropped, white page)
+        1) finds the paper (bright, colourless area) and cuts the background away
+        2) straightens it: slanted / curved edges and the camera's perspective are flattened
+        3) levels the text lines (uses the tilt / bent-line fixer above)
+        4) evens out the light and shadows and makes the paper white and the text dark
+        Everything runs on the device; nothing is uploaded.
+   ===================================================================== */
+function scanSmall(src, maxDim) {
+  const scale = Math.min(1, maxDim / Math.max(src.width, src.height));
+  const w = Math.max(16, Math.round(src.width * scale)), hh = Math.max(16, Math.round(src.height * scale));
+  const c = document.createElement('canvas'); c.width = w; c.height = hh;
+  const cx = c.getContext('2d', { willReadFrequently: true }); cx.fillStyle = '#000'; cx.fillRect(0, 0, w, hh); cx.drawImage(src, 0, 0, w, hh);
+  const d = cx.getImageData(0, 0, w, hh).data; c.width = c.height = 0;
+  return { w, h: hh, scale, d };
+}
+function boxBlurF(a, w, h, r) {                      // separable box blur on a Float32Array (edges clamp)
+  const t = new Float32Array(a.length), o = new Float32Array(a.length), n = 2 * r + 1;
+  for (let y = 0; y < h; y++) {
+    let s = 0; const b = y * w;
+    for (let x = -r; x <= r; x++) s += a[b + Math.min(w - 1, Math.max(0, x))];
+    for (let x = 0; x < w; x++) { t[b + x] = s / n; s += a[b + Math.min(w - 1, x + r + 1)] - a[b + Math.max(0, x - r)]; }
+  }
+  for (let x = 0; x < w; x++) {
+    let s = 0;
+    for (let y = -r; y <= r; y++) s += t[Math.min(h - 1, Math.max(0, y)) * w + x];
+    for (let y = 0; y < h; y++) { o[y * w + x] = s / n; s += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x]; }
+  }
+  return o;
+}
+function maxFilterF(a, w, h, r) {                    // separable max filter (square window), simple
+  const t = new Float32Array(a.length), o = new Float32Array(a.length);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let m = 0; for (let k = Math.max(0, x - r); k <= Math.min(w - 1, x + r); k++) { const v = a[y * w + k]; if (v > m) m = v; } t[y * w + x] = m; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let m = 0; for (let k = Math.max(0, y - r); k <= Math.min(h - 1, y + r); k++) { const v = t[k * w + x]; if (v > m) m = v; } o[y * w + x] = m; }
+  return o;
+}
+/* the paper = the biggest bright, colourless blob. Returns { mask, w, h, scale, area } or null */
+function findPaper(src) {
+  const S0 = scanSmall(src, 640), { w, h, d } = S0, n = w * h, sc = new Float32Array(n), hist = new Uint32Array(256);
+  for (let i = 0, p = 0; p < n; i += 4, p++) {
+    const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), lum = (r * 299 + g * 587 + b * 114) / 1000;
+    const v = Math.max(0, Math.min(255, lum - 1.6 * (mx - mn)));   // bright AND colourless = paper
+    sc[p] = v; hist[v | 0]++;
+  }
+  const bl = boxBlurF(sc, w, h, 2); for (let p = 0; p < n; p++) sc[p] = bl[p];
+  hist.fill(0); for (let p = 0; p < n; p++) hist[Math.min(255, sc[p] | 0)]++;
+  let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let wB = 0, sB = 0, best = -1, th = 128;
+  for (let t = 0; t < 256; t++) { wB += hist[t]; if (!wB) continue; const wF = n - wB; if (!wF) break; sB += t * hist[t]; const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; th = t; } }
+  th = Math.max(60, th * 0.92);                      // a little lenient: shadows on the paper should still count
+  let mask = new Uint8Array(n); for (let p = 0; p < n; p++) mask[p] = sc[p] >= th ? 1 : 0;
+  // close the little holes made by the printed text, then drop thin bridges to other bright things
+  const toF = m => { const f = new Float32Array(n); for (let p = 0; p < n; p++) f[p] = m[p]; return f; };
+  const fromF = (f, t) => { const m = new Uint8Array(n); for (let p = 0; p < n; p++) m[p] = f[p] > t ? 1 : 0; return m; };
+  const rc = Math.max(2, Math.round(w / 90));
+  mask = fromF(boxBlurF(toF(mask), w, h, rc), 0.3);                         // grow (closing, part 1)
+  mask = fromF(boxBlurF(toF(mask), w, h, rc), 0.7);                         // shrink (closing, part 2)
+  const ro = Math.max(2, Math.round(w / 70));
+  mask = fromF(boxBlurF(toF(mask), w, h, ro), 0.75);                        // opening: erode ...
+  mask = fromF(boxBlurF(toF(mask), w, h, ro), 0.25);                        // ... and dilate
+  // biggest connected component
+  const lab = new Int32Array(n), stack = new Int32Array(n); let bestL = 0, bestA = 0, L = 0;
+  for (let s0 = 0; s0 < n; s0++) {
+    if (!mask[s0] || lab[s0]) continue; L++; let sp = 0, a = 0; stack[sp++] = s0; lab[s0] = L;
+    while (sp) { const p = stack[--sp]; a++; const x = p % w, y = (p / w) | 0;
+      if (x > 0 && mask[p - 1] && !lab[p - 1]) { lab[p - 1] = L; stack[sp++] = p - 1; }
+      if (x < w - 1 && mask[p + 1] && !lab[p + 1]) { lab[p + 1] = L; stack[sp++] = p + 1; }
+      if (y > 0 && mask[p - w] && !lab[p - w]) { lab[p - w] = L; stack[sp++] = p - w; }
+      if (y < h - 1 && mask[p + w] && !lab[p + w]) { lab[p + w] = L; stack[sp++] = p + w; } }
+    if (a > bestA) { bestA = a; bestL = L; }
+  }
+  if (!bestL || bestA < n * 0.12) return null;
+  const out = new Uint8Array(n); for (let p = 0; p < n; p++) out[p] = lab[p] === bestL ? 1 : 0;
+  // fill holes (background pixels that cannot reach the picture border)
+  const seen = new Uint8Array(n); let sp = 0;
+  const push = p => { if (!out[p] && !seen[p]) { seen[p] = 1; stack[sp++] = p; } };
+  for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); } for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+  while (sp) { const p = stack[--sp], x = p % w, y = (p / w) | 0; if (x > 0) push(p - 1); if (x < w - 1) push(p + 1); if (y > 0) push(p - w); if (y < h - 1) push(p + w); }
+  for (let p = 0; p < n; p++) if (!out[p] && !seen[p]) out[p] = 1;
+  return { mask: out, w, h, scale: S0.scale, area: bestA / n };
+}
+/* least-squares polynomial fit with outlier rejection; xs scaled to 0..1 inside. returns f(x) */
+function robustPoly(xs, ys, deg) {
+  let x0 = Infinity, x1 = -Infinity; for (const x of xs) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+  const sp = Math.max(1e-6, x1 - x0); let keep = xs.map(() => true), co = null;
+  const solve = () => {
+    const m = deg + 1, A = Array.from({ length: m }, () => new Float64Array(m + 1));
+    for (let i = 0; i < xs.length; i++) { if (!keep[i]) continue; const t = (xs[i] - x0) / sp, pw = [1]; for (let k = 1; k < 2 * m; k++) pw.push(pw[k - 1] * t);
+      for (let r = 0; r < m; r++) { for (let c = 0; c < m; c++) A[r][c] += pw[r + c]; A[r][m] += pw[r] * ys[i]; } }
+    for (let c = 0; c < m; c++) { let p = c; for (let r = c + 1; r < m; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]];
+      if (Math.abs(A[c][c]) < 1e-12) return null;
+      for (let r = 0; r < m; r++) { if (r === c) continue; const f = A[r][c] / A[c][c]; for (let k = c; k <= m; k++) A[r][k] -= f * A[c][k]; } }
+    return A.map((row, i) => row[m] / row[i]);
+  };
+  const ev = (c, x) => { const t = (x - x0) / sp; let s = 0; for (let k = c.length - 1; k >= 0; k--) s = s * t + c[k]; return s; };
+  for (let it = 0; it < 5; it++) {
+    co = solve(); if (!co) return null;
+    const res = xs.map((x, i) => Math.abs(ev(co, x) - ys[i])), srt = res.filter((_, i) => keep[i]).sort((a, b) => a - b), mad = srt[srt.length >> 1] || 0, lim = Math.max(1.5, 3 * mad);
+    keep = res.map(r => r <= lim);
+  }
+  co = solve(); if (!co) return null;
+  return x => ev(co, Math.min(x1, Math.max(x0, x)));
+}
+function solveHomography(P, Q) {                     // 4 points P -> Q ; returns 3x3 as array of 9
+  const A = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = P[i], [u, v] = Q[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u]); A.push([0, 0, 0, x, y, 1, -v * x, -v * y, v]); }
+  for (let c = 0; c < 8; c++) { let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]];
+    if (Math.abs(A[c][c]) < 1e-12) return null;
+    for (let r = 0; r < 8; r++) { if (r === c) continue; const f = A[r][c] / A[c][c]; for (let k = c; k <= 8; k++) A[r][k] -= f * A[c][k]; } }
+  return [A[0][8] / A[0][0], A[1][8] / A[1][1], A[2][8] / A[2][2], A[3][8] / A[3][3], A[4][8] / A[4][4], A[5][8] / A[5][5], A[6][8] / A[6][6], A[7][8] / A[7][7], 1];
+}
+/* maps output pixel -> source pixel with a callback; bilinear sampling, full resolution */
+function warpWith(src, W, H, fn) {
+  const sw = src.width, sh = src.height, sx = src.getContext('2d', { willReadFrequently: true }), sd = sx.getImageData(0, 0, sw, sh).data;
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const ox = out.getContext('2d', { willReadFrequently: true }), od = ox.createImageData(W, H), o = od.data, pt = [0, 0];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    fn(x, y, pt); let px = pt[0], py = pt[1]; const q = (y * W + x) * 4;
+    if (px < 0) px = 0; else if (px > sw - 1.001) px = sw - 1.001; if (py < 0) py = 0; else if (py > sh - 1.001) py = sh - 1.001;
+    const x0 = px | 0, y0 = py | 0, fx = px - x0, fy = py - y0, a = (y0 * sw + x0) * 4, b = a + 4, c = a + sw * 4, e = c + 4;
+    const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+    o[q] = sd[a] * w00 + sd[b] * w10 + sd[c] * w01 + sd[e] * w11; o[q + 1] = sd[a + 1] * w00 + sd[b + 1] * w10 + sd[c + 1] * w01 + sd[e + 1] * w11;
+    o[q + 2] = sd[a + 2] * w00 + sd[b + 2] * w10 + sd[c + 2] * w01 + sd[e + 2] * w11; o[q + 3] = 255;
+  }
+  ox.putImageData(od, 0, 0); return out;
+}
+/* cut out and flatten the paper. returns { canvas, how } or null when no paper was found */
+function cropFlatten(src) {
+  const P = findPaper(src); if (!P) return null;
+  const { mask, w, h, scale } = P, k = 1 / scale;
+  // border points of the blob (for the minimum-area rectangle) -> convex hull
+  const pts = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!mask[y * w + x]) continue; if (x === 0 || y === 0 || x === w - 1 || y === h - 1 || !mask[y * w + x - 1] || !mask[y * w + x + 1] || !mask[(y - 1) * w + x] || !mask[(y + 1) * w + x]) pts.push([x, y]); }
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), hull = [];
+  for (const p of pts) { while (hull.length >= 2 && cr(hull[hull.length - 2], hull[hull.length - 1], p) <= 0) hull.pop(); hull.push(p); }
+  const nl = hull.length + 1; for (let i = pts.length - 2; i >= 0; i--) { const p = pts[i]; while (hull.length >= nl && cr(hull[hull.length - 2], hull[hull.length - 1], p) <= 0) hull.pop(); hull.push(p); }
+  hull.pop(); if (hull.length < 3) return null;
+  let bestA = Infinity, bestT = 0;
+  for (let t = -45; t <= 45.001; t += 0.5) {
+    const r = t * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r); let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (const [x, y] of hull) { const u = x * cs + y * sn, v = -x * sn + y * cs; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; }
+    const a = (u1 - u0) * (v1 - v0); if (a < bestA - 1e-6) { bestA = a; bestT = t; }
+  }
+  const r = bestT * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);       // (u,v) = rotated working coordinates
+  // does the paper touch the picture edge?  (then that end is "cut off", not a real paper edge)
+  let tTop = 0, tBot = 0, tL = 0, tR = 0, cTop = 0, cBot = 0, cL = 0, cR = 0;
+  for (let x = 0; x < w; x++) { if (mask[x]) tTop++; if (mask[(h - 1) * w + x]) tBot++; } for (let y = 0; y < h; y++) { if (mask[y * w]) tL++; if (mask[y * w + w - 1]) tR++; }
+  const cutV = tTop > w * 0.05 || tBot > w * 0.05, cutH = tL > h * 0.05 || tR > h * 0.05;
+  // per-row (v) left / right edges and per-column (u) top / bottom edges in the rotated frame
+  const rowL = new Map(), rowR = new Map(), colT = new Map(), colB = new Map(), cnt = new Map();
+  let vmin = Infinity, vmax = -Infinity, umin = Infinity, umax = -Infinity;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!mask[y * w + x]) continue; const u = x * cs + y * sn, v = -x * sn + y * cs, bv = Math.round(v / 2), bu = Math.round(u / 2);
+    if (!rowL.has(bv) || u < rowL.get(bv)) rowL.set(bv, u); if (!rowR.has(bv) || u > rowR.get(bv)) rowR.set(bv, u);
+    if (!colT.has(bu) || v < colT.get(bu)) colT.set(bu, v); if (!colB.has(bu) || v > colB.get(bu)) colB.set(bu, v);
+    if (v < vmin) vmin = v; if (v > vmax) vmax = v; if (u < umin) umin = u; if (u > umax) umax = u;
+  }
+  const inset = Math.max(2, w / 200);
+  const toSrc = (u, v, out) => { out[0] = (u * cs - v * sn) * k; out[1] = (u * sn + v * cs) * k; };
+  if (!cutV) {                                        // a whole page with 4 visible edges: straight 4-corner perspective fix
+    const bv = [...rowL.keys()].sort((a, b) => a - b).filter(b => b * 2 > vmin + (vmax - vmin) * 0.06 && b * 2 < vmax - (vmax - vmin) * 0.06);
+    const fL = robustPoly(bv.map(b => b * 2), bv.map(b => rowL.get(b)), 1), fR = robustPoly(bv.map(b => b * 2), bv.map(b => rowR.get(b)), 1);
+    const bu = [...colT.keys()].sort((a, b) => a - b).filter(b => b * 2 > umin + (umax - umin) * 0.06 && b * 2 < umax - (umax - umin) * 0.06);
+    const fT = robustPoly(bu.map(b => b * 2), bu.map(b => colT.get(b)), 1), fB = robustPoly(bu.map(b => b * 2), bu.map(b => colB.get(b)), 1);
+    if (fL && fR && fT && fB) {
+      // intersect left/right lines (u = a v + b) with top/bottom lines (v = c u + d)
+      const lineU = f => { const a0 = f(vmin), a1 = f(vmax); return [(a1 - a0) / (vmax - vmin), a0 - (a1 - a0) / (vmax - vmin) * vmin]; };
+      const lineV = f => { const b0 = f(umin), b1 = f(umax); return [(b1 - b0) / (umax - umin), b0 - (b1 - b0) / (umax - umin) * umin]; };
+      const hit = (ul, vl) => { const [a, b] = ul, [c, d] = vl; const den = 1 - a * c; const v = (c * b + d) / den, u = a * v + b; return [u, v]; };
+      const Lc = lineU(fL), Rc = lineU(fR), Tc = lineV(fT), Bc = lineV(fB);
+      let tl = hit(Lc, Tc), tr = hit(Rc, Tc), bl = hit(Lc, Bc), br = hit(Rc, Bc);
+      const m = inset; tl = [tl[0] + m, tl[1] + m]; tr = [tr[0] - m, tr[1] + m]; bl = [bl[0] + m, bl[1] - m]; br = [br[0] - m, br[1] - m];
+      const wTop = Math.hypot(tr[0] - tl[0], tr[1] - tl[1]), wBot = Math.hypot(br[0] - bl[0], br[1] - bl[1]), hL = Math.hypot(bl[0] - tl[0], bl[1] - tl[1]), hR = Math.hypot(br[0] - tr[0], br[1] - tr[1]);
+      const Wo = Math.round(Math.max(wTop, wBot) * k), Ho = Math.round(Math.max(hL, hR) * k);
+      if (Wo > 60 && Ho > 60 && Wo * Ho < 40e6) {
+        const S4 = [tl, tr, bl, br].map(p => { const o = [0, 0]; toSrc(p[0], p[1], o); return o; }), Hm = solveHomography([[0, 0], [Wo, 0], [0, Ho], [Wo, Ho]], S4);
+        if (Hm) return { canvas: warpWith(src, Wo, Ho, (x, y, o) => { const z = Hm[6] * x + Hm[7] * y + 1; o[0] = (Hm[0] * x + Hm[1] * y + Hm[2]) / z; o[1] = (Hm[3] * x + Hm[4] * y + Hm[5]) / z; }), how: 'page edges found, perspective fixed' };
+      }
+    }
+  }
+  // a long strip cut by the picture edge (receipt): make both side edges straight and equally far apart
+  const bv = [...rowL.keys()].sort((a, b) => a - b), vs = [], ls = [], rs = [];
+  for (const b of bv) { vs.push(b * 2); ls.push(rowL.get(b)); rs.push(rowR.get(b)); }
+  if (vs.length < 10) return null;
+  // follow the real (slightly curved) edge: median-filter the raw edge, then smooth it; no stiff curve that could overshoot
+  const smoothEdge = (arr, vv) => {
+    const n2 = arr.length, win = Math.max(5, Math.round(n2 / 25)) | 1, med = new Float64Array(n2);
+    for (let i = 0; i < n2; i++) { const t = []; for (let j = Math.max(0, i - (win >> 1)); j <= Math.min(n2 - 1, i + (win >> 1)); j++) t.push(arr[j]); t.sort((x, y) => x - y); med[i] = t[t.length >> 1]; }
+    const sm = new Float64Array(n2), r2 = Math.max(2, win >> 1);
+    for (let i = 0; i < n2; i++) { let sum2 = 0, c2 = 0; for (let j = Math.max(0, i - r2); j <= Math.min(n2 - 1, i + r2); j++) { sum2 += med[j]; c2++; } sm[i] = sum2 / c2; }
+    return v => { const f = (v - vv[0]) / 2, i = Math.max(0, Math.min(n2 - 2, Math.floor(f))), t = Math.max(0, Math.min(1, f - i)); return sm[i] * (1 - t) + sm[i + 1] * t; };
+  };
+  const fL = smoothEdge(ls, vs), fR = smoothEdge(rs, vs);
+  const mapOk = v => { const o = [0, 0]; for (const u of [fL(v) + inset, fR(v) - inset]) { toSrc(u, v, o); if (o[0] < 3 || o[1] < 3 || o[0] > src.width - 4 || o[1] > src.height - 4) return false; } return true; };
+  let v0 = vs[0] + (cutV ? 0 : inset), v1 = vs[vs.length - 1] - (cutV ? 0 : inset);
+  while (v0 < v1 && !mapOk(v0)) v0 += 2; while (v1 > v0 && !mapOk(v1)) v1 -= 2;
+  v0 += 4; v1 -= 4; if (v1 - v0 < 20) return null;
+  const widths = []; for (let v = v0; v <= v1; v += 2) widths.push(fR(v) - fL(v));
+  const sortedW = widths.slice().sort((a, b) => a - b), Wmed = sortedW[sortedW.length >> 1];
+  if (!(Wmed > w * 0.1)) return null;
+  const Wo = Math.round(Wmed * k); let acc = 0; for (let v = v0; v < v1; v += 1) acc += (Math.max(Wmed * 0.5, fR(v) - fL(v)) > 0 ? Wmed / Math.max(Wmed * 0.5, fR(v) - fL(v)) : 1) * k;
+  const Ho = Math.max(60, Math.round(acc));
+  const vOf = new Float32Array(Ho); { let a2 = 0, j = 0; for (let v = v0; v < v1 && j < Ho; v += 1) { const wd = Math.max(Wmed * 0.5, fR(v) - fL(v)), step = (Wmed / wd) * k; const nextA = a2 + step; while (j < Ho && j < nextA) { vOf[j] = v + (j - a2) / step; j++; } a2 = nextA; } for (; j < Ho; j++) vOf[j] = v1; }
+  const ins = inset * 1.2;
+  if (Wo < 60 || Wo * Ho > 40e6) return null;
+  return { canvas: warpWith(src, Wo, Ho, (x, y, o) => { const v = vOf[y], l = fL(v) + ins, rr = fR(v) - ins, u = l + (rr - l) * (x + 0.5) / Wo; toSrc(u, v, o); }), how: 'paper cut out and flattened' };
+}
+/* even light, white paper, dark text. mode: 'gray' | 'color' | 'bw' */
+function enhanceScan(src, mode) {
+  const W = src.width, H = src.height, sx = src.getContext('2d', { willReadFrequently: true }), im = sx.getImageData(0, 0, W, H), d = im.data, n = W * H;
+  const f = Math.max(1, Math.round(Math.max(W, H) / 400)), w = Math.max(8, Math.ceil(W / f)), h = Math.max(8, Math.ceil(H / f));
+  const chans = mode === 'color' ? 3 : 1, bg = [];
+  for (let c = 0; c < chans; c++) {
+    const a = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let m = 0; const y0 = y * f, x0 = x * f; for (let yy = y0; yy < Math.min(H, y0 + f); yy += Math.max(1, f >> 1)) for (let xx = x0; xx < Math.min(W, x0 + f); xx += Math.max(1, f >> 1)) { const i = (yy * W + xx) * 4, v = chans === 1 ? (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000 : d[i + c]; if (v > m) m = v; } a[y * w + x] = m; }
+    const rr = Math.max(2, Math.round(w / 40));       // wider than the letters, narrower than a shadow
+    let b = maxFilterF(a, w, h, rr); b = boxBlurF(b, w, h, rr); b = boxBlurF(b, w, h, rr);
+    bg.push(b);
+  }
+  const lum = new Float32Array(n), hist = new Uint32Array(256), bgAt = [];
+  const bil = (b, x, y) => { const u = Math.min(w - 1.001, Math.max(0, (x + 0.5) / f - 0.5)), v = Math.min(h - 1.001, Math.max(0, (y + 0.5) / f - 0.5)), i = u | 0, j = v | 0, fx = u - i, fy = v - j; return (b[j * w + i] * (1 - fx) + b[j * w + i + 1] * fx) * (1 - fy) + (b[(j + 1) * w + i] * (1 - fx) + b[(j + 1) * w + i + 1] * fx) * fy; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, p = y * W + x, g = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000, B = chans === 1 ? bil(bg[0], x, y) : (bil(bg[0], x, y) * 299 + bil(bg[1], x, y) * 587 + bil(bg[2], x, y) * 114) / 1000;
+    const v = Math.min(255, g / Math.max(40, B) * 255); lum[p] = v; hist[v | 0]++;
+  }
+  const pct = q => { let s = 0, t = n * q; for (let i = 0; i < 256; i++) { s += hist[i]; if (s >= t) return i; } return 255; };
+  const lo = Math.min(120, Math.max(10, pct(0.012))), hi = Math.max(190, Math.min(232, pct(0.5) - 10));
+  const lv = (v, a, b) => { let t = (v - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t) * 0.4 + t * 0.6; };
+  if (mode === 'bw') {
+    const th = (lo + hi) * 0.5 * 0.92 + 4;
+    for (let y = 0, p = 0; y < H; y++) for (let x = 0; x < W; x++, p++) { const t = Math.min(1, Math.max(0, (lum[p] - th) / 28 + 0.5)), v = t * 255, i = p * 4; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  } else if (mode === 'color') {
+    for (let y = 0, p = 0; y < H; y++) for (let x = 0; x < W; x++, p++) {
+      const i = p * 4;
+      for (let c = 0; c < 3; c++) { const B = Math.max(40, bil(bg[c], x, y)), v = Math.min(255, d[i + c] / B * 255); d[i + c] = lv(v, lo * 0.9, hi) * 255; }
+      d[i + 3] = 255;
+    }
+  } else {
+    for (let p = 0, i = 0; p < n; p++, i += 4) { const v = lv(lum[p], lo, hi) * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  }
+  sx.putImageData(im, 0, 0); return src;
+}
+/* removes what is left of the background at the edges: dark scraps touching the border, and a half-cut line at the very top / bottom */
+function cleanScanEdges(c) {
+  const W = c.width, H = c.height, cx = c.getContext('2d', { willReadFrequently: true }), im = cx.getImageData(0, 0, W, H), d = im.data, n = W * H;
+  const dark = p => (d[p * 4] * 299 + d[p * 4 + 1] * 587 + d[p * 4 + 2] * 114) / 1000 < 110;
+  const seen = new Uint8Array(n), st = new Int32Array(n);
+  const flood = s0 => { let sp = 0, a = 0; const cells = []; st[sp++] = s0; seen[s0] = 1;
+    while (sp) { const p = st[--sp]; a++; cells.push(p); const x = p % W, y = (p / W) | 0;
+      if (x > 0 && !seen[p - 1] && dark(p - 1)) { seen[p - 1] = 1; st[sp++] = p - 1; } if (x < W - 1 && !seen[p + 1] && dark(p + 1)) { seen[p + 1] = 1; st[sp++] = p + 1; }
+      if (y > 0 && !seen[p - W] && dark(p - W)) { seen[p - W] = 1; st[sp++] = p - W; } if (y < H - 1 && !seen[p + W] && dark(p + W)) { seen[p + W] = 1; st[sp++] = p + W; } }
+    return cells; };
+  const edgeCells = []; for (let x = 0; x < W; x++) { edgeCells.push(x, (H - 1) * W + x); } for (let y = 0; y < H; y++) { edgeCells.push(y * W, y * W + W - 1); }
+  for (const p of edgeCells) { if (seen[p] || !dark(p)) continue; const cells = flood(p); if (cells.length < n * 0.02) for (const q of cells) { d[q * 4] = d[q * 4 + 1] = d[q * 4 + 2] = 255; } }
+  cx.putImageData(im, 0, 0);
+  // rows with ink
+  const ink = new Int32Array(H); for (let y = 0; y < H; y++) { let a = 0; for (let x = 0; x < W; x += 2) if ((d[(y * W + x) * 4] + d[(y * W + x) * 4 + 1] + d[(y * W + x) * 4 + 2]) / 3 < 120) a++; ink[y] = a; }
+  const gap = Math.max(3, Math.round(H * 0.006)); let top = 0, bot = H;
+  let y = H - 1; while (y > 0 && ink[y] === 0) y--; const be = y; while (y > 0 && ink[y] > 0) y--; const bandH = be - y;   // last ink band
+  if (bandH > 0 && bandH < H * 0.04) { let g = 0; while (y > 0 && ink[y] === 0) { g++; y--; } if (g >= gap) bot = Math.min(H, be - bandH + 1 + 0) ; }
+  if (bot < H) { bot = Math.max(bot, Math.round(H * 0.5)); }
+  { let y2 = 0; while (y2 < H - 1 && ink[y2] === 0) y2++; const ts = y2; while (y2 < H - 1 && ink[y2] > 0) y2++; const tb = y2 - ts;     // first ink band
+    if (tb > 0 && tb < H * 0.03) { let g = 0; while (y2 < H - 1 && ink[y2] === 0) { g++; y2++; } if (g >= gap * 2) top = y2; } }
+  if (bot >= H && !top) return c;
+  const o = document.createElement('canvas'); o.width = W; o.height = bot - top; o.getContext('2d').drawImage(c, 0, top, W, bot - top, 0, 0, W, bot - top); c.width = c.height = 0; return o;
+}
+/* the whole clean-up: cut out + flatten, level the lines, then whiten. mode: 'gray' | 'color' | 'bw' | 'none' */
+function scanDocument(c, mode) {
+  const notes = []; let cur = c, changed = false;
+  const cf = cropFlatten(c);
+  if (cf) { cur = cf.canvas; changed = true; notes.push(cf.how); } else notes.push('no clear paper edge found, whole picture kept');
+  const t = deskewCanvas(cur); if (t.canvas !== cur) { if (cur !== c) cur.width = cur.height = 0; cur = t.canvas; changed = true; }
+  const dw = dewarpCanvas(cur); if (dw.changed) { if (cur !== c) cur.width = cur.height = 0; cur = dw.canvas; changed = true; notes.push('bent lines fixed'); }
+  if (t.angle) notes.push('tilt ' + Math.abs(t.angle) + '°');
+  if (mode !== 'none') {
+    if (cur === c) { const cc = document.createElement('canvas'); cc.width = c.width; cc.height = c.height; cc.getContext('2d').drawImage(c, 0, 0); cur = cc; }
+    enhanceScan(cur, mode); cur = cleanScanEdges(cur); changed = true; notes.push(mode === 'bw' ? 'black & white' : mode === 'color' ? 'colour cleaned' : 'cleaned and whitened');
+  }
+  return { canvas: cur, angle: 0, measured: 0, bent: null, changed, scanNote: notes.join(', ') };
+}
 
 /* =====================================================================
    4o. PDF -> EXCEL (.xlsx) and CSV
        Reads the position of every piece of text, groups it into rows and columns and writes a real
        Excel file (made with JSZip, no extra library). Scanned pages use the OCR result if you ran OCR.
    ===================================================================== */
-async function pageTextItems(n) {                    // [{x, y (baseline, from top), w, fs, str}]
+/* PDF font name -> a font every copy of Word has (same look and width where possible) */
+const WF_MAP = [[/^(arial|helvetica|liberationsans|arimo|nimbussans|swiss|nimbussan)/, 'Arial'], [/^(timesnewroman|times|liberationserif|tinos|nimbusroman|nimbusrom)/, 'Times New Roman'], [/^(couriernew|courier|liberationmono|cousine|nimbusmono)/, 'Courier New'],
+  [/^consolas/, 'Consolas'], [/^(calibri|carlito)/, 'Calibri'], [/^(cambria|caladea)/, 'Cambria'], [/^verdana/, 'Verdana'], [/^tahoma/, 'Tahoma'], [/^georgia/, 'Georgia'], [/^trebuchet/, 'Trebuchet MS'], [/^segoeui/, 'Segoe UI'],
+  [/^(nirmala)/, 'Nirmala UI'], [/^vrinda/, 'Vrinda'], [/^kalpurush/, 'Kalpurush'], [/^solaimanlipi/, 'SolaimanLipi'], [/^siyamrupali/, 'Siyam Rupali'], [/^nikosh/, 'Nikosh'], [/^notosansbengali/, 'Noto Sans Bengali'], [/^shonar/, 'Shonar Bangla'],
+  [/^(bookantiqua)/, 'Book Antiqua'], [/^(palatino)/, 'Palatino Linotype'], [/^(garamond)/, 'Garamond'], [/^(centurygothic)/, 'Century Gothic'], [/^(lucida)/, 'Lucida Sans'], [/^(impact)/, 'Impact'], [/^(comicsans)/, 'Comic Sans MS'], [/^(symbol)/, 'Symbol']];
+function wordFont(f) {                                // f = { name, bold, italic, fb } from the PDF
+  let raw = String((f && f.name) || '').replace(/^[A-Z]{6}\+/, ''), low = raw.toLowerCase(), key = low.replace(/[^a-z]/g, '');
+  const bold = !!(f && f.bold) || /bold|black|heavy|semibold|demi/.test(low), italic = !!(f && f.italic) || /italic|oblique/.test(low);
+  const base = key.replace(/(psmt|mt|ps|bolditalic|boldoblique|bold|italic|oblique|regular|roman(?!$)|semibold|black|light|medium|narrow|condensed)+$/g, '');
+  let name = null; for (const [re, nm] of WF_MAP) if (re.test(base) || re.test(key)) { name = nm; break; }
+  if (!name) {
+    const fb = (f && f.fb) || '', serif = /serif/.test(fb) && !/sans/.test(fb) || /(serif|roman|garamond|minion|palatino|georgia|cambria|book|century|didot|bodoni|baskerville|caslon)/.test(low) && !/sans/.test(low), mono = /mono|courier|consol|typewriter/.test(low) || fb === 'monospace';
+    name = mono ? 'Courier New' : serif ? 'Times New Roman' : 'Arial';
+  }
+  return { name, bold, italic };
+}
+async function pageTextItems(n, withFonts) {          // [{x, y (baseline, from top), w, fs, str, font}]
   const page = await S.pdf.getPage(n), vp = page.getViewport({ scale: 1 }), tc = await page.getTextContent(), out = [];
+  if (withFonts) { try { await page.getOperatorList(); } catch {} }      // loads the fonts so their real names can be read
+  const finfo = {}, fontOf = id => {
+    if (id in finfo) return finfo[id]; let o = null;
+    try { if (page.commonObjs.has(id)) { const f = page.commonObjs.get(id); o = { name: f.name || '', bold: !!f.bold, italic: !!f.italic, fb: f.fallbackName || '' }; } } catch {}
+    return finfo[id] = withFonts ? wordFont(o || { name: '', fb: (tc.styles && tc.styles[id] && tc.styles[id].fontFamily) || '' }) : null;
+  };
   for (const it of tc.items) {
     if (typeof it.str !== 'string' || !it.str.trim()) continue;
     const t = pdfjsLib.Util.transform(vp.transform, it.transform), fs = Math.hypot(t[2], t[3]) || 10;
-    out.push({ x: t[4], y: t[5], w: (it.width || 0) * vp.scale, fs, str: it.str });
+    out.push({ x: t[4], y: t[5], w: (it.width || 0) * vp.scale, fs, str: it.str, font: fontOf(it.fontName) });
   }
   if (!out.length && S.ocr[n] && S.ocr[n].words) {     // scanned page: use the OCR words
     const o = S.ocr[n], kx = vp.width / o.w, ky = vp.height / o.h;
@@ -4895,6 +5225,10 @@ const csvCell = v => { let t = String(v).replace(/[\u0000-\u0008\u000B\u000C\u00
 
 
 /* ---------- text + tables for the Word export: finds table blocks and ordinary paragraphs on a page ---------- */
+function domFont(items) {                              // the font used for most of the letters
+  const t = new Map(); for (const it of items) if (it.font) { const k = JSON.stringify(it.font); t.set(k, (t.get(k) || 0) + it.str.length); }
+  let b = null, bn = -1; for (const [k, v] of t) if (v > bn) { bn = v; b = k; } return b ? JSON.parse(b) : null;
+}
 function itemsToBlocks(items, scanned) {
   if (!items.length) return [];
   items = items.slice().sort((a, b) => a.y - b.y || a.x - b.x);
@@ -4914,6 +5248,12 @@ function itemsToBlocks(items, scanned) {
       if (c && gap < 0.9 * l.fs) { c.str += (gap > 0.15 * l.fs ? ' ' : '') + it.str; c.w = it.x + it.w - c.x; } else l.cells.push({ x: it.x, w: it.w, str: it.str });
     }
     l.left = l.items[0].x; l.right = Math.max(...l.items.map(i => i.x + i.w)); l.text = l.cells.map(c => c.str).join(' ');
+    l.runs = []; let pv = null;                       // pieces with their own font and size (bold word in the middle of a line, etc.)
+    for (const it of l.items) {
+      const k = it.font ? it.font.name + (it.font.bold ? 'b' : '') + (it.font.italic ? 'i' : '') + '|' + Math.round(it.fs * 2) : '|' + Math.round(it.fs * 2), gap = pv ? it.x - (pv.x + pv.w) : 0, sep = pv && gap > 0.15 * l.fs ? ' ' : '', r = l.runs[l.runs.length - 1];
+      if (r && r.k === k) r.text += sep + it.str; else { if (r) r.text += sep; l.runs.push({ k, text: it.str, font: it.font, fs: it.fs }); }
+      pv = it;
+    }
   }
   const aligned = (a, b) => { let n = 0; for (const c of a.cells) if (b.cells.some(d => Math.abs(d.x - c.x) <= 0.9 * med || Math.abs((d.x + d.w) - (c.x + c.w)) <= 0.9 * med)) n++; return n >= 2; };
   const blocks = []; let i = 0;
@@ -4926,7 +5266,7 @@ function itemsToBlocks(items, scanned) {
         const part = lines.slice(i, j), grid = itemsToGrid(part.flatMap(x => x.items), true), n = grid.colX.length;
         grid.forEach(r => { while (r.length < n) r.push(''); });
         const right = Math.max(...part.map(x => x.right));
-        blocks.push({ type: 'table', rows: grid, colX: grid.colX, left: Math.min(...part.map(x => x.left)), right, fs: med });
+        blocks.push({ type: 'table', rows: grid, colX: grid.colX, left: Math.min(...part.map(x => x.left)), right, fs: med, y0: part[0].y, y1: part[part.length - 1].y, font: domFont(part.flatMap(x => x.items)) });
         i = j; continue;
       }
     }
@@ -4934,13 +5274,13 @@ function itemsToBlocks(items, scanned) {
   }
   const out = [];                                     // 4. lines -> paragraphs (join wrapped lines of one paragraph)
   let cur = null;
-  const flush = () => { if (cur) { out.push({ type: 'p', text: cur.text.trim(), fs: cur.fs, head: cur.fs >= 1.25 * med }); cur = null; } };
+  const flush = () => { if (cur) { out.push({ type: 'p', text: cur.text.trim(), runs: cur.runs, fs: cur.fs, head: cur.fs >= 1.25 * med, x0: cur.left, x1: cur.right, y0: cur.y0, y1: cur.y, nl: cur.nl }); cur = null; } };
   const lens = lines.map(l => l.right), pageRight = lens.sort((a, b) => a - b)[Math.floor(lens.length * 0.85)] || 0;
   for (const b of blocks) {
     if (b.type === 'table') { flush(); out.push(b); continue; }
     const l = b.l, head = l.fs >= 1.25 * med;
-    if (!scanned && cur && !cur.head && !head && Math.abs(l.fs - cur.fs) < 0.2 * med && l.y - cur.y < 1.55 * l.fs && cur.right >= pageRight - 4 * med && Math.abs(l.left - cur.left) < 3 * med) { cur.text += ' ' + l.text; cur.y = l.y; cur.right = l.right; }
-    else { flush(); cur = { text: l.text, fs: l.fs, y: l.y, left: l.left, right: l.right, head }; }
+    if (!scanned && cur && !cur.head && !head && Math.abs(l.fs - cur.fs) < 0.2 * med && l.y - cur.y < 1.55 * l.fs && cur.right >= pageRight - 4 * med && Math.abs(l.left - cur.left) < 3 * med) { cur.text += ' ' + l.text; cur.y = l.y; cur.right = Math.max(cur.right, l.right); cur.nl++; const lr = cur.runs[cur.runs.length - 1]; if (lr) lr.text += ' '; cur.runs = cur.runs.concat(l.runs.map(r => ({ ...r }))); }
+    else { flush(); cur = { text: l.text, fs: l.fs, y: l.y, y0: l.y, nl: 1, left: l.left, right: l.right, head, runs: l.runs.map(r => ({ ...r })) }; }
     if (head) flush();
   }
   flush();
@@ -4971,10 +5311,10 @@ function toolPdf2Excel() {
     showLoading(true, 'Making the Excel file…');
     const blob = await gridsToXlsx(book, num.input.checked);
     status.textContent = rep.slice(0, 12).join('\n') + (rep.length > 12 ? '\n…' : '') + (empty ? '\n' + empty + ' page(s) had no text.' : '') + '\nCheck the result in Excel: complex layouts may need small fixes.';
-    const dl = h('button', { className: 'btn-primary', textContent: '⬇ Download Excel (.xlsx, ' + fmtSize(blob.size) + ')' }); dl.onclick = () => saveBlob(blob, baseName() + '.xlsx');
+    const dl = saveRow(blob, baseName() + '.xlsx');
     const csv = out.flatMap(s => s.rows).map(r => r.map(csvCell).join(',')).join('\r\n');
     const cb = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
-    const dc = h('button', { className: 'btn-block', textContent: '⬇ Download CSV (' + fmtSize(cb.size) + ')' }); dc.onclick = () => saveBlob(cb, baseName() + '.csv');
+    const dc = h('div', {}, h('div', { className: 'tool-hint', textContent: 'Or as CSV (plain text, opens in any spreadsheet):' }), saveRow(cb, baseName() + '.csv'));
     res.append(dl, dc);
   });
   toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Turns the text of the open PDF into an Excel sheet. Works best with PDFs made on a computer (bank statements, bills, reports). Scanned pages need OCR first. Bengali text is kept.' }),
@@ -5017,7 +5357,7 @@ function openShareDialog(blob, name, saved) {
     b.onclick = async () => { try { await navigator.share({ files: [file], title: name }); close(); } catch (e) { if (e && e.name !== 'AbortError') toast('Sharing did not work. Save the file and attach it by hand.'); } };
     body.push(b, h('div', { className: 'tool-hint', textContent: 'The file is attached for you. In the list, choose Gmail or WhatsApp, then pick the person there.' }));
   } else body.push(h('div', { className: 'tool-hint', textContent: 'This browser cannot attach files by itself. Save the file, then use the buttons below and attach it from your Downloads.' }));
-  if (!saved) { const sv = h('button', { className: 'btn-block', type: 'button', textContent: '⬇ Save a copy first' }); sv.onclick = () => { const u = URL.createObjectURL(blob), a = h('a', { href: u, download: safeFileName(name) }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }; body.push(sv); }
+  if (!saved) { const sv = h('button', { className: 'btn-block', type: 'button', textContent: '💾 Save a copy first' }); sv.onclick = () => { directDownload(blob, safeFileName(name)); toast('Download started'); }; body.push(sv); }
   const eb = h('button', { className: 'btn-block', type: 'button', textContent: '✉ Open an email to this address' });
   eb.onclick = () => {
     const a = email.value.trim(); if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a)) { toast('Type a valid email address'); return; }
@@ -5174,7 +5514,7 @@ function toolTranslate() {
     finally { go.disabled = false; }
     out.value = result; status.textContent = '✅ Translated ' + how + '. Machine translation can make mistakes.';
     const cp = h('button', { className: 'btn-block', textContent: '📋 Copy' }); cp.onclick = async () => { try { await navigator.clipboard.writeText(result); toast('Copied'); } catch { out.select(); document.execCommand('copy'); toast('Copied'); } };
-    const sv = h('button', { className: 'btn-block', textContent: '⬇ Save as text file' }); sv.onclick = () => saveBlob(new Blob(['﻿' + result], { type: 'text/plain;charset=utf-8' }), baseName() + '-' + t + '.txt');
+    const sv = h('button', { className: 'btn-block', textContent: '💾 Save / Download as text file' }); sv.onclick = () => saveBlob(new Blob(['﻿' + result], { type: 'text/plain;charset=utf-8' }), baseName() + '-' + t + '.txt');
     const sh = h('button', { className: 'btn-block', textContent: '📤 Share' }); sh.onclick = () => openShareDialog(new Blob(['﻿' + result], { type: 'text/plain;charset=utf-8' }), baseName() + '-' + t + '.txt', false);
     btns.append(cp, sv, sh);
   });
@@ -5289,7 +5629,7 @@ function pnText(n, total, kind, style) {
 function toolPageNum() {
   if (!pdfNeeded()) return;
   toolTitle.textContent = 'Page numbers';
-  let pos = '';                                       // nothing chosen = no numbers
+  let pos = '', cust = null, saveAfter = false;       // nothing chosen = no numbers; cust = place dragged in the preview {fx, fy} (fractions of the page)
   const POS = [['tl', 'Top left'], ['tc', 'Top center'], ['tr', 'Top right'], ['bl', 'Bottom left'], ['bc', 'Bottom center'], ['br', 'Bottom right']];
   const fmt = h('select', {}, ...PN_FORMATS.map(([v, l]) => opt(v, l)));
   const style = h('select', {}, opt('n', 'Number only'), opt('page', 'Page 1'), opt('of', 'Page 1 of 10'), opt('slash', '1 / 10'), opt('dash', '– 1 –'));
@@ -5302,17 +5642,18 @@ function toolPageNum() {
   const total = () => Math.max(1, (+start.value || 1) + S.numPages - 1);
   const sample = () => pnText(Math.max(1, +start.value || 1), total(), fmt.value, style.value);
   const refresh = () => {
-    Object.entries(btns).forEach(([k, b]) => b.classList.toggle('on', k === pos));
-    pvLabel.hidden = !pos; pvLabel.textContent = sample(); pvLabel.className = 'pnLab ' + pos; pvLabel.style.color = color.value; pvLabel.style.fontWeight = bold.input.checked ? '700' : '400';
-    go.disabled = !pos; hint.textContent = pos ? '' : 'Choose where the number goes. Without a position no page numbers are added.';
+    Object.entries(btns).forEach(([k, b]) => { b.classList.toggle('on', k === pos && !cust); b.setAttribute('aria-pressed', String(k === pos && !cust)); });
+    pvLabel.hidden = !pos || !!cust; pvLabel.textContent = sample(); pvLabel.className = 'pnLab ' + pos; pvLabel.style.color = color.value; pvLabel.style.fontWeight = bold.input.checked ? '700' : '400';
+    go.disabled = pvBtn.disabled = !pos && !cust; hint.textContent = (pos || cust) ? (cust ? 'Custom place (moved in the preview).' : '') : 'Choose where the number goes. Without a position no page numbers are added.';
+    if (pvOpen) pvPlace();
   };
-  POS.forEach(([k, l]) => { const b = h('button', { type: 'button', className: 'pnPos', textContent: l, title: l }); b.setAttribute('aria-pressed', 'false'); b.onclick = () => { pos = pos === k ? '' : k; Object.values(btns).forEach(x => x.setAttribute('aria-pressed', 'false')); if (pos) btns[pos].setAttribute('aria-pressed', 'true'); refresh(); }; btns[k] = b; grid.append(b); });
+  POS.forEach(([k, l]) => { const b = h('button', { type: 'button', className: 'pnPos', textContent: l, title: l }); b.setAttribute('aria-pressed', 'false'); b.onclick = () => { cust = null; pos = pos === k ? '' : k; Object.values(btns).forEach(x => x.setAttribute('aria-pressed', 'false')); if (pos) btns[pos].setAttribute('aria-pressed', 'true'); refresh(); }; btns[k] = b; grid.append(b); });
   const hint = h('div', { className: 'tool-hint' }), res = h('div');
   const go = h('button', { className: 'btn-primary', textContent: 'Add page numbers' });
-  [fmt, style, start, size, color].forEach(e => e.addEventListener('input', refresh)); bold.input.addEventListener('change', refresh);
-  go.onclick = guarded(async () => {
+  [fmt, style, start, size, color, range].forEach(e => e.addEventListener('input', refresh)); bold.input.addEventListener('change', refresh); skip1.input.addEventListener('change', refresh); fromFirst.input.addEventListener('change', refresh);
+  const goRun = guarded(async () => {
     res.replaceChildren();
-    if (!pos) { toast('Choose where the page number goes'); return; }
+    if (!pos && !cust) { toast('Choose where the page number goes'); return; }
     const sel = parseRange(range.value, S.numPages); if (!sel || !sel.length) { toast('Invalid page range (document has ' + S.numPages + ' pages)'); return; }
     const todo = sel.filter(n => !(skip1.input.checked && n === 1));
     if (!todo.length) { toast('No page left to number'); return; }
@@ -5327,16 +5668,71 @@ function toolPageNum() {
       let tw, tt, im = null;
       if (/^[\x20-\x7E]*$/.test(t)) { tw = font.widthOfTextAtSize(t, pss); tt = pss * 0.72; }
       else { const k = t + '|' + pss; if (!imgCache[k]) { const r = await textPngBytes(t, pss * 3, hex); imgCache[k] = { img: await doc.embedPng(r.bytes), w: r.w / 3, h: r.h / 3 }; } im = imgCache[k]; tw = im.w; tt = im.h; }
-      const m = 24 * bigk, vx = pos[1] === 'l' ? m : pos[1] === 'r' ? b.Vw - m - tw : (b.Vw - tw) / 2, vy = pos[0] === 'b' ? m : b.Vh - m - tt, [x, y] = visToPage(b, vx, vy);
+      const m = 24 * bigk; let vx, vy;
+      if (cust) { vx = Math.min(b.Vw - tw - 2, Math.max(2, cust.fx * b.Vw - tw / 2)); vy = Math.min(b.Vh - tt - 2, Math.max(2, b.Vh * (1 - cust.fy) - tt / 2)); }
+      else { vx = pos[1] === 'l' ? m : pos[1] === 'r' ? b.Vw - m - tw : (b.Vw - tw) / 2; vy = pos[0] === 'b' ? m : b.Vh - m - tt; }
+      const [x, y] = visToPage(b, vx, vy);
       if (im) page.drawImage(im.img, { x, y, width: im.w, height: im.h, rotate: degrees(b.rot) });
       else page.drawText(t, { x, y, size: pss, font, color: col, rotate: degrees(b.rot) });
     }
     showLoading(false);
-    res.append(resultBox(await doc.save(), baseName() + '-numbered.pdf', 'Numbered ' + todo.length + ' page(s). Example: ' + sample()));
+    const outBytes = await doc.save();
+    res.append(resultBox(outBytes, baseName() + '-numbered.pdf', 'Numbered ' + todo.length + ' page(s). Example: ' + sample()));
+    if (saveAfter) saveBlob(new Blob([outBytes], { type: 'application/pdf' }), baseName() + '-numbered.pdf');
   });
+  go.onclick = () => { saveAfter = false; goRun(); };
+  /* ---- preview: see the numbers on a real page, drag them to another place, then save ---- */
+  let pvOpen = false, pvIdx = 0, pvInfo = null, pvToken = 0;
+  const pvPanel = h('div', { className: 'pnPv', hidden: true }), pvStage = h('div', { className: 'pnStage' }), pvCv = h('canvas'), pvTag = h('div', { className: 'pnTag', tabindex: '0', role: 'img' });
+  pvTag.setAttribute('aria-label', 'Page number. Drag it, or use the arrow keys.'); pvStage.append(pvCv, pvTag);
+  const pvLab = h('div', { className: 'tool-hint', style: 'text-align:center' }), pvMsg = h('div', { className: 'tool-hint' });
+  const mkB = (t, ti) => { const b = h('button', { type: 'button', className: 'pnNb', textContent: t, title: ti }); b.setAttribute('aria-label', ti); return b; };
+  const bPrev = mkB('◀', 'Previous page'), bNext = mkB('▶', 'Next page'), bL = mkB('⬅', 'Move left'), bR = mkB('➡', 'Move right'), bU = mkB('⬆', 'Move up'), bD = mkB('⬇', 'Move down');
+  const bReset = h('button', { type: 'button', className: 'btn-block', textContent: '↩ Back to the chosen place' }), bSave = h('button', { type: 'button', className: 'btn-primary', textContent: '💾 Save / Download with these numbers' });
+  const todoNow = () => { const sel = parseRange(range.value, S.numPages); if (!sel || !sel.length) return null; const t = sel.filter(n => !(skip1.input.checked && n === 1)); return t.length ? t : null; };
+  const centerOf = (tw, tt, Vw, Vh, bigk) => {                          // where the number's centre is (fractions of the page)
+    if (cust) return cust; const m = 24 * bigk, k = pos[1] === 'l' ? (m + tw / 2) / Vw : pos[1] === 'r' ? (Vw - m - tw / 2) / Vw : 0.5;
+    return { fx: k, fy: pos[0] === 'b' ? 1 - (m + tt / 2) / Vh : (m + tt / 2) / Vh };
+  };
+  const pvPlace = () => {
+    if (!pvInfo) return; const todo = todoNow(); if (!todo) { pvMsg.textContent = 'The page range is not valid.'; return; }
+    pvIdx = Math.min(pvIdx, todo.length - 1); const n = todo[pvIdx], st = Math.max(0, Math.floor(+start.value || 0)), fF = fromFirst.input.checked;
+    const num = fF ? st + pvIdx : st + n - 1, tot = fF ? st + todo.length - 1 : st + S.numPages - 1;
+    pvTag.textContent = pnText(num, tot, fmt.value, style.value); pvLab.textContent = 'Page ' + n + ' of ' + S.numPages + '   (' + (pvIdx + 1) + ' / ' + todo.length + ' numbered)';
+    const { Vw, Vh, sc } = pvInfo, bigk = Math.max(1, Math.min(Vw, Vh) / 595), pss = Math.min(40, Math.max(6, +size.value || 12)) * bigk;
+    pvTag.style.fontSize = (pss * sc) + 'px'; pvTag.style.color = color.value; pvTag.style.fontWeight = bold.input.checked ? '700' : '400';
+    if (!pos && !cust) { pvTag.hidden = true; return; } pvTag.hidden = false;
+    const c = centerOf(pvTag.offsetWidth / sc, pss * 0.72, Vw, Vh, bigk); pvTag.style.left = (c.fx * 100) + '%'; pvTag.style.top = (c.fy * 100) + '%';
+  };
+  const pvDraw = async () => {
+    const tok = ++pvToken, todo = todoNow(); if (!todo) { pvMsg.textContent = 'The page range is not valid.'; return; }
+    pvIdx = Math.max(0, Math.min(pvIdx, todo.length - 1)); pvMsg.textContent = 'Loading the page…';
+    try {
+      const page = await S.pdf.getPage(todo[pvIdx]), v1 = page.getViewport({ scale: 1 }), cssW = Math.max(150, Math.min(360, (toolBody.clientWidth || 340) - 24)), sc = cssW / v1.width, dpr = Math.min(2, window.devicePixelRatio || 1);
+      const vp = page.getViewport({ scale: sc * dpr }); pvCv.width = Math.round(vp.width); pvCv.height = Math.round(vp.height); pvCv.style.width = cssW + 'px'; pvCv.style.height = Math.round(v1.height * sc) + 'px';
+      const cx = pvCv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, pvCv.width, pvCv.height);
+      await page.render({ canvasContext: cx, viewport: vp }).promise; if (tok !== pvToken) return;
+      pvInfo = { Vw: v1.width, Vh: v1.height, sc }; pvMsg.textContent = 'Drag the number (or tap a spot on the page) to move it. The arrows move it a little. Your notes are not drawn here.'; pvPlace();
+    } catch (e) { console.error(e); pvMsg.textContent = 'Could not show this page.'; }
+  };
+  const setCust = (fx, fy) => { cust = { fx: Math.min(0.97, Math.max(0.03, fx)), fy: Math.min(0.98, Math.max(0.02, fy)) }; refresh(); };
+  const nudge = (dx, dy) => { if (!pvInfo) return; const { Vw, Vh, sc } = pvInfo, bigk = Math.max(1, Math.min(Vw, Vh) / 595), pss = Math.min(40, Math.max(6, +size.value || 12)) * bigk, c = centerOf(pvTag.offsetWidth / sc, pss * 0.72, Vw, Vh, bigk); setCust(c.fx + dx, c.fy + dy); };
+  bL.onclick = () => nudge(-0.005, 0); bR.onclick = () => nudge(0.005, 0); bU.onclick = () => nudge(0, -0.004); bD.onclick = () => nudge(0, 0.004);
+  pvTag.onkeydown = e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (d) { e.preventDefault(); nudge(d[0] * (e.shiftKey ? 0.02 : 0.005), d[1] * (e.shiftKey ? 0.02 : 0.004)); } };
+  let dragging = false;
+  const dragTo = e => { const r = pvStage.getBoundingClientRect(); setCust((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
+  pvStage.addEventListener('pointerdown', e => { if (!pvInfo) return; dragging = true; try { pvStage.setPointerCapture(e.pointerId); } catch {} dragTo(e); e.preventDefault(); });
+  pvStage.addEventListener('pointermove', e => { if (dragging) dragTo(e); });
+  const endDrag = () => { dragging = false; }; pvStage.addEventListener('pointerup', endDrag); pvStage.addEventListener('pointercancel', endDrag);
+  bPrev.onclick = () => { pvIdx = Math.max(0, pvIdx - 1); pvDraw(); }; bNext.onclick = () => { const t = todoNow(); pvIdx = Math.min((t ? t.length : 1) - 1, pvIdx + 1); pvDraw(); };
+  bReset.onclick = () => { cust = null; if (!pos) pos = 'bc'; refresh(); };
+  bSave.onclick = () => { saveAfter = true; goRun(); };
+  pvPanel.append(pvLab, h('div', { className: 'pnNav' }, bPrev, bNext), h('div', { className: 'pnStageWrap' }, pvStage), h('div', { className: 'pnNav' }, bL, bU, bD, bR), pvMsg, bReset, bSave);
+  const pvBtn = h('button', { className: 'btn-block', type: 'button', textContent: '👁 Preview and adjust' });
+  pvBtn.onclick = () => { if (!(pos || cust)) { toast('Choose where the number goes first'); return; } pvOpen = !pvOpen; pvPanel.hidden = !pvOpen; pvBtn.textContent = pvOpen ? '🙈 Hide preview' : '👁 Preview and adjust'; if (pvOpen) { pvIdx = 0; pvDraw(); pvPanel.scrollIntoView({ block: 'nearest' }); } };
   toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Add numbers to the pages, like Word. 1) Choose the place, 2) choose the style, 3) press the button.' }),
     h('div', { className: 'pnWrap' }, grid, prev), frow('Number style', fmt), frow('Text', style), frow('Start at', start), frow('Size', size), frow('Color', color), bold.row,
-    skip1.row, fromFirst.row, frow('Pages', range), hint, go, res);
+    skip1.row, fromFirst.row, frow('Pages', range), hint, pvBtn, pvPanel, go, res);
   refresh();
 }
 
@@ -6564,18 +6960,18 @@ const HELP_DOC = [
     bn: ['ফর্ম পূরণ', ['PDF-এ ঘর থাকলে 📋 Form বোতাম আসে। ঘরে লিখে পূরণ করা কপি সেভ করো, flatten করো (লেখা স্থায়ী করা) বা সব মুছে দাও।', 'ফর্মের লেখা ফাইল খোলা থাকা পর্যন্তই মেমরিতে থাকে, ব্রাউজারে জমা হয় না।']] },
   { ic: '🧰', en: ['Tools menu and search', ['Open 🧰 Tools. Type in the search box at the top to find a tool quickly (for example “invoice”, “merge”, “ocr”).', 'Greyed-out tools need an open PDF first.', 'Most tool windows can be moved: drag the title, or use the ◀ ▲ ▼ ▶ buttons to dock it to a side, 👁 to see through it, and double-click the title to put it back in the middle.']],
     bn: ['Tools মেনু ও সার্চ', ['🧰 Tools খোলো। উপরের সার্চ বক্সে লিখলে টুল দ্রুত পাবে (যেমন “invoice”, “merge”, “ocr”)।', 'ধূসর টুলের জন্য আগে একটা PDF খুলতে হয়।', 'বেশির ভাগ টুল-উইন্ডো সরানো যায়: নামের জায়গা ধরে টানো, বা ◀ ▲ ▼ ▶ দিয়ে পাশে লাগাও, 👁 দিয়ে স্বচ্ছ করো, আর নামে ডবল-ট্যাপ করলে মাঝখানে ফেরে।']] },
-  { ic: '🔀', en: ['Pages: merge, organize, split, crop', ['Merge PDFs: add files, order them, join.', 'Organize pages: reorder, rotate, delete or duplicate pages. You can also move a page from the page list.', 'Extract / split: save chosen pages as a new PDF, or split into parts (ZIP).', 'Crop pages: cut white borders automatically, by margins or by dragging a box.', 'Page numbers: 1 2 3, a b c, I II III or ১ ২ ৩, at the place you choose.', 'Watermark and Stamps: put text on pages.']],
-    bn: ['পেজ: জোড়া, সাজানো, ভাগ, ছাঁটা', ['Merge PDFs: ফাইল যোগ করো, ক্রম ঠিক করো, জোড়া লাগাও।', 'Organize pages: পেজ সাজানো, ঘোরানো, মোছা বা কপি করা। পেজ-তালিকা থেকে একটা পেজ অন্য জায়গায়ও সরানো যায়।', 'Extract / split: বাছাই করা পেজ নতুন PDF হিসেবে রাখো, বা ভাগ করে ZIP নাও।', 'Crop pages: সাদা কিনারা নিজে নিজে, মার্জিন দিয়ে বা বক্স টেনে কাটো।', 'Page numbers: 1 2 3, a b c, I II III বা ১ ২ ৩, যেখানে চাও সেখানে।', 'Watermark ও Stamps: পেজের উপর লেখা বসাও।']] },
+  { ic: '🔀', en: ['Pages: merge, organize, split, crop', ['Merge PDFs: add files, order them, join.', 'Organize pages: reorder, rotate, delete or duplicate pages. You can also move a page from the page list.', 'Extract / split: save chosen pages as a new PDF, or split into parts (ZIP).', 'Crop pages: cut white borders automatically, by margins or by dragging a box.', 'Page numbers: 1 2 3, a b c, I II III or ১ ২ ৩. Choose a place, press “Preview and adjust” to see the number on a real page, drag it (or use the arrows) to move it, then save.', 'Watermark and Stamps: put text on pages.']],
+    bn: ['পেজ: জোড়া, সাজানো, ভাগ, ছাঁটা', ['Merge PDFs: ফাইল যোগ করো, ক্রম ঠিক করো, জোড়া লাগাও।', 'Organize pages: পেজ সাজানো, ঘোরানো, মোছা বা কপি করা। পেজ-তালিকা থেকে একটা পেজ অন্য জায়গায়ও সরানো যায়।', 'Extract / split: বাছাই করা পেজ নতুন PDF হিসেবে রাখো, বা ভাগ করে ZIP নাও।', 'Crop pages: সাদা কিনারা নিজে নিজে, মার্জিন দিয়ে বা বক্স টেনে কাটো।', 'Page numbers: 1 2 3, a b c, I II III বা ১ ২ ৩। জায়গা বেছে “Preview and adjust” চাপলে আসল পেজে নম্বর দেখা যায়; টেনে (বা তীর বোতামে) সরিয়ে তারপর সেভ করো।', 'Watermark ও Stamps: পেজের উপর লেখা বসাও।']] },
   { ic: '✏️', en: ['Edit PDF and Create PDF', ['Edit PDF: change existing text, add text or pictures. Edited pages become pictures, so old words cannot be found or copied.', 'Create PDF: a blank, lined or grid page, or type your own text (Bengali works).', 'Redact: black out names or numbers for good. Redacted pages become pictures and the hidden text is really gone.']],
     bn: ['PDF সম্পাদনা ও নতুন PDF', ['Edit PDF: আগের লেখা বদলাও, লেখা বা ছবি বসাও। বদলানো পেজ ছবি হয়ে যায়, তাই পুরোনো শব্দ আর খুঁজে বা কপি করা যায় না।', 'Create PDF: সাদা, লাইনটানা বা গ্রিদের পেজ, অথবা নিজের লেখা (বাংলা চলে)।', 'Redact: নাম বা নম্বর চিরতরে কালো করে দাও। এই পেজ ছবি হয়ে যায়, ঢাকা লেখা সত্যিই থাকে না।']] },
-  { ic: '🔄', en: ['Converting files', ['PDF → Word: keeps tables as real Word tables. Pages that are only pictures (scans, photos, a PDF made from an image) are read automatically with OCR. Check the words in Word afterwards.', 'Images → PDF: add pictures from your files (no camera is used). “Create PDF and convert to Word” goes straight to the Word step.', 'PDF → Excel, PDF → Text, PDF → Images, Extract images.', 'Word → PDF, Excel / CSV → PDF, Text → PDF: the file is converted, then press the print button and choose “Save as PDF”. Turn OFF “Headers and footers”. Word tables, borders, colours and pictures are kept.', 'OCR: reads Bengali/English text from scanned pages so you can search and copy. The first time it needs internet for the free language data.', 'Straighten: fixes tilted or wavy photographs of receipts.']],
-    bn: ['ফাইল রূপান্তর', ['PDF → Word: টেবিল আসল Word-টেবিল হয়ে আসে। যে পেজ শুধু ছবি (স্ক্যান, ফোনের ছবি, ছবি থেকে বানানো PDF) সেটার লেখা নিজে নিজে OCR দিয়ে পড়া হয়। পরে Word-এ শব্দগুলো মিলিয়ে নিও।', 'Images → PDF: নিজের ফাইল থেকে ছবি যোগ করো (ক্যামেরা ব্যবহার হয় না)। “Create PDF and convert to Word” সরাসরি Word ধাপে নিয়ে যায়।', 'PDF → Excel, PDF → Text, PDF → Images, Extract images।', 'Word → PDF, Excel / CSV → PDF, Text → PDF: ফাইল রূপান্তরের পর print বোতাম চেপে “Save as PDF” বেছে নাও। “Headers and footers” বন্ধ রাখো। Word-এর টেবিল, border, রং ও ছবি থাকে।', 'OCR: স্ক্যান পেজ থেকে বাংলা/ইংরেজি লেখা পড়ে, যাতে খোঁজা ও কপি করা যায়। প্রথমবার ফ্রি ভাষা-ডেটার জন্য ইন্টারনেট লাগে।', 'Straighten: রসিদের বাঁকা বা ঢেউখেলানো ছবি সোজা করে।']] },
+  { ic: '🔄', en: ['Converting files', ['PDF → Word: keeps the fonts (Times, Arial, Calibri, bold, italic…), tables as real Word tables, and one Word page for each PDF page. Pages that are only pictures (scans, photos, a PDF made from an image) are read automatically with OCR. Check the words in Word afterwards.', 'Images → PDF: add pictures from your files (no camera is used). “Create PDF and convert to Word” goes straight to the Word step.', 'PDF → Excel, PDF → Text, PDF → Images, Extract images.', 'Word → PDF, Excel / CSV → PDF, Text → PDF: the file is converted, then press the print button and choose “Save as PDF”. Turn OFF “Headers and footers”. Word tables, borders, colours and pictures are kept.', 'OCR: reads Bengali/English text from scanned pages so you can search and copy. The first time it needs internet for the free language data.', 'Scan clean-up & straighten: turns a photo of a receipt or page into a flat, cropped, white page with clear text (like a scanner app), or just fixes tilt and wavy lines.']],
+    bn: ['ফাইল রূপান্তর', ['PDF → Word: ফন্ট (Times, Arial, Calibri, বোল্ড, ইটালিক…) থাকে, টেবিল আসল Word-টেবিল হয়, আর প্রতি PDF পেজ = এক Word পেজ। যে পেজ শুধু ছবি (স্ক্যান, ফোনের ছবি, ছবি থেকে বানানো PDF) সেটার লেখা নিজে নিজে OCR দিয়ে পড়া হয়। পরে Word-এ শব্দগুলো মিলিয়ে নিও।', 'Images → PDF: নিজের ফাইল থেকে ছবি যোগ করো (ক্যামেরা ব্যবহার হয় না)। “Create PDF and convert to Word” সরাসরি Word ধাপে নিয়ে যায়।', 'PDF → Excel, PDF → Text, PDF → Images, Extract images।', 'Word → PDF, Excel / CSV → PDF, Text → PDF: ফাইল রূপান্তরের পর print বোতাম চেপে “Save as PDF” বেছে নাও। “Headers and footers” বন্ধ রাখো। Word-এর টেবিল, border, রং ও ছবি থাকে।', 'OCR: স্ক্যান পেজ থেকে বাংলা/ইংরেজি লেখা পড়ে, যাতে খোঁজা ও কপি করা যায়। প্রথমবার ফ্রি ভাষা-ডেটার জন্য ইন্টারনেট লাগে।', 'Scan clean-up & straighten: রসিদ বা পাতার ছবি থেকে কাগজ কেটে সোজা, সাদা ও পরিষ্কার পেজ বানায় (স্ক্যানার অ্যাপের মতো); অথবা শুধু বাঁকা লাইন সোজা করে।']] },
   { ic: '🧾', en: ['Invoice maker', ['Three ways to fill it: 🪜 Step by step (simple questions), 🖼 Visual (type on the invoice itself) and 📋 Form (all fields). Open them from the Tools tiles or switch with the tabs.', 'Buttons: Load, Save (in this browser or as a file), 🖍 Highlight, 🖨 Print, 📄 Create PDF, ⚙ Settings (paper, margins, language, currency, colours).', 'Your own details, logo and the customers you used are remembered. Invoice numbers go up by themselves.']],
     bn: ['Invoice maker', ['তিনভাবে ভরা যায়: 🪜 Step by step (সহজ প্রশ্ন), 🖼 Visual (ইনভয়েসের উপরেই লেখা), 📋 Form (সব ঘর)। Tools-এর আলাদা টাইল থেকে বা ট্যাব দিয়ে বদলানো যায়।', 'বোতাম: Load, Save (এই ব্রাউজারে বা ফাইল হিসেবে), 🖍 Highlight, 🖨 Print, 📄 Create PDF, ⚙ Settings (কাগজ, margin, ভাষা, মুদ্রা, রং)।', 'তোমার নিজের তথ্য, লোগো আর আগের গ্রাহকদের নাম মনে থাকে। ইনভয়েস নম্বর নিজে নিজে বাড়ে।']] },
   { ic: '🚚', en: ['Delivery Challan', ['Choose Format 1 (goods list: Sl. No., Description, QTY), Format 2 (packing list: Marks, Kinds, Description, Weight, with an automatic total) or Format 3 (standard grid).', 'Fill the customer, ref. no., date, reference lines (add rows with ＋), items (empty rows are not printed) and the signer.', '⚙ Settings: paper, margins (top space is 1.7 inch for a printed letterhead), font, text size, heading size, bold, row spacing. “Heading style” changes the box at the top right.', 'Save keeps it in this browser or as a file. Create PDF can be opened in the reader to check, sign or share.']],
     bn: ['Delivery Challan', ['Format 1 (মালের তালিকা: Sl. No., Description, QTY), Format 2 (প্যাকিং লিস্ট: Marks, Kinds, Description, Weight, মোট ওজন নিজে যোগ হয়) বা Format 3 (সাধারণ গ্রিদ) বেছে নাও।', 'Customer, ref. no., তারিখ, reference লাইন (＋ দিয়ে row বাড়াও), মালের তালিকা (খালি row ছাপা হয় না) ও সইকারীর নাম লেখো।', '⚙ Settings: কাগজ, margin (ছাপা letterhead-এর জন্য উপরে ১.৭ ইঞ্চি ফাঁকা), ফন্ট, লেখার সাইজ, heading সাইজ, bold, row-র ফাঁক। “Heading style” ডানের উপরের বক্সের স্টাইল বদলায়।', 'Save এই ব্রাউজারে বা ফাইল হিসেবে রাখে। Create PDF করা ফাইল reader-এ খুলে দেখা, সই করা বা শেয়ার করা যায়।']] },
-  { ic: '📤', en: ['Share, print and save', ['📤 Share asks what to send: this page, chosen pages or the whole PDF, with or without your marks. The receiver can comment or sign.', '🖨 Print uses the browser print window. To make a PDF, choose “Save as PDF” as the printer.', '⬇ Download saves the PDF with your highlights, notes and form entries inside.']],
-    bn: ['শেয়ার, প্রিন্ট ও সেভ', ['📤 Share জিজ্ঞেস করে কী পাঠাবে: এই পেজ, বাছাই করা পেজ বা পুরো PDF, তোমার দাগসহ বা ছাড়া। যে পাবে সে মন্তব্য বা সই করতে পারবে।', '🖨 Print ব্রাউজারের print উইন্ডো ব্যবহার করে। PDF বানাতে printer হিসেবে “Save as PDF” বাছো।', '⬇ Download করলে হাইলাইট, নোট ও ফর্মের লেখাসহ PDF সেভ হয়।']] },
+  { ic: '📤', en: ['Share, print and save', ['📤 Share asks what to send: this page, chosen pages or the whole PDF, with or without your marks. The receiver can comment or sign.', '🖨 Print uses the browser print window. To make a PDF, choose “Save as PDF” as the printer.', '⬇ Download saves the PDF with your highlights, notes and form entries inside. Every Save / Download window offers: Download (to the Downloads folder), Save as… (choose the folder, on computers), Send to an app / Save to Files or Drive (on phones), Open in a new tab (if a download does not start) and Share by email / WhatsApp. If one way does not work on your device, try another.']],
+    bn: ['শেয়ার, প্রিন্ট ও সেভ', ['📤 Share জিজ্ঞেস করে কী পাঠাবে: এই পেজ, বাছাই করা পেজ বা পুরো PDF, তোমার দাগসহ বা ছাড়া। যে পাবে সে মন্তব্য বা সই করতে পারবে।', '🖨 Print ব্রাউজারের print উইন্ডো ব্যবহার করে। PDF বানাতে printer হিসেবে “Save as PDF” বাছো।', '⬇ Download করলে হাইলাইট, নোট ও ফর্মের লেখাসহ PDF সেভ হয়। প্রতিটা Save / Download উইন্ডোতে আছে: Download (Downloads ফোল্ডারে), Save as… (ফোল্ডার বেছে, কম্পিউটারে), Send to an app / Save to Files or Drive (ফোনে), Open in a new tab (ডাউনলোড শুরু না হলে) ও ইমেইল/WhatsApp শেয়ার। কোনোটা না চললে অন্যটা চেষ্টা করো।']] },
   { ic: '🔒', en: ['Privacy and security', ['Your files are processed on your device. The app never uploads them.', 'The only network use besides the app itself is: the free libraries and language data (downloaded once, then kept), and Translate, which sends only the text you choose to the free MyMemory service, and only when you press Translate.', 'Password protection uses strong AES-256 encryption. A forgotten password cannot be recovered by anyone.', 'The app has no camera feature and never asks for the camera.', 'Strict browser security rules (CSP) block foreign scripts. Notes and form data are stored only on your device.']],
     bn: ['গোপনীয়তা ও নিরাপত্তা', ['তোমার ফাইল ডিভাইসেই প্রক্রিয়া হয়, অ্যাপ কখনো আপলোড করে না।', 'অ্যাপ ছাড়া নেটওয়ার্ক ব্যবহার হয় শুধু: ফ্রি লাইব্রেরি ও ভাষা-ডেটা নামাতে (একবার, তারপর জমানো থাকে), আর Translate-এ, যেখানে তুমি যে লেখা বাছো শুধু সেটাই ফ্রি MyMemory সেবায় যায়, এবং তুমি Translate চাপলেই।', 'পাসওয়ার্ড দিলে শক্তিশালী AES-256 এনক্রিপশন হয়। ভুলে গেলে কেউই ফিরিয়ে দিতে পারে না।', 'অ্যাপে ক্যামেরার কোনো সুবিধা নেই, ক্যামেরার অনুমতিও চায় না।', 'ব্রাউজারের কড়া নিরাপত্তা নিয়ম (CSP) বাইরের স্ক্রিপ্ট আটকায়। নোট ও ফর্মের তথ্য শুধু তোমার ডিভাইসে থাকে।']] },
   { ic: '🔧', en: ['Problems and answers', ['A tool is greyed out: open a PDF first.', 'OCR or a converter says it cannot download: the first use needs internet. Try Tools → OCR → “Check OCR download files”.', 'The saved PDF shows a date and web address at the top and bottom: turn OFF “Headers and footers” in the print window.', 'Fonts in a Word file look different: the PDF uses the fonts of your own device.', 'Something looks old after an update: press 🔄 Check for update, or close every tab of the app and open it again.', 'Keyboard: Ctrl+O open · Ctrl+F search · Ctrl+P print · Ctrl +/−/0 zoom · arrows or N / P pages · Home / End · R rotate · D dark · F fullscreen · B bookmark · S side panel · Esc close.']],
@@ -7171,12 +7567,47 @@ function toggleFullscreen() {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => toast('Fullscreen not supported'));
   else document.exitFullscreen();
 }
-function saveBlob(blob, filename) {
-  try { showShareChip(blob, safeFileName(filename)); } catch {}
-  const url = URL.createObjectURL(blob);
-  const a = h('a', { href: url, download: safeFileName(filename) });
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+/* ---------- SAVE / DOWNLOAD: one window with every way that can work on the phone or computer ---------- */
+function directDownload(blob, name) {                // ordinary browser download (goes to the Downloads folder)
+  const url = URL.createObjectURL(blob), a = h('a', { href: url, download: name, rel: 'noopener' });
+  a.style.display = 'none'; document.body.append(a); a.click(); setTimeout(() => a.remove(), 0); setTimeout(() => URL.revokeObjectURL(url), 180000);
+}
+async function pickerSave(blob, name) {              // "Save as…": choose the folder and file name (Chrome / Edge on a computer)
+  const ext = (name.split('.').pop() || '').toLowerCase(), mime = MIME_BY_EXT[ext];
+  const fh = await window.showSaveFilePicker({ suggestedName: name, types: mime ? [{ description: ext.toUpperCase() + ' file', accept: { [mime]: ['.' + ext] } }] : undefined });
+  const w = await fh.createWritable(); await w.write(blob); await w.close();
+}
+function openSaveDialog(blob, name) {
+  const ov = h('div', { className: 'modal pwmodal', id: 'saveOv' }), dlg = h('div', { className: 'dlg', role: 'dialog' }); dlg.setAttribute('aria-modal', 'true'); ov.append(dlg);
+  const old = $('saveOv'); if (old) old.remove();
+  const close = () => ov.remove(), st = h('div', { className: 'tool-hint' });
+  let canFiles = false, file = null; try { file = shareFileOf(blob, name); canFiles = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch {}
+  const canPick = typeof window.showSaveFilePicker === 'function' && window.isSecureContext;
+  const dl = h('button', { className: 'btn-primary', type: 'button', textContent: '⬇ Download  (to the Downloads folder)' });
+  dl.onclick = () => { try { directDownload(blob, name); st.textContent = '✅ Download started. Look in your Downloads folder or the browser’s download list. If nothing happens, use “Save as…”, “Send to an app…” or “Open in a new tab” below.'; } catch (e) { console.error(e); st.textContent = 'The browser did not start the download. Try the other buttons below.'; } };
+  const body = [h('div', { className: 'dlg-title', textContent: '💾 Save / Download' }), h('div', { className: 'tool-hint', textContent: name + '  (' + fmtSize(blob.size) + ')' }), dl];
+  if (canPick) { const b = h('button', { className: 'btn-block', type: 'button', textContent: '💾 Save as…  (choose the folder and name)' }); b.onclick = async () => { try { await pickerSave(blob, name); st.textContent = '✅ Saved.'; toast('Saved'); } catch (e) { if (e && e.name !== 'AbortError') { console.error(e); st.textContent = 'Could not save there. Try “Download”.'; } } }; body.push(b); }
+  if (canFiles) { const b = h('button', { className: 'btn-block', type: 'button', textContent: '📲 Send to an app / Save to Files or Drive…' }); b.onclick = async () => { try { await navigator.share({ files: [file], title: name }); st.textContent = '✅ Done.'; } catch (e) { if (e && e.name !== 'AbortError') st.textContent = 'This phone could not share the file. Try another button.'; } }; body.push(b); }
+  const nt = h('button', { className: 'btn-block', type: 'button', textContent: '👁 Open in a new tab  (if the download does not start)' });
+  nt.onclick = () => { const u = URL.createObjectURL(blob); const w = window.open(u, '_blank', 'noopener'); setTimeout(() => URL.revokeObjectURL(u), 300000); if (!w) st.textContent = 'The browser blocked the new tab. Allow pop-ups for this site, or use another button.'; };
+  const sh = h('button', { className: 'btn-block', type: 'button', textContent: '📤 Share by email / WhatsApp…' }); sh.onclick = () => { close(); openShareDialog(blob, name, false); };
+  const cl = h('button', { className: 'btn-block', type: 'button', textContent: 'Close' }); cl.onclick = close;
+  body.push(nt, sh, st, cl);
+  dlg.append(...body); ov.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  document.body.append(ov); dl.focus();
+}
+function saveBlob(blob, filename, direct) {          // every "Save / Download" button in the app ends here
+  const name = safeFileName(filename);
+  if (direct) { directDownload(blob, name); return; }
+  openSaveDialog(blob, name);
+}
+/* a Save + a Download button for a finished file */
+function saveRow(blobOrBytes, name, mime) {
+  const blob = blobOrBytes instanceof Blob ? blobOrBytes : new Blob([blobOrBytes], { type: mime || 'application/pdf' }), nm = safeFileName(name);
+  const d = h('button', { className: 'btn-primary', type: 'button', textContent: '⬇ Download  ' + nm + '  (' + fmtSize(blob.size) + ')' }); d.onclick = () => { directDownload(blob, nm); toast('Download started'); };
+  const sv = h('button', { className: 'btn-block', type: 'button', textContent: '💾 Save as… / Send to an app / Share' }); sv.onclick = () => openSaveDialog(blob, nm);
+  return h('div', {}, d, sv);
 }
 function saveBytes(bytes, filename) { saveBlob(new Blob([bytes], { type: 'application/pdf' }), filename); }
 function download() { if (S.pdf) saveBytes(S.rawData, S.fileName || 'document.pdf'); }
