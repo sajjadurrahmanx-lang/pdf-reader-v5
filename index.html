@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-YldPQNZn4xv4mNhGJBWWQ0ecCWmAevOizAf20jq/SJo=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-+KUmPdyIPa8Mop0GL+JJZcCA0yWIAOAcsFwMZ5ZW1G4=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1589,7 +1589,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v42 · 17 Dec 2026';
+const APP_VERSION = 'v43 · 17 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1892,6 +1892,7 @@ function toolPdf2Word() {
       const pg = await S.pdf.getPage(n), vp = pg.getViewport({ scale: 1 });
       let blocks, scanned = false, rules = [];
       if (mode.value === 'smart') { const its = await pageTextItems(n, true); scanned = !!its.ocr; blocks = itemsToBlocks(its, scanned); if (!scanned && layoutSel.value !== 'flow') rules = await pageRuleLines(n); }
+      let pics = []; if (!scanned && layoutSel.value !== 'flow' && mode.value === 'smart') pics = await pageImages(n, vp.width, vp.height);
       else blocks = (await pageParagraphs(await pgOf(n))).map(t => ({ type: 'p', text: t, fs: 11 }));
       if (!blocks.length) { empty++; pages.push({ w: vp.width, h: vp.height, blocks: [] }); continue; }
       const t = blocks.filter(b => b.type === 'table').length; tables += t;
@@ -1902,7 +1903,7 @@ function toolPdf2Word() {
         blocks.forEach(b => { b.fs = b.head && b.fs >= 1.35 * (fss[fss.length >> 1] || 11) ? b.fs * k : 11; b.head = b.head && b.fs > 12.5; if (b.type === 'table') { b.colX = b.colX.map(x => x * k); b.left *= k; b.right *= k; } });
         pw = 595; ph = 842;
       }
-      pages.push({ w: pw, h: ph, blocks, rules, scanned: scanned && layoutSel.value === 'flow', ocrFrames: scanned && layoutSel.value !== 'flow' }); rep.push('Page ' + n + ': ' + blocks.filter(b => b.type === 'p').length + ' paragraphs, ' + t + ' table(s)');
+      pages.push({ w: pw, h: ph, blocks, rules, pics, scanned: scanned && layoutSel.value === 'flow', ocrFrames: scanned && layoutSel.value !== 'flow' }); rep.push('Page ' + n + ': ' + blocks.filter(b => b.type === 'p').length + ' paragraphs, ' + t + ' table(s)');
     }
     if (pages.every(p => !p.blocks.length)) { status.textContent = NO_TEXT; return; }
     showLoading(true, 'Creating the Word file…'); await loadLib('docx');
@@ -1920,12 +1921,19 @@ function toolPdf2Word() {
         const FA = D.FrameAnchorType || { PAGE: 'page' }, TA = D.TableAnchorType || { PAGE: 'page' }, OV = D.OverlapType || { OVERLAP: 'overlap' }, HR = D.HeightRule || { EXACT: 'exact' }, TL = D.TableLayoutType || { FIXED: 'fixed' };
         const frameP = (x, y, width, height, rule, children, lh) => new Paragraph({ frame: { type: 'absolute', position: { x, y }, width, height, anchor: { horizontal: FA.PAGE, vertical: FA.PAGE }, rule }, spacing: { before: 0, after: 0, line: lh, lineRule: 'exact' }, children });
         kids.push(new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: [new TextRun({ text: '@@RULES' + pages.indexOf(pgx) + '@@', size: 2 })] }));
+        if (pgx.pics && pgx.pics.length) kids.push(new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: pgx.pics.map(pc => new D.ImageRun({ data: pc.png, type: 'png', transformation: { width: Math.max(1, Math.round(pc.w * 4 / 3)), height: Math.max(1, Math.round(pc.h * 4 / 3)) },
+          floating: { horizontalPosition: { relative: D.HorizontalPositionRelativeFrom.PAGE, offset: Math.round(pc.x * 12700) }, verticalPosition: { relative: D.VerticalPositionRelativeFrom.PAGE, offset: Math.round(pc.y * 12700) }, behindDocument: true, allowOverlap: true, wrap: { type: D.TextWrappingType.NONE } } })) }));
         const spacer = () => new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: [new TextRun({ text: '', size: 2 })] });
         for (const b of pgx.blocks) {
           if (b.type === 'p' && layoutSel.value !== 'frames' && b.lines.every(l => l.cells.length === 1)) {              // a paragraph: one frame, the text can still be edited normally
             const lh = Math.round(lhOf(b) * 20), x = Math.max(0, Math.round(b.x0 * 20)), y = Math.max(0, Math.round((b.y0 - 0.78 * lh / 20) * 20));
             const width = Math.max(500, Math.round(Math.min((b.x1 - b.x0) * 1.18 + 18, pgx.w - b.x0 - 1) * 20));
             kids.push(frameP(x, y, width, b.nl * lh + 240, 'atLeast', mkRuns(b, false), lh));
+          } else if (b.type === 'table' && b.lines && b.lines.length === b.rows.length && (pgx.rules || []).filter(r => Math.max(r.x1 - r.x0, r.y1 - r.y0) < 18 && r.x1 + 4 > b.left && r.x0 - 4 < b.right && r.y1 + 4 > b.y0 - 12 && r.y0 - 4 < b.y1 + 12).length >= 8) {
+            b.lines.forEach(l => l.cells.forEach(c => {                                 // a table with check boxes: every text sits exactly where it is in the PDF, so the boxes stay next to their words
+              const lh = Math.round(l.fs * (hasBn(c.str) ? 1.5 : 1.2) * 20), x = Math.max(0, Math.round(c.x * 20)), y = Math.max(0, Math.round((l.y - 0.78 * lh / 20) * 20));
+              kids.push(frameP(x, y, Math.max(500, Math.round(Math.min(c.w * 1.45 + 20, pgx.w - c.x - 1) * 20)), lh, 'exact', c.runs.map(r => new TextRun({ text: r.text, size: hs(r.fs || l.fs), ...fontProps(r.font, false) })), lh));
+            }));
           } else if (b.type === 'table') {                                                // a real Word table, floating at its place
             const lh = Math.round(lhOf(b) * 20), n = b.colX.length, ext = Math.max(40, b.right - b.left), left = Math.max(0, b.left), room = Math.max(60, pgx.w - left - 1);
             const tw = Math.round(Math.min(room * 20, ext * 20 * 1.1 + n * 400));
@@ -5205,6 +5213,38 @@ function wordFont(f) {                                // f = { name, bold, itali
   }
   return { name, bold, italic };
 }
+async function pageImages(n, pw, ph) {                 // small pictures on the page (logos, stamps, watermarks): [{x,y,w,h,png}] in points from the top-left
+  const out = [];
+  try {
+    const page = await S.pdf.getPage(n), vp = page.getViewport({ scale: 1 }), ol = await page.getOperatorList(), O = pdfjsLib.OPS;
+    const mul = (a, m) => [m[0] * a[0] + m[2] * a[1], m[1] * a[0] + m[3] * a[1], m[0] * a[2] + m[2] * a[3], m[1] * a[2] + m[3] * a[3], m[0] * a[4] + m[2] * a[5] + m[4], m[1] * a[4] + m[3] * a[5] + m[5]];
+    let m = vp.transform.slice(); const stack = [];
+    for (let i = 0; i < ol.fnArray.length && out.length < 12; i++) {
+      const f = ol.fnArray[i], a = ol.argsArray[i];
+      if (f === O.save) stack.push(m.slice()); else if (f === O.restore) { const t = stack.pop(); if (t) m = t; }
+      else if (f === O.transform) m = mul(a, m);
+      else if (f === O.paintImageXObject || f === O.paintInlineImageXObject || f === O.paintJpegXObject) {
+        let img = null;
+        try { img = f === O.paintInlineImageXObject ? a[0] : (page.objs.has(a[0]) ? page.objs.get(a[0]) : (page.commonObjs.has(a[0]) ? page.commonObjs.get(a[0]) : null)); } catch {}
+        if (!img || !(img.width > 0) || Math.abs(m[1]) > 0.01 || Math.abs(m[2]) > 0.01) continue;           // rotated pictures are skipped
+        const w = Math.hypot(m[0], m[1]), hh = Math.hypot(m[2], m[3]), x = m[4], y = Math.min(m[5], m[5] + m[3]);
+        if (w < 8 || hh < 5 || w * hh > 0.55 * pw * ph) continue;        // tiny specks and full-page backgrounds are not copied
+        const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const cx = cv.getContext('2d');
+        if (img.bitmap) cx.drawImage(img.bitmap, 0, 0);
+        else if (img.data) {
+          const id = cx.createImageData(img.width, img.height), d = img.data, o = id.data, N = img.width * img.height;
+          if (d.length === N * 4) o.set(d); else if (d.length === N * 3) for (let k = 0, j = 0; k < N; k++) { o[j++] = d[k * 3]; o[j++] = d[k * 3 + 1]; o[j++] = d[k * 3 + 2]; o[j++] = 255; }
+          else if (d.length === N) for (let k = 0; k < N; k++) { o[k * 4] = o[k * 4 + 1] = o[k * 4 + 2] = d[k]; o[k * 4 + 3] = 255; }
+          else continue;
+          cx.putImageData(id, 0, 0);
+        } else continue;
+        const blob = await new Promise(r => cv.toBlob(r, 'image/png')); if (!blob) continue;
+        out.push({ x, y, w, h: hh, png: new Uint8Array(await blob.arrayBuffer()) });
+      }
+    }
+  } catch (e) { console.warn('images', e); }
+  return out;
+}
 async function pageRuleLines(n) {                     // straight lines and thin boxes drawn in the PDF (table grids, underlines): [{x0,y0,x1,y1,w}] in points from the top-left
   const out = [], seen = new Set();
   try {
@@ -5442,7 +5482,7 @@ function itemsToBlocks(items, scanned) {
   for (const b of blocks) {
     if (b.type === 'table') { flush(); out.push(b); continue; }
     const l = b.l, head = l.fs >= 1.25 * med;
-    if (!scanned && cur && !cur.head && !head && Math.abs(l.fs - cur.fs) < 0.2 * med && l.y - cur.y < 1.55 * l.fs && cur.right >= pageRight - 4 * med && Math.abs(l.left - cur.left) < 3 * med) { cur.text += ' ' + l.text; cur.y = l.y; cur.right = Math.max(cur.right, l.right); cur.nl++; cur.lines.push(l); const lr = cur.runs[cur.runs.length - 1]; if (lr) lr.text += ' '; cur.runs = cur.runs.concat(l.runs.map(r => ({ ...r }))); }
+    if (!scanned && cur && !cur.head && !head && !/^(?:[A-Za-z]|\d{1,2}|[ivxIVX]{1,4})[).]\s|^[•▪●○■□–-]\s/.test(l.text) && Math.abs(l.fs - cur.fs) < 0.2 * med && l.y - cur.y < 1.55 * l.fs && cur.right >= pageRight - 4 * med && Math.abs(l.left - cur.left) < 3 * med) { cur.text += ' ' + l.text; cur.y = l.y; cur.right = Math.max(cur.right, l.right); cur.nl++; cur.lines.push(l); const lr = cur.runs[cur.runs.length - 1]; if (lr) lr.text += ' '; cur.runs = cur.runs.concat(l.runs.map(r => ({ ...r }))); }
     else { flush(); cur = { text: l.text, fs: l.fs, y: l.y, y0: l.y, nl: 1, left: l.left, right: l.right, head, lines: [l], runs: l.runs.map(r => ({ ...r })) }; }
     if (head) flush();
   }
