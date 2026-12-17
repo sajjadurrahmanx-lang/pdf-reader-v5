@@ -190,3 +190,5 @@ v39: PDF→Word: লেবেল / কলাম / পাশাপাশি ল�
 v40: PDF→Word: সাধারণ লেখা আর টেবিল ঠিকমতো আলাদা চেনা — যেখানে টেবিল নেই সেখানে আর টেবিল আসে না (ঠিকানা/তারিখ লাইন, দুই কলামের লেখা)। আসল টেবিল (৩+ সারি, সারিবদ্ধ কলাম) থাকে। স্ক্যান পেজ ও ভরা-টেবিল পেজে পেজ সংখ্যা ঠিক রাখতে Exact positions।
 
 v41: PDF→Word পুরো নতুন লেআউট: প্রতিটা অনুচ্ছেদ ও টেবিল পেজের নির্দিষ্ট জায়গায় বসে (টেবিল আসল Word-টেবিল, ভাসমান), তাই Word-এ ফন্ট/ওয়ার্ড-র‍্যাপ আলাদা হলেও পেজ সংখ্যা PDF-এর সমান থাকে এবং টেবিল সরে যায় না। এডিট-ফ্রেন্ডলি "Free text flow" অপশন আলাদা রাখা আছে।
+
+v42: PDF -> Word er layout thik kora hoyeche. Ekhon lekha gulo "text box" e boshe (Word kono kichu soray na/overlap kore na), PDF er table-er line/grid o hubohu ankha hoy. Page sonkha PDF er moto thake.
