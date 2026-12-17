@@ -194,3 +194,5 @@ v41: PDF→Word পুরো নতুন লেআউট: প্রতিটা
 v42: PDF -> Word er layout thik kora hoyeche. Ekhon lekha gulo "text box" e boshe (Word kono kichu soray na/overlap kore na), PDF er table-er line/grid o hubohu ankha hoy. Page sonkha PDF er moto thake.
 
 v43: PDF -> Word: "CONTROLLED COPY" er moto chhobi/watermark ekhon Word e ashe. Checkbox thaka table-e checkbox ar lekha thik jaygay thake. a) b) 1. 2. list gulo alada line-e thake.
+
+v44: PDF -> Word: protiti line PDF-er moto ek line-e thake (table-er dan dike lekha ber hoy na). Table-er bhul bold thik kora hoyeche.

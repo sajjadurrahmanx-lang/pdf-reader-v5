@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-+KUmPdyIPa8Mop0GL+JJZcCA0yWIAOAcsFwMZ5ZW1G4=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-58zpbcP5QRMhthXSOzZ4NiRCLqqvMv7DN6Ujxzf0Ddk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1589,7 +1589,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v43 · 17 Dec 2026';
+const APP_VERSION = 'v44 · 17 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1923,12 +1923,27 @@ function toolPdf2Word() {
         kids.push(new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: [new TextRun({ text: '@@RULES' + pages.indexOf(pgx) + '@@', size: 2 })] }));
         if (pgx.pics && pgx.pics.length) kids.push(new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: pgx.pics.map(pc => new D.ImageRun({ data: pc.png, type: 'png', transformation: { width: Math.max(1, Math.round(pc.w * 4 / 3)), height: Math.max(1, Math.round(pc.h * 4 / 3)) },
           floating: { horizontalPosition: { relative: D.HorizontalPositionRelativeFrom.PAGE, offset: Math.round(pc.x * 12700) }, verticalPosition: { relative: D.VerticalPositionRelativeFrom.PAGE, offset: Math.round(pc.y * 12700) }, behindDocument: true, allowOverlap: true, wrap: { type: D.TextWrappingType.NONE } } })) }));
+        const cellFont = (ri, ci, b) => {                                                // the font of this very cell, as it is in the PDF (a first row is not always a heading)
+          const ln = b.lines && b.lines.length === b.rows.length ? b.lines[ri] : null, c = ln && ln.cells && ln.cells.length === b.rows[ri].length ? ln.cells[ci] : null, f = c && c.runs && c.runs[0] && c.runs[0].font;
+          return fontProps(f || b.font || null, !f && !b.font && ri === 0 && b.rows.length > 2);
+        };
         const spacer = () => new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: [new TextRun({ text: '', size: 2 })] });
         for (const b of pgx.blocks) {
-          if (b.type === 'p' && layoutSel.value !== 'frames' && b.lines.every(l => l.cells.length === 1)) {              // a paragraph: one frame, the text can still be edited normally
-            const lh = Math.round(lhOf(b) * 20), x = Math.max(0, Math.round(b.x0 * 20)), y = Math.max(0, Math.round((b.y0 - 0.78 * lh / 20) * 20));
-            const width = Math.max(500, Math.round(Math.min((b.x1 - b.x0) * 1.18 + 18, pgx.w - b.x0 - 1) * 20));
-            kids.push(frameP(x, y, width, b.nl * lh + 240, 'atLeast', mkRuns(b, false), lh));
+          if (b.type === 'p' && layoutSel.value !== 'frames' && b.lines.every(l => l.cells.length === 1)) {              // a paragraph: every line of the PDF stays one line, so the text can never run past the box edge of the PDF
+            const ls = b.lines, pitch = ls.length > 1 ? (ls[ls.length - 1].y - ls[0].y) / (ls.length - 1) : 0, fs0 = b.fs || 11;
+            const lh = Math.round((pitch >= 0.9 * fs0 && pitch <= 3 * fs0 ? pitch : lhOf(b)) * 20);
+            const same = ls.every(l => Math.abs(l.left - ls[0].left) < 1.5);
+            const lineRuns = l => (l.runs && l.runs.length ? l.runs : [{ text: l.text, fs: l.fs, font: null }]);
+            const mk = (l, brk) => lineRuns(l).map((r, i) => new TextRun({ text: (i === 0 && brk ? '' : '') + r.text.replace(/\s+$/, i === lineRuns(l).length - 1 ? '' : '$&'), size: hs(r.fs || l.fs || fs0), ...fontProps(r.font, b.head && !r.font), ...(i === 0 && brk ? { break: 1 } : {}) }));
+            if (same) {
+              const x = Math.max(0, Math.round(ls[0].left * 20)), y = Math.max(0, Math.round((ls[0].y - 0.78 * lh / 20) * 20));
+              const wmax = Math.max(...ls.map(l => l.right - l.left));
+              const width = Math.max(500, Math.round(Math.min(wmax * 1.05 + 8, pgx.w - ls[0].left - 1) * 20));
+              kids.push(frameP(x, y, width, ls.length * lh + 240, 'atLeast', ls.flatMap((l, li) => mk(l, li > 0)), lh));
+            } else ls.forEach(l => {                                                    // lines that start at different places (hanging indent): one box per line
+              const llh = Math.round((l.fs || fs0) * 1.2 * 20), x = Math.max(0, Math.round(l.left * 20)), y = Math.max(0, Math.round((l.y - 0.78 * llh / 20) * 20));
+              kids.push(frameP(x, y, Math.max(500, Math.round(Math.min((l.right - l.left) * 1.05 + 8, pgx.w - l.left - 1) * 20)), llh + 120, 'atLeast', mk(l, false), llh));
+            });
           } else if (b.type === 'table' && b.lines && b.lines.length === b.rows.length && (pgx.rules || []).filter(r => Math.max(r.x1 - r.x0, r.y1 - r.y0) < 18 && r.x1 + 4 > b.left && r.x0 - 4 < b.right && r.y1 + 4 > b.y0 - 12 && r.y0 - 4 < b.y1 + 12).length >= 8) {
             b.lines.forEach(l => l.cells.forEach(c => {                                 // a table with check boxes: every text sits exactly where it is in the PDF, so the boxes stay next to their words
               const lh = Math.round(l.fs * (hasBn(c.str) ? 1.5 : 1.2) * 20), x = Math.max(0, Math.round(c.x * 20)), y = Math.max(0, Math.round((l.y - 0.78 * lh / 20) * 20));
@@ -1943,7 +1958,7 @@ function toolPdf2Word() {
             const ys = b.lines && b.lines.length === R ? b.lines.map(l => l.y) : null, minH = Math.round(lh * 0.95);
             const rowH = i => ys ? Math.max(minH, Math.round(((i < R - 1 ? ys[i + 1] : ys[i] + (R > 1 ? (ys[i] - ys[i - 1]) : minH / 20)) - ys[i]) * 20)) : Math.max(minH, R > 1 ? Math.round((b.y1 - b.y0) / (R - 1) * 20) : minH);
             const rows = b.rows.map((r, ri) => new TableRow({ height: { value: rowH(ri), rule: HR.EXACT }, children: r.map((txt, ci) => new TableCell({ width: { size: widths[ci], type: WidthType.DXA }, borders: { top: line, bottom: line, left: line, right: line }, margins: { top: 0, bottom: 0, left: 80, right: 80 },
-              children: [new Paragraph({ spacing: { before: 0, after: 0, line: lh, lineRule: 'exact' }, children: [new TextRun({ text: txt, size: hs(b.fs), ...fontProps(b.font || null, ri === 0 && R > 2) })] })] })) }));
+              children: [new Paragraph({ spacing: { before: 0, after: 0, line: lh, lineRule: 'exact' }, children: [new TextRun({ text: txt, size: hs(b.fs), ...cellFont(ri, ci, b) })] })] })) }));
             kids.push(new Table({ rows, columnWidths: widths, layout: TL.FIXED, width: { size: widths.reduce((a2, c) => a2 + c, 0), type: WidthType.DXA },
               float: { horizontalAnchor: TA.PAGE, verticalAnchor: TA.PAGE, absoluteHorizontalPosition: Math.max(0, Math.round(left * 20) - 80), absoluteVerticalPosition: Math.max(0, Math.round((b.y0 - 0.78 * lh / 20) * 20)), overlap: OV.OVERLAP } }));
             kids.push(spacer());
