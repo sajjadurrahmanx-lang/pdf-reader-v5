@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-IBD3rOG/cGConPFJSnX5TAgS/2eNrS53SW0W1b9ETx4=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-NgCeB/HMKmgFZO/kl/W69H7lD5atp4yD98He1zmmzaw=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1589,7 +1589,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v39 · 16 Dec 2026';
+const APP_VERSION = 'v40 · 17 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1896,12 +1896,13 @@ function toolPdf2Word() {
       if (!blocks.length) { empty++; pages.push({ w: vp.width, h: vp.height, blocks: [] }); continue; }
       const t = blocks.filter(b => b.type === 'table').length; tables += t;
       let pw = vp.width, ph = vp.height;
-      if (scanned) {                                   // text read from a picture: normal 11 pt text on an A4 page, scaled to fit
+      if (scanned && layoutSel.value !== 'flow') { /* picture pages: keep the real page size and the place of every word (exact positions) */ }
+      else if (scanned) {                              // text read from a picture: normal 11 pt text on an A4 page, scaled to fit
         const fss = blocks.map(b => b.fs).filter(Boolean).sort((a, b) => a - b), k = 11 / (fss[fss.length >> 1] || 11);
         blocks.forEach(b => { b.fs = b.head && b.fs >= 1.35 * (fss[fss.length >> 1] || 11) ? b.fs * k : 11; b.head = b.head && b.fs > 12.5; if (b.type === 'table') { b.colX = b.colX.map(x => x * k); b.left *= k; b.right *= k; } });
         pw = 595; ph = 842;
       }
-      pages.push({ w: pw, h: ph, blocks, scanned }); rep.push('Page ' + n + ': ' + blocks.filter(b => b.type === 'p').length + ' paragraphs, ' + t + ' table(s)');
+      pages.push({ w: pw, h: ph, blocks, scanned: scanned && layoutSel.value === 'flow', ocrFrames: scanned && layoutSel.value !== 'flow' }); rep.push('Page ' + n + ': ' + blocks.filter(b => b.type === 'p').length + ' paragraphs, ' + t + ' table(s)');
     }
     if (pages.every(p => !p.blocks.length)) { status.textContent = NO_TEXT; return; }
     showLoading(true, 'Creating the Word file…'); await loadLib('docx');
@@ -1920,7 +1921,10 @@ function toolPdf2Word() {
         if (tb.length >= 3 && tb.filter(t => t.right - t.left < pgx.w * 0.6).length >= 3) return true;
         return tb.some(t => t.colX.length >= 4 && t.right - t.left < pgx.w * 0.45);
       };
-      const useFrames = layoutSel.value !== 'flow' && !pgx.scanned && pgx.blocks.length && (layoutSel.value === 'frames' || labelLike());
+      const lastBottom = () => { const b = pgx.blocks[pgx.blocks.length - 1]; return b ? (b.y1 != null ? b.y1 : 0) + lhOf(b) : 0; };
+      const fullPage = () => pgx.blocks.some(b => b.type === 'table') && lastBottom() > pgx.h * 0.65;   // a nearly full page: one extra line in Word would make a new page
+      const useFrames = layoutSel.value !== 'flow' && !pgx.scanned && pgx.blocks.length && (layoutSel.value === 'frames' || pgx.ocrFrames || labelLike() || fullPage());
+
       if (useFrames) {                                // every piece of text is a frame fixed on the page: nothing can push a new page
         const FA = D.FrameAnchorType || { PAGE: 'page' };
         pgx.blocks.forEach(b => (b.lines || []).forEach(l => l.cells.forEach(c => {
@@ -1967,7 +1971,7 @@ function toolPdf2Word() {
       return { properties: { page: { size: { width: W, height: Hh }, margin: { top: MT, bottom: MB, left: ML, right: MR } } }, children: kids };
     });
     const framedN = pages.filter(x => x.framed).length;
-    if (framedN) rep.push(framedN + ' page(s) (labels, columns, side-by-side text) use exact positions so the page count stays the same. Lines and boxes of the PDF are not copied.');
+    if (framedN) rep.push(framedN + ' page(s) (labels, columns, scanned pages, or full pages with tables) use exact positions so the page count stays the same. Lines, boxes and pictures of the PDF are not copied.');
     let blob;
     try { blob = await Packer.toBlob(new Document({ creator: 'PDF Reader', title: baseName(), styles: { default: { document: { run: { font: 'Arial', size: 22 }, paragraph: { spacing: { line: 240, before: 0, after: 0 } } } } }, sections })); }
     catch (e) {                                        // layout could not be built: fall back to plain paragraphs so the person still gets a Word file
@@ -5256,6 +5260,23 @@ function domFont(items) {                              // the font used for most
   const t = new Map(); for (const it of items) if (it.font) { const k = JSON.stringify(it.font); t.set(k, (t.get(k) || 0) + it.str.length); }
   let b = null, bn = -1; for (const [k, v] of t) if (v > bn) { bn = v; b = k; } return b ? JSON.parse(b) : null;
 }
+function isRealTable(part, med, scanned) {            // a table has several rows, the same cells in each, short cell texts, and columns that line up
+  const n = part.length; if (n < (scanned ? 4 : 3)) return false;
+  const counts = part.map(l => l.cells.length), freq = {}; counts.forEach(c => freq[c] = (freq[c] || 0) + 1);
+  const modal = +Object.keys(freq).sort((a, b) => freq[b] - freq[a] || b - a)[0]; if (modal < 2 || freq[modal] < Math.ceil(n * 0.6)) return false;
+  const lens = part.flatMap(l => l.cells.map(c => c.str.length)).sort((a, b) => a - b); if (lens[lens.length >> 1] > 55) return false;      // long sentences in "cells" = columns of prose
+  const allCells = part.flatMap(l => l.cells); if (allCells.filter(c => c.str.trim().split(/\s+/).length >= 6).length >= 0.75 * allCells.length) return false;           // nearly every cell is a sentence: columns of text
+  const gaps = []; part.forEach(l => { for (let k = 1; k < l.cells.length; k++) gaps.push(l.cells[k].x - (l.cells[k - 1].x + l.cells[k - 1].w)); });
+  gaps.sort((a, b) => a - b); if ((gaps[gaps.length >> 1] || 0) < 1.3 * med) return false;                                                     // only a small gap between "columns": just spaced text
+  const tol = 0.9 * med, need = Math.max(2, Math.ceil(n * 0.6)); let cols = 0; const used = [];
+  for (const l of part) for (const c of l.cells) {
+    for (const key of ['x', 'r']) { const v = key === 'x' ? c.x : c.x + c.w; if (used.some(u => u.key === key && Math.abs(u.v - v) <= tol)) continue;
+      const m = part.filter(q => q.cells.some(d => Math.abs((key === 'x' ? d.x : d.x + d.w) - v) <= tol)).length; if (m >= need) { used.push({ key, v }); } }
+  }
+  const xs = used.filter(u => u.key === 'x').map(u => u.v).concat(used.filter(u => u.key === 'r').map(u => u.v)).sort((a, b) => a - b);
+  for (let k = 0; k < xs.length; k++) if (k === 0 || xs[k] - xs[k - 1] > 2 * tol) cols++;                                                       // distinct columns
+  return cols >= 2;
+}
 function itemsToBlocks(items, scanned) {
   if (!items.length) return [];
   items = items.slice().sort((a, b) => a.y - b.y || a.x - b.x);
@@ -5289,7 +5310,7 @@ function itemsToBlocks(items, scanned) {
     if (l.cells.length >= 2) {
       let j = i + 1;
       while (j < lines.length && lines[j].cells.length >= 2 && lines[j].y - lines[j - 1].y < 3.2 * Math.max(lines[j].fs, med) && aligned(lines[j - 1], lines[j])) j++;
-      if (j - i >= (scanned ? 3 : 2)) {                // pictures give noisy columns: need more rows before calling it a table
+      if (isRealTable(lines.slice(i, j), med, scanned)) {   // plain text with a few wide gaps (addresses, columns of prose) must NOT become a table
         const part = lines.slice(i, j), grid = itemsToGrid(part.flatMap(x => x.items), true), n = grid.colX.length;
         grid.forEach(r => { while (r.length < n) r.push(''); });
         const right = Math.max(...part.map(x => x.right));
