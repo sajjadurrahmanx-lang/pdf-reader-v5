@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-NgCeB/HMKmgFZO/kl/W69H7lD5atp4yD98He1zmmzaw=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-tNfeVxU89zKnamxQsPruaeQ+fcjodpzZWYphnWNrgeE=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1589,7 +1589,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v40 · 17 Dec 2026';
+const APP_VERSION = 'v41 · 17 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1861,7 +1861,7 @@ function toolPdf2Word() {
   toolTitle.textContent = 'PDF → Word';
   const range = h('input', { type: 'text', placeholder: 'All pages, or e.g. 1-3,5' });
   const mode = h('select', {}, opt('smart', 'Keep tables and text layout (recommended)'), opt('plain', 'Plain text only, no tables'));
-  const layoutSel = h('select', {}, opt('page', 'Same pages as the PDF: one Word page for each PDF page (recommended)'), opt('frames', 'Exact positions: every text stays exactly where it is (best for labels, forms, columns)'), opt('flow', 'Free text flow: easier to edit, page count may change'));
+  const layoutSel = h('select', {}, opt('page', 'Same pages as the PDF: every paragraph and table stays where it is (recommended)'), opt('frames', 'Same as above, with every line of text separate (labels, forms)'), opt('flow', 'Free text flow: easier to edit, page count may change'));
   const autoOcr = h('input', { type: 'checkbox' }); autoOcr.checked = true;
   const ocrRow = h('label', { className: 'dcChk' }, autoOcr, h('span', { textContent: 'If a page is only a picture (scan or photo), read its text automatically (OCR)' }));
   const ocrLang = h('select', {}, opt('eng', 'English only'), opt('ben+eng', 'Bengali + English'), opt('ben', 'Bengali only')), ocrQ = h('select', {}, opt('best', 'High accuracy (larger first download)'), opt('fast', 'Standard (smaller download)'));
@@ -1914,26 +1914,39 @@ function toolPdf2Word() {
     const sections = pages.map(pgx => {
       const W = Math.round(pgx.w * 20), Hh = Math.round(pgx.h * 20), kids = [];
       const lhOf = b => (b.fs || 11) * (hasBn(b.text || (b.rows ? b.rows.flat().join('') : '')) ? 1.5 : 1.2);
-      const labelLike = () => {                       // side-by-side texts, many small tables, overlapping blocks: normal text flow cannot keep these on the page
-        const bl = pgx.blocks, tb = bl.filter(b => b.type === 'table'); let pb = null;
-        for (const b of bl) { const lh = lhOf(b), top = b.y0 - 0.78 * lh; if (pb != null && top < pb - 0.35 * lh) return true; pb = b.type === 'table' ? b.y1 + 0.3 * lh : b.y0 + (b.nl - 1) * lh + 0.3 * lh; }
-        if (tb.length >= 3 && bl.length - tb.length <= tb.length) return true;       // a page made mostly of many small tables = labels / cards
-        if (tb.length >= 3 && tb.filter(t => t.right - t.left < pgx.w * 0.6).length >= 3) return true;
-        return tb.some(t => t.colX.length >= 4 && t.right - t.left < pgx.w * 0.45);
-      };
-      const lastBottom = () => { const b = pgx.blocks[pgx.blocks.length - 1]; return b ? (b.y1 != null ? b.y1 : 0) + lhOf(b) : 0; };
-      const fullPage = () => pgx.blocks.some(b => b.type === 'table') && lastBottom() > pgx.h * 0.65;   // a nearly full page: one extra line in Word would make a new page
-      const useFrames = layoutSel.value !== 'flow' && !pgx.scanned && pgx.blocks.length && (layoutSel.value === 'frames' || pgx.ocrFrames || labelLike() || fullPage());
-
-      if (useFrames) {                                // every piece of text is a frame fixed on the page: nothing can push a new page
-        const FA = D.FrameAnchorType || { PAGE: 'page' };
-        pgx.blocks.forEach(b => (b.lines || []).forEach(l => l.cells.forEach(c => {
-          const lh = Math.round(l.fs * (hasBn(c.str) ? 1.5 : 1.2) * 20), x = Math.max(0, Math.round(c.x * 20)), y = Math.max(0, Math.round((l.y - 0.78 * lh / 20) * 20));
-          const width = Math.max(500, Math.round(Math.min(c.w * 1.3 + 14, pgx.w - c.x - 1) * 20));
-          kids.push(new Paragraph({ frame: { type: 'absolute', position: { x, y }, width, height: lh, anchor: { horizontal: FA.PAGE, vertical: FA.PAGE }, rule: 'exact' }, spacing: { before: 0, after: 0, line: lh, lineRule: 'exact' },
-            children: c.runs.map(r => new TextRun({ text: r.text, size: hs(r.fs || l.fs), ...fontProps(r.font, false) })) }));
-        })));
-        kids.push(new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: [new TextRun({ text: '', size: 2 })] }));
+      if (layoutSel.value !== 'flow' && !pgx.scanned && pgx.blocks.length) {
+        /* EXACT PAGE: every paragraph is a frame fixed on the page and every table is a floating table fixed on the page,
+           so nothing depends on how Word flows the text: the page count and the places stay the same as in the PDF. */
+        const FA = D.FrameAnchorType || { PAGE: 'page' }, TA = D.TableAnchorType || { PAGE: 'page' }, OV = D.OverlapType || { OVERLAP: 'overlap' }, HR = D.HeightRule || { EXACT: 'exact' }, TL = D.TableLayoutType || { FIXED: 'fixed' };
+        const frameP = (x, y, width, height, rule, children, lh) => new Paragraph({ frame: { type: 'absolute', position: { x, y }, width, height, anchor: { horizontal: FA.PAGE, vertical: FA.PAGE }, rule }, spacing: { before: 0, after: 0, line: lh, lineRule: 'exact' }, children });
+        const spacer = () => new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: [new TextRun({ text: '', size: 2 })] });
+        for (const b of pgx.blocks) {
+          if (b.type === 'p' && layoutSel.value !== 'frames' && b.lines.every(l => l.cells.length === 1)) {              // a paragraph: one frame, the text can still be edited normally
+            const lh = Math.round(lhOf(b) * 20), x = Math.max(0, Math.round(b.x0 * 20)), y = Math.max(0, Math.round((b.y0 - 0.78 * lh / 20) * 20));
+            const width = Math.max(500, Math.round(Math.min((b.x1 - b.x0) * 1.06 + 12, pgx.w - b.x0 - 1) * 20));
+            kids.push(frameP(x, y, width, b.nl * lh, 'atLeast', mkRuns(b, false), lh));
+          } else if (b.type === 'table') {                                                // a real Word table, floating at its place
+            const lh = Math.round(lhOf(b) * 20), n = b.colX.length, ext = Math.max(40, b.right - b.left), left = Math.max(0, b.left), room = Math.max(60, pgx.w - left - 1);
+            const tw = Math.round(Math.min(room * 20, ext * 20 * 1.1 + n * 400));
+            const deltas = b.colX.map((cx, k) => k < n - 1 ? b.colX[k + 1] - cx : Math.max(b.fs * 2, b.right - cx) + b.fs * 1.5), tot = deltas.reduce((a2, c) => a2 + c, 0) || 1;
+            let widths = deltas.map(d => Math.max(500, Math.round(tw * d / tot))); const sm = widths.reduce((a2, c) => a2 + c, 0); widths = widths.map(w2 => Math.floor(w2 * tw / sm));
+            const line = { style: BorderStyle.SINGLE, size: 4, color: '808080' }, R = b.rows.length;
+            const ys = b.lines && b.lines.length === R ? b.lines.map(l => l.y) : null, minH = Math.round(lh * 0.95);
+            const rowH = i => ys ? Math.max(minH, Math.round(((i < R - 1 ? ys[i + 1] : ys[i] + (R > 1 ? (ys[i] - ys[i - 1]) : minH / 20)) - ys[i]) * 20)) : Math.max(minH, R > 1 ? Math.round((b.y1 - b.y0) / (R - 1) * 20) : minH);
+            const rows = b.rows.map((r, ri) => new TableRow({ height: { value: rowH(ri), rule: HR.EXACT }, children: r.map((txt, ci) => new TableCell({ width: { size: widths[ci], type: WidthType.DXA }, borders: { top: line, bottom: line, left: line, right: line }, margins: { top: 0, bottom: 0, left: 80, right: 80 },
+              children: [new Paragraph({ spacing: { before: 0, after: 0, line: lh, lineRule: 'exact' }, children: [new TextRun({ text: txt, size: hs(b.fs), ...fontProps(b.font || null, ri === 0 && R > 2) })] })] })) }));
+            kids.push(new Table({ rows, columnWidths: widths, layout: TL.FIXED, width: { size: widths.reduce((a2, c) => a2 + c, 0), type: WidthType.DXA },
+              float: { horizontalAnchor: TA.PAGE, verticalAnchor: TA.PAGE, absoluteHorizontalPosition: Math.max(0, Math.round(left * 20) - 80), absoluteVerticalPosition: Math.max(0, Math.round((b.y0 - 0.78 * lh / 20) * 20)), overlap: OV.OVERLAP } }));
+            kids.push(spacer());
+          } else {                                                                         // side-by-side texts (labels, columns): one small frame per piece of text
+            (b.lines || []).forEach(l => l.cells.forEach(c => {
+              const lh = Math.round(l.fs * (hasBn(c.str) ? 1.5 : 1.2) * 20), x = Math.max(0, Math.round(c.x * 20)), y = Math.max(0, Math.round((l.y - 0.78 * lh / 20) * 20));
+              const width = Math.max(500, Math.round(Math.min(c.w * 1.3 + 14, pgx.w - c.x - 1) * 20));
+              kids.push(frameP(x, y, width, lh, 'exact', c.runs.map(r => new TextRun({ text: r.text, size: hs(r.fs || l.fs), ...fontProps(r.font, false) })), lh));
+            }));
+          }
+        }
+        kids.push(spacer());
         pgx.framed = true; return { properties: { page: { size: { width: W, height: Hh }, margin: { top: 200, bottom: 200, left: 200, right: 200 } } }, children: kids };
       }
       const exact = exactMode && !pgx.scanned && pgx.blocks.length;
@@ -1971,7 +1984,7 @@ function toolPdf2Word() {
       return { properties: { page: { size: { width: W, height: Hh }, margin: { top: MT, bottom: MB, left: ML, right: MR } } }, children: kids };
     });
     const framedN = pages.filter(x => x.framed).length;
-    if (framedN) rep.push(framedN + ' page(s) (labels, columns, scanned pages, or full pages with tables) use exact positions so the page count stays the same. Lines, boxes and pictures of the PDF are not copied.');
+    if (framedN) rep.push(framedN + ' page(s) use exact positions (paragraphs and tables are fixed on the page) so the page count stays the same as in the PDF. Lines, boxes and pictures of the PDF are not copied.');
     let blob;
     try { blob = await Packer.toBlob(new Document({ creator: 'PDF Reader', title: baseName(), styles: { default: { document: { run: { font: 'Arial', size: 22 }, paragraph: { spacing: { line: 240, before: 0, after: 0 } } } } }, sections })); }
     catch (e) {                                        // layout could not be built: fall back to plain paragraphs so the person still gets a Word file
