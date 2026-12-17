@@ -196,3 +196,5 @@ v42: PDF -> Word er layout thik kora hoyeche. Ekhon lekha gulo "text box" e bosh
 v43: PDF -> Word: "CONTROLLED COPY" er moto chhobi/watermark ekhon Word e ashe. Checkbox thaka table-e checkbox ar lekha thik jaygay thake. a) b) 1. 2. list gulo alada line-e thake.
 
 v44: PDF -> Word: protiti line PDF-er moto ek line-e thake (table-er dan dike lekha ber hoy na). Table-er bhul bold thik kora hoyeche.
+
+v45: Notun logo (JS PDF Reader) app icon, favicon, header ar install icon-e boshano hoyeche.

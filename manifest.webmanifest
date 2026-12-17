@@ -1,6 +1,6 @@
 {
-  "name": "PDF Reader",
-  "short_name": "PDF Reader",
+  "name": "JS PDF Reader",
+  "short_name": "JS PDF Reader",
   "description": "Free PDF reader with annotations and converters. Your files never leave your device.",
   "start_url": "./",
   "scope": "./",

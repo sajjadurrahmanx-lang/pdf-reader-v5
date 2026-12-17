@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-58zpbcP5QRMhthXSOzZ4NiRCLqqvMv7DN6Ujxzf0Ddk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-qJpZCB1Ymvx1uUBPote9sdt/ejFPH83tjgEpK4L4d6s=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22lgG%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%234f46e5%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23c026d3%22/%3E%3Cstop offset=%221%22 stop-color=%22%23fb923c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22512%22 height=%22512%22 rx=%22116%22 fill=%22url(%23lgG)%22/%3E%3Cpath d=%22M146 92h150l86 86v242a26 26 0 0 1-26 26H146a26 26 0 0 1-26-26V118a26 26 0 0 1 26-26z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M296 92v62a26 26 0 0 0 26 26h60z%22 fill=%22%23d9cffb%22/%3E%3Crect x=%22164%22 y=%22226%22 width=%22176%22 height=%2216%22 rx=%228%22 fill=%22%23c9c7e6%22/%3E%3Crect x=%22160%22 y=%22262%22 width=%22150%22 height=%2230%22 rx=%228%22 fill=%22%23ffd23f%22/%3E%3Crect x=%22164%22 y=%22270%22 width=%22124%22 height=%2214%22 rx=%227%22 fill=%22%236b4f00%22 opacity=%22.75%22/%3E%3Crect x=%22164%22 y=%22314%22 width=%22176%22 height=%2216%22 rx=%228%22 fill=%22%23c9c7e6%22/%3E%3Crect x=%22164%22 y=%22350%22 width=%22104%22 height=%2216%22 rx=%228%22 fill=%22%23c9c7e6%22/%3E%3Ccircle cx=%22372%22 cy=%22372%22 r=%2258%22 fill=%22%234f46e5%22/%3E%3Cpath d=%22M372 334l9 25 25 9-25 9-9 25-9-25-25-9 25-9z%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>PDF Reader</title>
+<title>JS PDF Reader</title>
 <!--
   PDF Reader v1  —  100% free & open-source stack (PDF.js, Apache-2.0). No server, no uploads:
   the PDF is processed entirely inside your browser.
@@ -372,7 +372,7 @@ body.dark{
   #pageInput,#zoomSelect{height:38px;border-radius:10px;border-color:transparent;background:rgba(255,255,255,.95);color:#1f1b3a}
   body.dark #pageInput,body.dark #zoomSelect{background:rgba(0,0,0,.35);color:#fff}
   .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;color:#fff;padding:0 6px 0 2px;letter-spacing:.2px}
-  .brand svg{width:32px;height:32px;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+  .brand svg,.brand img{width:32px;height:32px;flex:none;border-radius:8px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
   .avatar{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--g1);font-weight:800;display:inline-flex;align-items:center;justify-content:center}
   .searchbar input[type=search]{border-radius:12px;height:38px}
   .tab{transition:color .15s,border-color .15s;font-weight:600}
@@ -593,7 +593,7 @@ body.editing .page{cursor:text}
 
 
 <div class="toolbar" id="toolbar">
-  <div class="brand" title="PDF Reader"><svg aria-hidden="true"><use href="#logo"/></svg><span>PDF Reader</span></div>
+  <div class="brand" title="PDF Reader"><img src="icons/icon-192.png" alt="" width="32" height="32"><span>JS PDF Reader</span></div>
   <button class="btn" id="btnSidebar" title="Sidebar (S)">☰</button>
   <button class="btn" id="btnOpen" title="Open PDF (Ctrl+O)">📂<span class="hide-sm">Open</span></button>
   <span class="sep"></span>
@@ -666,7 +666,7 @@ body.editing .page{cursor:text}
   <main id="viewerContainer" tabindex="0">
     <div id="viewer"></div>
     <div id="empty">
-      <svg class="logo-lg" aria-hidden="true" viewBox="0 0 512 512"><use href="#logo"/></svg>
+      <img class="logo-lg" src="icons/icon-512.png" alt="" width="120" height="120" style="border-radius:26px">
       <div id="emptyHello"></div>
       <div style="font-size:19px;font-weight:700;color:var(--text)">Open a PDF to start reading</div>
       <button class="cta" id="emptyOpen">Choose PDF file</button>
@@ -713,8 +713,8 @@ body.editing .page{cursor:text}
 
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle" hidden>
   <div class="wcard">
-    <svg class="wlogo" aria-hidden="true" viewBox="0 0 512 512"><use href="#logo"/></svg>
-    <h1 id="wTitle">PDF Reader</h1>
+    <img class="wlogo" src="icons/icon-512.png" alt="" width="104" height="104" style="border-radius:24px">
+    <h1 id="wTitle">JS PDF Reader</h1>
     <div class="wtag">Read, annotate and convert PDFs.<br>Free, fast and private.</div>
     <div class="wchips"><span>🔒 Private</span><span>🆓 Free</span><span>🔎 OCR</span><span>🧰 Converters</span></div>
     <div id="wBody"></div>
@@ -1589,7 +1589,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v44 · 17 Dec 2026';
+const APP_VERSION = 'v45 · 17 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
