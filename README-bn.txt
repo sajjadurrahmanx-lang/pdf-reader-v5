@@ -200,3 +200,5 @@ v44: PDF -> Word: protiti line PDF-er moto ek line-e thake (table-er dan dike le
 v45: Notun logo (JS PDF Reader) app icon, favicon, header ar install icon-e boshano hoyeche.
 
 v46: App kholar age splash screen-e notun logo (JS PDF Reader) dekhay; install splash-er rong logo-r moto lal.
+
+v47: Notun icon (lal tile, "js pdf reader" lekha) install icon, favicon, header, splash-e.
