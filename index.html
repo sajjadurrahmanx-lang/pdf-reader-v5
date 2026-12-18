@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-fuJi+3iabS7ai74GvmoxjmE4CH37pPlFuGIq4wNkkHA=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-NcsvJLvQOqVdBisxkQaEgpRU51fCUY/bNOUoSH71bqo=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -579,6 +579,36 @@ body.editing .page{cursor:text}
 .pnLab{position:absolute;font-size:10px;white-space:nowrap;background:#fff;padding:0 2px}
 .pnLab.tl,.pnLab.tc,.pnLab.tr{top:4px}.pnLab.bl,.pnLab.bc,.pnLab.br{bottom:4px}
 .pnLab.tl,.pnLab.bl{left:6px}.pnLab.tr,.pnLab.br{right:6px}.pnLab.tc,.pnLab.bc{left:50%;transform:translateX(-50%)}
+
+/* ---------- v48 look: peach-to-coral bands, white middle, deep-red buttons ---------- */
+:root{
+  --bg:#fffaf7; --panel:#ffffff; --text:#2a0f13; --muted:#7a5a5e; --border:#f1d3cf;
+  --accent:#c4121f; --accent-soft:#fde6e2; --viewer-bg:#ebe0df;
+  --g1:#e0182a; --g2:#8f0f20; --g3:#f2717c; --grad:linear-gradient(135deg,#e0182a,#8f0f20);
+  --band:linear-gradient(180deg,#fee2b7 0%,#f8aa99 52%,#f2717c 100%);
+}
+body.dark{
+  --bg:#1b1112; --panel:#261719; --text:#fbe9e6; --muted:#c9a5a8; --border:#4a2a2e;
+  --accent:#ff8a8f; --accent-soft:#4a2328; --viewer-bg:#120a0b; --g1:#b4121f; --g2:#6e0b18; --g3:#c04050;
+  --band:linear-gradient(180deg,#5a2a2e 0%,#7a2f38 52%,#8f2a3a 100%);
+}
+@media screen{
+  .toolbar{background:var(--band);color:#3a0b11;box-shadow:0 3px 14px rgba(143,15,32,.25)}
+  .toolbar .btn{color:#3a0b11}
+  .toolbar .btn:hover{background:rgba(255,255,255,.5)}
+  .toolbar .btn.active{background:rgba(255,255,255,.7);color:#8f0f20;border-color:#c4121f}
+  .toolbar .sep{background:rgba(58,11,17,.25)}
+  .toolbar .muted{color:#4a0d14}
+  .brand,.brand span{color:#3a0b11}
+  #pageInput,#zoomSelect{color:#2a0f13}
+  body.dark .toolbar,body.dark .toolbar .btn,body.dark .brand,body.dark .brand span,body.dark .toolbar .muted{color:#fff}
+  body.dark .toolbar .btn:hover{background:rgba(255,255,255,.18)}
+  body::after{content:"";flex:none;height:12px;background:var(--band);box-shadow:0 -2px 10px rgba(143,15,32,.18)}
+  #empty .cta{box-shadow:0 8px 22px rgba(196,18,31,.38)}
+  #welcome{background:radial-gradient(1000px 600px at 5% 0%,rgba(254,226,183,.85),transparent 60%),radial-gradient(900px 600px at 100% 100%,rgba(242,113,124,.7),transparent 60%),linear-gradient(135deg,#8f0f20,#c4121f 55%,#e0182a)}
+  #welcome .wlogo{filter:drop-shadow(0 10px 18px rgba(143,15,32,.4))}
+  #welcome h1,#wTitle{color:#a30f1d;-webkit-text-fill-color:#a30f1d;background:none}
+}
 </style>
 </head>
 <body>
@@ -1593,7 +1623,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v47 · 18 Dec 2026';
+const APP_VERSION = 'v48 · 18 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';

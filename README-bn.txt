@@ -202,3 +202,5 @@ v45: Notun logo (JS PDF Reader) app icon, favicon, header ar install icon-e bosh
 v46: App kholar age splash screen-e notun logo (JS PDF Reader) dekhay; install splash-er rong logo-r moto lal.
 
 v47: Notun icon (lal tile, "js pdf reader" lekha) install icon, favicon, header, splash-e.
+
+v48: Notun theme: upore-niche peach theke coral gradient band, majhe shada, gaadho lal button.
