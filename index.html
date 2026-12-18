@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-oHxyvy2o/0jWb3TlpRE6h7t0L5pIDGFiy0+2I00n3Xo=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-Gw9lGhtU+DFAUEiYO+Krzhusd+fQ89T/lDx5431cl2Q=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -450,6 +450,10 @@ body.mk-draw .textLayer,body.mk-draw .formLayer,body.mk-draw .formLayer .fld,bod
 body.mk-draw .page{touch-action:none;cursor:crosshair}
 #markBar,#ttsBar,#cropBar,#editBar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:60;background:var(--panel);color:var(--text);
   border:1px solid var(--border);border-radius:18px;padding:8px;box-shadow:0 10px 34px rgba(30,20,90,.35);max-width:96vw;display:flex;flex-direction:column;gap:6px}
+#markBar .bar-grip,#ttsBar .bar-grip,#cropBar .bar-grip,#editBar .bar-grip{flex:none;height:18px;margin:-4px 0 -2px;cursor:grab;touch-action:none;position:relative;user-select:none;-webkit-user-select:none}
+.bar-grip::after{content:"";position:absolute;left:50%;top:6px;width:48px;height:5px;margin-left:-24px;border-radius:3px;background:rgba(143,15,32,.38)}
+.bar-grip:hover::after{background:rgba(143,15,32,.65)}
+.bar-grip:active{cursor:grabbing}
 #markBar[hidden],#ttsBar[hidden],#markPop[hidden],#cropBar[hidden],#editBar[hidden]{display:none}
 .mrow{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
 .mt{min-width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--bg);font-size:18px;cursor:pointer;color:var(--text);transition:transform .12s}
@@ -1639,7 +1643,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v51 · 18 Dec 2026';
+const APP_VERSION = 'v52 · 18 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -6120,6 +6124,32 @@ function openStampDialog() {
    ===================================================================== */
 const ED = { on: false };
 const editBar = h('div', { id: 'editBar' }); editBar.hidden = true; document.body.append(editBar);
+/* ---------- the floating tool bars (draw, crop, read-aloud, edit) can be dragged by their grip ---------- */
+(function barsMovable() {
+  const bars = [markBar, ttsBar, cropBar, editBar];
+  const keep = bar => { if (!bar.dataset.moved) return; const w = bar.offsetWidth, hh = bar.offsetHeight; bar.style.left = Math.max(0, Math.min(innerWidth - w, parseFloat(bar.style.left) || 0)) + 'px'; bar.style.top = Math.max(0, Math.min(innerHeight - hh, parseFloat(bar.style.top) || 0)) + 'px'; };
+  bars.forEach(bar => {
+    const grip = h('div', { className: 'bar-grip', title: 'Drag to move this toolbar. Double-tap to put it back.' }); grip.setAttribute('role', 'presentation');
+    const mo = new MutationObserver(() => ensure());
+    function ensure() { if (bar.firstChild !== grip) { mo.disconnect(); bar.insertBefore(grip, bar.firstChild); mo.observe(bar, { childList: true }); } }
+    ensure();
+    let d = null;
+    grip.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      const r = bar.getBoundingClientRect(); bar.style.transform = 'none'; bar.style.left = r.left + 'px'; bar.style.top = r.top + 'px'; bar.style.bottom = 'auto'; bar.dataset.moved = '1';
+      d = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top }; try { grip.setPointerCapture(e.pointerId); } catch {} e.preventDefault();
+    });
+    grip.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      const w = bar.offsetWidth, hh = bar.offsetHeight;
+      bar.style.left = Math.max(0, Math.min(innerWidth - w, e.clientX - d.dx)) + 'px'; bar.style.top = Math.max(0, Math.min(innerHeight - hh, e.clientY - d.dy)) + 'px';
+    });
+    const end = e => { if (d && e.pointerId === d.id) d = null; };
+    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+    grip.addEventListener('dblclick', () => { bar.style.left = bar.style.top = bar.style.bottom = bar.style.transform = ''; delete bar.dataset.moved; });
+  });
+  addEventListener('resize', () => bars.forEach(keep));
+})();
 function endEditText() { ED.on = false; editBar.hidden = true; document.body.classList.remove('editing'); }
 function startEditText() {
   if (!pdfNeeded()) return;
@@ -7845,6 +7875,47 @@ async function pickerSave(blob, name) {              // "Save as…": choose the
   const fh = await window.showSaveFilePicker({ suggestedName: name, types: mime ? [{ description: ext.toUpperCase() + ' file', accept: { [mime]: ['.' + ext] } }] : undefined });
   const w = await fh.createWritable(); await w.write(blob); await w.close();
 }
+/* ---------- Google Drive upload (optional; only when the person taps the button; the app only sees files it creates itself) ---------- */
+let DRIVE_TOKEN = null, DRIVE_EXP = 0;
+function driveToken(id) {
+  return new Promise(async (res, rej) => {
+    if (DRIVE_TOKEN && Date.now() < DRIVE_EXP) return res(DRIVE_TOKEN);
+    try { await loadGsi(); } catch (e) { return rej(e); }
+    if (!(google.accounts && google.accounts.oauth2)) return rej(new Error('Google Drive sign-in did not load'));
+    const tc = google.accounts.oauth2.initTokenClient({
+      client_id: id, scope: 'https://www.googleapis.com/auth/drive.file',
+      callback: r => { if (r && r.access_token) { DRIVE_TOKEN = r.access_token; DRIVE_EXP = Date.now() + Math.max(60, (+r.expires_in || 3600) - 60) * 1000; res(DRIVE_TOKEN); } else rej(new Error('Google did not give permission (' + ((r && (r.error_description || r.error)) || 'cancelled') + ')')); },
+      error_callback: e => rej(new Error(e && e.type === 'popup_closed' ? 'The Google window was closed' : 'The Google window was blocked. Allow pop-ups for this site and try again.'))
+    });
+    tc.requestAccessToken({});
+  });
+}
+async function driveUpload(blob, name, id) {
+  const tok = await driveToken(id), bnd = 'jsprb' + Math.random().toString(36).slice(2) + Date.now().toString(36), type = blob.type || 'application/octet-stream';
+  const body = new Blob(['--' + bnd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name, mimeType: type }) + '\r\n--' + bnd + '\r\nContent-Type: ' + type + '\r\n\r\n', blob, '\r\n--' + bnd + '--']);
+  const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'multipart/related; boundary=' + bnd }, body });
+  if (r.status === 401) { DRIVE_TOKEN = null; throw new Error('Google asked to sign in again. Tap the button once more.'); }
+  if (r.status === 403) throw new Error('Google refused. In your Google Cloud project turn on “Google Drive API”, and add your Gmail as a test user.');
+  if (!r.ok) throw new Error('Google Drive error ' + r.status);
+  return r.json();
+}
+async function driveFlow(blob, name, st, btn) {
+  const id = getClientId();
+  if (!id) {                                       // the same free Google client ID as sign-in is needed once
+    const inp = h('input', { type: 'text', placeholder: 'xxxx.apps.googleusercontent.com', autocomplete: 'off', spellcheck: false, maxLength: 120, style: 'width:100%;margin:6px 0' });
+    const ok = h('button', { className: 'btn-primary', type: 'button', textContent: 'Save ID and continue' });
+    ok.onclick = () => { const v = inp.value.trim(); if (!CLIENT_ID_RE.test(v)) { toast('That does not look like a Google client ID'); return; } Store.set('gclient', v); driveFlow(blob, name, st, btn); };
+    st.replaceChildren(h('div', { textContent: 'To upload to your Google Drive, paste your free Google “client ID” once (the same one used for sign-in). In Google Cloud Console: create a project → turn on “Google Drive API” → Credentials → OAuth client ID (Web) → add this site’s address under “Authorised JavaScript origins”. Nothing is uploaded until you finish this.' }), inp, ok);
+    return;
+  }
+  btn.disabled = true; st.textContent = 'Opening Google… allow “See, edit and delete only the files this app creates”. Your file goes only to your own Drive.';
+  try {
+    const r = await driveUpload(blob, name, id);
+    const a = h('a', { href: r.webViewLink && /^https:\/\/drive\.google\.com\//.test(r.webViewLink) ? r.webViewLink : 'https://drive.google.com/drive/my-drive', target: '_blank', rel: 'noopener noreferrer', textContent: 'Open in Google Drive' });
+    st.replaceChildren(h('div', { textContent: '✅ Uploaded to My Drive: ' + (r.name || name) }), a); toast('Uploaded to Google Drive');
+  } catch (e) { console.error(e); st.textContent = '⚠ ' + (e && e.message ? e.message : 'Upload failed'); }
+  finally { btn.disabled = false; }
+}
 function openSaveDialog(blob, name) {
   const ov = h('div', { className: 'modal pwmodal', id: 'saveOv' }), dlg = h('div', { className: 'dlg', role: 'dialog' }); dlg.setAttribute('aria-modal', 'true'); ov.append(dlg);
   const old = $('saveOv'); if (old) old.remove();
@@ -7856,11 +7927,12 @@ function openSaveDialog(blob, name) {
   const body = [h('div', { className: 'dlg-title', textContent: '💾 Save / Download' }), h('div', { className: 'tool-hint', textContent: name + '  (' + fmtSize(blob.size) + ')' }), dl];
   if (canPick) { const b = h('button', { className: 'btn-block', type: 'button', textContent: '💾 Save as…  (choose the folder and name)' }); b.onclick = async () => { try { await pickerSave(blob, name); st.textContent = '✅ Saved.'; toast('Saved'); } catch (e) { if (e && e.name !== 'AbortError') { console.error(e); st.textContent = 'Could not save there. Try “Download”.'; } } }; body.push(b); }
   if (canFiles) { const b = h('button', { className: 'btn-block', type: 'button', textContent: '📲 Send to an app / Save to Files or Drive…' }); b.onclick = async () => { try { await navigator.share({ files: [file], title: name }); st.textContent = '✅ Done.'; } catch (e) { if (e && e.name !== 'AbortError') st.textContent = 'This phone could not share the file. Try another button.'; } }; body.push(b); }
+  const dr = h('button', { className: 'btn-block', type: 'button', textContent: '☁ Upload to Google Drive' }); dr.onclick = () => driveFlow(blob, name, st, dr);
   const nt = h('button', { className: 'btn-block', type: 'button', textContent: '👁 Open in a new tab  (if the download does not start)' });
   nt.onclick = () => { const u = URL.createObjectURL(blob); const w = window.open(u, '_blank', 'noopener'); setTimeout(() => URL.revokeObjectURL(u), 300000); if (!w) st.textContent = 'The browser blocked the new tab. Allow pop-ups for this site, or use another button.'; };
   const sh = h('button', { className: 'btn-block', type: 'button', textContent: '📤 Share by email / WhatsApp…' }); sh.onclick = () => { close(); openShareDialog(blob, name, false); };
   const cl = h('button', { className: 'btn-block', type: 'button', textContent: 'Close' }); cl.onclick = close;
-  body.push(nt, sh, st, cl);
+  body.push(dr, nt, sh, st, cl);
   dlg.append(...body); ov.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
   ov.addEventListener('click', e => { if (e.target === ov) close(); });
   document.body.append(ov); dl.focus();

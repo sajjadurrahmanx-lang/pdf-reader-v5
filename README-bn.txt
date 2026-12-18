@@ -210,3 +210,5 @@ v49: Windows title-bar / "Open with" list e notun logo-r jonno manifest e shob s
 v50: Notun, aro sundor logo (shada page-e "js" + PDF badge, lal gradient) ar polish kora theme (soft glass button, warm viewer, rounded band).
 
 v51: Logo abar user-er pasondo "js pdf reader" lal tile; sob size-er icon ar app.ico ei logo theke banano.
+
+v52: Draw/Crop/Read-aloud/Edit toolbar-er upore grip (dhore tene sorano jay, double-tap e jaygay phera). Save dialog-e "Upload to Google Drive" button (ekbar client ID dite hoy, shudhu app-er banano file-e access).
