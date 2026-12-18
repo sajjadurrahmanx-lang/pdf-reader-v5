@@ -204,3 +204,9 @@ v46: App kholar age splash screen-e notun logo (JS PDF Reader) dekhay; install s
 v47: Notun icon (lal tile, "js pdf reader" lekha) install icon, favicon, header, splash-e.
 
 v48: Notun theme: upore-niche peach theke coral gradient band, majhe shada, gaadho lal button.
+
+v49: Windows title-bar / "Open with" list e notun logo-r jonno manifest e shob size-er icon (48-512) ar file_handlers icon jora hoyeche. Purono install thakle uninstall kore abar install korun.
+
+v50: Notun, aro sundor logo (shada page-e "js" + PDF badge, lal gradient) ar polish kora theme (soft glass button, warm viewer, rounded band).
+
+v51: Logo abar user-er pasondo "js pdf reader" lal tile; sob size-er icon ar app.ico ei logo theke banano.
