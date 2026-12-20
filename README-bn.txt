@@ -214,3 +214,5 @@ v51: Logo abar user-er pasondo "js pdf reader" lal tile; sob size-er icon ar app
 v52: Draw/Crop/Read-aloud/Edit toolbar-er upore grip (dhore tene sorano jay, double-tap e jaygay phera). Save dialog-e "Upload to Google Drive" button (ekbar client ID dite hoy, shudhu app-er banano file-e access).
 
 v53: Drive button-er niche-i status/message ashe (age niche-e lukiye thakto). Client ID chhara chaple ID chaibe.
+
+v54: Dhap 1: Redact-e quality (150/200/300 dpi) ar "0 text left" yachai; notun tool HTML -> PDF (script soriye, nirapod).

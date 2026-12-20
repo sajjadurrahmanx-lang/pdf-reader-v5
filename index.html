@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-qmzvXQFHm+O1/WipF8oWVA6vQk0Qae3GUky+ybLUEGw=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-mkiuJQTQPTP30T2Bkz3JgGslSDLBj+bNAS6ZeJjciSg=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -229,6 +229,10 @@ body.dragging #viewerContainer{outline:3px dashed var(--accent);outline-offset:-
   body>*:not(#printArea):not(#docPrint){display:none!important}
   #docPrint{display:block;font:12pt/1.55 Georgia,"Noto Serif Bengali","Nirmala UI",serif;color:#000;background:#fff}
   #docPrint img{max-width:100%;height:auto}
+  #docPrint pre{white-space:pre-wrap;font:10.5pt/1.4 Consolas,'Courier New',monospace;background:#f4f4f4;padding:6pt;border:1px solid #ddd}
+  #docPrint code{font-family:Consolas,'Courier New',monospace}
+  #docPrint hr{border:0;border-top:1px solid #999;margin:8pt 0}
+  #docPrint div{margin:0 0 4pt}
   #docPrint .wdoc{font:11pt/1.15 Calibri,Carlito,"Noto Sans Bengali","Nirmala UI",Arial,sans-serif;color:#000}
   #docPrint .wdoc p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:36pt}
   #docPrint .wdoc table{border-collapse:collapse;table-layout:fixed;width:auto;margin:0}
@@ -1643,7 +1647,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v53 · 18 Dec 2026';
+const APP_VERSION = 'v54 · 21 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1662,6 +1666,7 @@ function toolHome() {
     ['📗', 'PDF → Excel (.xlsx)', 'Turn tables and text of the open PDF into an Excel sheet (or CSV)', toolPdf2Excel, true],
     ['📘', 'PDF → Word (.docx)', 'Keeps tables as real Word tables, plus text and headings. Scanned pages and photos are read with OCR', toolPdf2Word, true],
     ['📑', 'Word (.docx) → PDF', 'Convert a Word file, then save it as PDF', toolWord2Pdf, false],
+    ['🌐', 'HTML → PDF', 'Paste HTML or choose an .html file and save it as PDF (scripts removed, nothing uploaded)', toolHtml2Pdf, false, 'html web page webpage code convert pdf'],
     ['📊', 'Excel / CSV → PDF', 'Convert a spreadsheet (.xlsx or .csv), wide sheets fit the page', toolExcel, false],
     ['📃', 'Text file (.txt) → PDF', 'Convert a plain text file, Bengali supported', toolTxt, false],
     ['📐', 'Scan clean-up & straighten', 'Photo of a receipt or page → cropped, flat, white and clear (also fixes tilted / wavy lines)', toolStraighten, false, 'straighten scan crop whiten clean receipt deskew flatten wps সোজা স্ক্যান'],
@@ -2110,14 +2115,16 @@ function toolPdf2Word() {
 
 /* ---------- Word -> PDF (Word file -> clean HTML -> browser "Save as PDF") ---------- */
 const DOC_TAGS = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'LI', 'STRONG', 'EM', 'B', 'I', 'U', 'S', 'SUB', 'SUP', 'BR',
-  'TABLE', 'THEAD', 'TBODY', 'TR', 'TD', 'TH', 'IMG', 'BLOCKQUOTE']);
+  'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'IMG', 'BLOCKQUOTE', 'DIV', 'PRE', 'CODE', 'HR', 'CAPTION']);
+const DOC_ALIAS = { SECTION: 'DIV', ARTICLE: 'DIV', HEADER: 'DIV', FOOTER: 'DIV', MAIN: 'DIV', ASIDE: 'DIV', NAV: 'DIV', FIGURE: 'DIV', FIGCAPTION: 'DIV', DL: 'DIV', DT: 'DIV', DD: 'DIV', ADDRESS: 'DIV', STRONG: 'STRONG', MARK: 'B', EM: 'EM', CITE: 'I', DEL: 'S', INS: 'U', KBD: 'CODE', SAMP: 'CODE', TT: 'CODE' };
 const DOC_DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'FORM', 'INPUT', 'SVG', 'MATH']);
 function sanitizeInto(src, dst) {               // rebuild the document from a safe whitelist; nothing is copied blindly
   src.childNodes.forEach(n => {
     if (n.nodeType === 3) { dst.append(document.createTextNode(n.nodeValue)); return; }
     if (n.nodeType !== 1) return;
-    const tag = n.tagName.toUpperCase();
+    let tag = n.tagName.toUpperCase();
     if (DOC_DROP.has(tag)) return;
+    if (DOC_ALIAS[tag]) tag = DOC_ALIAS[tag];
     if (!DOC_TAGS.has(tag)) { sanitizeInto(n, dst); return; }          // unknown tag: keep its text only
     if (tag === 'IMG') {
       const s = n.getAttribute('src') || '';
@@ -2125,6 +2132,7 @@ function sanitizeInto(src, dst) {               // rebuild the document from a s
       return;
     }
     const el = document.createElement(tag.toLowerCase());
+    if (tag === 'HR') { dst.append(el); return; }
     if (tag === 'TD' || tag === 'TH') {
       const cs = parseInt(n.getAttribute('colspan'), 10), rs = parseInt(n.getAttribute('rowspan'), 10);
       if (cs > 1 && cs < 50) el.colSpan = cs;
@@ -2132,6 +2140,46 @@ function sanitizeInto(src, dst) {               // rebuild the document from a s
     }
     sanitizeInto(n, el); dst.append(el);
   });
+}
+
+/* ---------- HTML -> PDF (HTML text or file -> clean, safe document -> browser "Save as PDF") ---------- */
+function toolHtml2Pdf() {
+  toolTitle.textContent = 'HTML → PDF';
+  const ta = h('textarea', { rows: 8, placeholder: 'Paste HTML here, e.g.\n<h1>Title</h1>\n<p>Some text</p>\n<table>…</table>', maxLength: 2000000, spellcheck: false });
+  const input = h('input', { type: 'file', accept: '.html,.htm,text/html' }); input.hidden = true;
+  const pick = h('button', { className: 'btn-block', textContent: '📂 Choose an .html file' }); pick.onclick = () => input.click();
+  const size = h('select', {}, ...['A4', 'Letter', 'A5', 'Legal'].map(v => h('option', { value: v, textContent: v })));
+  const orient = h('select', {}, h('option', { value: 'portrait', textContent: 'Portrait' }), h('option', { value: 'landscape', textContent: 'Landscape' }));
+  const margin = h('select', {}, ...[['10', '10 mm'], ['15', '15 mm'], ['20', '20 mm'], ['25', '25 mm']].map(([v, t]) => h('option', { value: v, textContent: t, selected: v === '15' })));
+  const status = h('div', { className: 'tool-hint' }), btnWrap = h('div');
+  let pdfName = 'html-document';
+  input.onchange = async () => {
+    const f = input.files[0]; input.value = ''; if (!f) return;
+    if (!/\.html?$/i.test(f.name)) { toast('Choose an .html or .htm file'); return; }
+    if (f.size > 5 * 1024 * 1024) { toast('File is too large (max 5 MB)'); return; }
+    ta.value = await f.text(); pdfName = safeFileName(f.name.replace(/\.html?$/i, '')); status.textContent = 'Loaded "' + f.name + '". Press “Prepare PDF”.';
+  };
+  const prep = h('button', { className: 'btn-primary', textContent: '✅ Prepare PDF' });
+  prep.onclick = guarded(async () => {
+    const src = ta.value.trim(); if (!src) { toast('Paste some HTML or choose a file first'); return; }
+    const parsed = new DOMParser().parseFromString(src, 'text/html');          // an inert document: nothing in it runs and nothing is loaded
+    const dropped = { script: parsed.querySelectorAll('script,iframe,object,embed,form').length, style: parsed.querySelectorAll('style,link[rel=stylesheet]').length, img: [...parsed.querySelectorAll('img')].filter(i => !/^data:image\//i.test(i.getAttribute('src') || '')).length };
+    const area = $('docPrint'); area.replaceChildren(); sanitizeInto(parsed.body, area);
+    if (!area.textContent.trim() && !area.querySelector('img')) { toast('Nothing to print: the HTML has no text'); return; }
+    const dims = { A4: [595.28, 841.89], Letter: [612, 792], A5: [419.53, 595.28], Legal: [612, 1008] }[size.value] || [595.28, 841.89];
+    const w = orient.value === 'landscape' ? dims[1] : dims[0], hh = orient.value === 'landscape' ? dims[0] : dims[1], m = (+margin.value || 15) * 2.835;
+    setDocPageRules(['@page{size:' + w.toFixed(1) + 'pt ' + hh.toFixed(1) + 'pt;margin:' + m.toFixed(1) + 'pt}']);
+    const t = parsed.title && parsed.title.trim(); if (t && pdfName === 'html-document') pdfName = safeFileName(t.slice(0, 60));
+    const notes = [];
+    if (dropped.script) notes.push(dropped.script + ' script/frame/form part(s) were removed for safety.');
+    if (dropped.style) notes.push('Style sheets (colours, fonts, layout from CSS) are not used; the structure (headings, lists, tables, bold, pictures) is kept.');
+    if (dropped.img) notes.push(dropped.img + ' picture(s) from web addresses were skipped (only pictures inside the HTML as data: are used, nothing is loaded from the internet).');
+    status.style.whiteSpace = 'pre-wrap';
+    status.textContent = '✅ Ready (' + size.value + ', ' + orient.value + '). Press the button, then choose “Save as PDF” in the print window and turn OFF “Headers and footers”.' + (notes.length ? '\n\n' + notes.join('\n') : '');
+    btnWrap.replaceChildren(makePrintButton(pdfName));
+  });
+  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Paste HTML or choose an .html file. It is cleaned first (scripts and outside links are removed), then turned into a PDF on your device. Nothing is uploaded.' }),
+    ta, pick, input, frow('Page size', size), frow('Orientation', orient), frow('Margins', margin), prep, status, btnWrap);
 }
 
 function toolWord2Pdf() {
@@ -4724,6 +4772,7 @@ function toolRedact() {
   const terms = h('textarea', { rows: 4, placeholder: 'One word or phrase per line, e.g.\nRahim Uddin\n01712345678', maxLength: 4000 });
   const pe = chk('All e-mail addresses', false), pn = chk('Phone / ID / card numbers (7+ digits)', false);
   const range = h('input', { type: 'text', placeholder: 'All pages, or e.g. 1-3,5' });
+  const dpiSel = h('select', {}, h('option', { value: '150', textContent: '150 dpi (small file)' }), h('option', { value: '200', textContent: '200 dpi (good)', selected: true }), h('option', { value: '300', textContent: '300 dpi (sharp, bigger file)' }));
   const status = h('div', { className: 'tool-hint' }), res = h('div');
   const cnt = () => S.marks.filter(isRedactBox).length;
   const find = h('button', { className: 'btn-primary', textContent: '🔎 Find and mark for blackout' });
@@ -4759,14 +4808,19 @@ function toolRedact() {
     try {
       for (const n of pgs) {
         showLoading(true, 'Redacting page ' + n + '…');
-        const r = await pageToJpeg(await pj.getPage(n), 200, 0.92), img = await doc.embedJpg(r.bytes);
+        const r = await pageToJpeg(await pj.getPage(n), +dpiSel.value || 200, 0.92), img = await doc.embedJpg(r.bytes);
         const idx = n - 1, old = doc.getPage(idx), rot = old.getRotation().angle;
         const np = doc.insertPage(idx, [r.w, r.h]); np.drawImage(img, { x: 0, y: 0, width: r.w, height: r.h }); doc.removePage(idx + 1);
         void rot;
       }
     } finally { closePj(pj); }
     doc.setTitle(''); doc.setAuthor(''); doc.setSubject(''); doc.setKeywords([]); doc.setProducer('PDF Reader'); doc.setCreator('PDF Reader');
-    res.append(resultBox(await doc.save(), baseName() + '-redacted.pdf', 'Redacted pages are now pictures: the hidden text is gone for good. Title/author information was cleared. Other pages are unchanged.'));
+    const out = await doc.save(); let left = 0, chk = 'could not be checked';
+    try {                                                   // a second look at the finished file: the redacted pages must hold no text at all
+      const v = await openPdfjsBytes(out.slice());
+      try { for (const n of pgs) { const tc = await (await v.getPage(n)).getTextContent(); left += tc.items.reduce((a, it) => a + (it.str ? it.str.trim().length : 0), 0); } chk = left === 0 ? '✅ checked: 0 text characters are left on the redacted page(s)' : '⚠ ' + left + ' text characters are still on the redacted pages. Do not share this file'; } finally { closePj(v); }
+    } catch (e) { console.warn(e); }
+    res.append(resultBox(out, baseName() + '-redacted.pdf', 'Redacted pages are now pictures: the hidden text is gone for good (' + chk + '). Title/author information was cleared. Other pages are unchanged.'));
   });
   const clr = h('button', { className: 'btn-block', textContent: '🗑 Remove all black boxes' });
   clr.onclick = () => { if (!cnt()) return; MK.undo.push(JSON.stringify(S.marks)); S.marks = S.marks.filter(m => !isRedactBox(m)); saveMarks(); refreshAllMarks(); status.textContent = 'Boxes removed.'; };
@@ -4774,7 +4828,7 @@ function toolRedact() {
   toolBody.replaceChildren(backBtn(),
     h('div', { className: 'tool-hint', textContent: 'Step 1: mark what to hide (by search or by drawing). Step 2: check it. Step 3: Apply. Until you press Apply the text is still inside the file, so a plain black box is NOT safe by itself.' }),
     h('label', { textContent: 'Words to hide' }), terms, pe.row, pn.row, frow('Pages', range), find, manual, status,
-    h('hr'), apply, clr, res);
+    h('hr'), frow('Quality of redacted pages', dpiSel), apply, clr, res);
 }
 
 /* ---------------- 11. EXTRACT IMAGES ---------------- */
