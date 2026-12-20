@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-Gw9lGhtU+DFAUEiYO+Krzhusd+fQ89T/lDx5431cl2Q=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-qmzvXQFHm+O1/WipF8oWVA6vQk0Qae3GUky+ybLUEGw=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1643,7 +1643,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v52 · 18 Dec 2026';
+const APP_VERSION = 'v53 · 18 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -7927,12 +7927,13 @@ function openSaveDialog(blob, name) {
   const body = [h('div', { className: 'dlg-title', textContent: '💾 Save / Download' }), h('div', { className: 'tool-hint', textContent: name + '  (' + fmtSize(blob.size) + ')' }), dl];
   if (canPick) { const b = h('button', { className: 'btn-block', type: 'button', textContent: '💾 Save as…  (choose the folder and name)' }); b.onclick = async () => { try { await pickerSave(blob, name); st.textContent = '✅ Saved.'; toast('Saved'); } catch (e) { if (e && e.name !== 'AbortError') { console.error(e); st.textContent = 'Could not save there. Try “Download”.'; } } }; body.push(b); }
   if (canFiles) { const b = h('button', { className: 'btn-block', type: 'button', textContent: '📲 Send to an app / Save to Files or Drive…' }); b.onclick = async () => { try { await navigator.share({ files: [file], title: name }); st.textContent = '✅ Done.'; } catch (e) { if (e && e.name !== 'AbortError') st.textContent = 'This phone could not share the file. Try another button.'; } }; body.push(b); }
-  const dr = h('button', { className: 'btn-block', type: 'button', textContent: '☁ Upload to Google Drive' }); dr.onclick = () => driveFlow(blob, name, st, dr);
+  const dr = h('button', { className: 'btn-block', type: 'button', textContent: '☁ Upload to Google Drive' }); const drSt = h('div', { className: 'tool-hint' }); dr.onclick = () => { drSt.textContent = '⏳ Please wait…'; drSt.scrollIntoView({ block: 'nearest' }); driveFlow(blob, name, drSt, dr).finally(() => drSt.scrollIntoView({ block: 'nearest' })); };
+  if (getClientId()) loadGsi().catch(() => {});
   const nt = h('button', { className: 'btn-block', type: 'button', textContent: '👁 Open in a new tab  (if the download does not start)' });
   nt.onclick = () => { const u = URL.createObjectURL(blob); const w = window.open(u, '_blank', 'noopener'); setTimeout(() => URL.revokeObjectURL(u), 300000); if (!w) st.textContent = 'The browser blocked the new tab. Allow pop-ups for this site, or use another button.'; };
   const sh = h('button', { className: 'btn-block', type: 'button', textContent: '📤 Share by email / WhatsApp…' }); sh.onclick = () => { close(); openShareDialog(blob, name, false); };
   const cl = h('button', { className: 'btn-block', type: 'button', textContent: 'Close' }); cl.onclick = close;
-  body.push(dr, nt, sh, st, cl);
+  body.push(dr, drSt, nt, sh, st, cl);
   dlg.append(...body); ov.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
   ov.addEventListener('click', e => { if (e.target === ov) close(); });
   document.body.append(ov); dl.focus();
