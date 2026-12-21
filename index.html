@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-mkiuJQTQPTP30T2Bkz3JgGslSDLBj+bNAS6ZeJjciSg=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-Ji6/EA3ze0at5/+jNBPxcITTjIJkxszb07o8iUCJxgE=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -246,6 +246,8 @@ body.dragging #viewerContainer{outline:3px dashed var(--accent);outline-offset:-
   #docPrint .xltbl{border-collapse:collapse;table-layout:fixed;margin:0;font:11px/1.25 "Noto Sans Bengali","Nirmala UI",Arial,sans-serif;color:#000}
   #docPrint .xltbl td{border:1px solid #999;padding:2px 4px;overflow-wrap:anywhere;white-space:pre-wrap;vertical-align:top}
   #docPrint .xltbl.nogrid td{border-color:transparent}
+  #docPrint .xltbl thead{display:table-header-group}
+  #docPrint .xltbl tr{break-inside:avoid;page-break-inside:avoid}
   #docPrint .xltitle{font:700 13px Arial,sans-serif;margin:0 0 6px}
   #docPrint .txtdoc{white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;line-height:1.45;color:#000}
   #docPrint:not(:empty) ~ #printArea{display:none!important}   /* an empty second print area would add a blank page */
@@ -452,13 +454,13 @@ body.mk-select .markLayer .mk .hit,body.mk-erase .markLayer .mk .hit{pointer-eve
 body.mk-select .markLayer,body.mk-erase .markLayer{touch-action:none}
 body.mk-draw .textLayer,body.mk-draw .formLayer,body.mk-draw .formLayer .fld,body.mk-draw .annLayer,body.mk-draw .pin{pointer-events:none!important}
 body.mk-draw .page{touch-action:none;cursor:crosshair}
-#markBar,#ttsBar,#cropBar,#editBar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:60;background:var(--panel);color:var(--text);
+#markBar,#ttsBar,#cropBar,#editBar,#fbBar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:60;background:var(--panel);color:var(--text);
   border:1px solid var(--border);border-radius:18px;padding:8px;box-shadow:0 10px 34px rgba(30,20,90,.35);max-width:96vw;display:flex;flex-direction:column;gap:6px}
-#markBar .bar-grip,#ttsBar .bar-grip,#cropBar .bar-grip,#editBar .bar-grip{flex:none;height:18px;margin:-4px 0 -2px;cursor:grab;touch-action:none;position:relative;user-select:none;-webkit-user-select:none}
+#markBar .bar-grip,#ttsBar .bar-grip,#cropBar .bar-grip,#editBar .bar-grip,#fbBar .bar-grip{flex:none;height:18px;margin:-4px 0 -2px;cursor:grab;touch-action:none;position:relative;user-select:none;-webkit-user-select:none}
 .bar-grip::after{content:"";position:absolute;left:50%;top:6px;width:48px;height:5px;margin-left:-24px;border-radius:3px;background:rgba(143,15,32,.38)}
 .bar-grip:hover::after{background:rgba(143,15,32,.65)}
 .bar-grip:active{cursor:grabbing}
-#markBar[hidden],#ttsBar[hidden],#markPop[hidden],#cropBar[hidden],#editBar[hidden]{display:none}
+#markBar[hidden],#ttsBar[hidden],#markPop[hidden],#cropBar[hidden],#editBar[hidden],#fbBar[hidden]{display:none}
 .mrow{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
 .mt{min-width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--bg);font-size:18px;cursor:pointer;color:var(--text);transition:transform .12s}
 .mt:active{transform:scale(.93)}
@@ -466,7 +468,7 @@ body.mk-draw .page{touch-action:none;cursor:crosshair}
 .mt.done{background:var(--accent);color:#fff;padding:0 12px;font-size:15px;font-weight:700}
 .mc{width:28px;height:28px;border-radius:50%;border:2px solid rgba(0,0,0,.25);cursor:pointer;padding:0}
 .mc.on{outline:3px solid var(--accent);outline-offset:1px}
-#markBar select,#ttsBar select,#cropBar select,#cropBar input{height:38px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);max-width:48vw}
+#markBar select,#ttsBar select,#cropBar select,#cropBar input,#fbBar select,#fbBar input[type=text]{height:38px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);max-width:48vw}
 .tstat{font-size:12px;max-width:min(420px,90vw);text-align:center;white-space:normal}
 #markPop{position:fixed;z-index:61;display:flex;gap:4px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:4px;box-shadow:0 6px 20px rgba(30,20,90,.3)}
 #markPop button{width:38px;height:38px;border-radius:9px;border:0;background:transparent;font-size:17px;cursor:pointer;color:var(--text)}
@@ -508,6 +510,13 @@ body:has(#markBar:not([hidden])) #toast,body:has(#ttsBar:not([hidden])) #toast{b
 #shareChip .sc-x{border:0;background:transparent;font-size:18px;cursor:pointer;min-width:44px;min-height:44px;color:inherit}
 body:has(#markBar:not([hidden])) #shareChip,body:has(#ttsBar:not([hidden])) #shareChip,body:has(#cropBar:not([hidden])) #shareChip{bottom:210px}
 #toolBody textarea{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border:2px solid var(--line,#ddd8ff);border-radius:12px;font:inherit;background:var(--panel,#fff);color:inherit;resize:vertical}
+.fbOverlay{position:absolute;inset:-18px;overflow:hidden;z-index:9;pointer-events:none}
+.fbArea{position:absolute;inset:18px;pointer-events:auto;cursor:crosshair;touch-action:none}
+.fbArea.off{pointer-events:none;touch-action:auto}
+.fbBox{position:absolute;border:2px dashed #1d6fd8;background:rgba(80,150,255,.18);box-sizing:border-box;pointer-events:none}
+.fbBox.tmp{background:rgba(80,150,255,.3)}
+.fbLab{position:absolute;left:0;bottom:100%;font:11px/1.2 Arial,sans-serif;background:#1d6fd8;color:#fff;padding:1px 5px;border-radius:4px 4px 4px 0;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.fbX{position:absolute;right:-12px;top:-12px;width:24px;height:24px;border-radius:50%;border:0;background:#c4121f;color:#fff;font-size:16px;line-height:24px;padding:0;cursor:pointer;pointer-events:auto;touch-action:none}
 .cropOverlay{position:absolute;inset:-18px;overflow:hidden;z-index:9;pointer-events:none}
 .cropArea{position:absolute;inset:18px}
 .cropBox{position:absolute;border:2px solid var(--accent,#6d4aff);box-shadow:0 0 0 9999px rgba(20,16,60,.5);pointer-events:auto;cursor:move;touch-action:none;box-sizing:border-box}
@@ -1647,7 +1656,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v54 · 21 Dec 2026';
+const APP_VERSION = 'v55 · 21 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1673,6 +1682,7 @@ function toolHome() {
     ['📉', 'Compress PDF', 'Make the file smaller for email or WhatsApp', toolCompress, true],
     ['🔐', 'Protect with password', 'Lock the PDF with strong AES-256 encryption', toolProtect, true],
     ['🔓', 'Unlock (remove password)', 'Make a copy that needs no password', toolUnlock, true],
+    ['📋', 'Form builder', 'Make a fillable form: draw text boxes, checkboxes, radio buttons, dropdowns; rename or delete existing fields', toolFormBuilder, true, 'form field fillable acroform checkbox radio dropdown ফর্ম'],
     ['🧾', 'Invoice maker', 'Fill in a visual invoice: load, save, highlight, print or create the PDF', () => toolInvoice('visual'), false, 'bill receipt ইনভয়েস বিল'],
     ['🪜', 'Invoice – Step by step', 'Answer simple questions one at a time: who for, what, tax, payment', () => toolInvoice('wizard'), false, 'wizard guided bill ইনভয়েস ধাপে ধাপে'],
     ['📋', 'Invoice – Form', 'Fill in an invoice as a form with all fields: seller, buyer, items, taxes, payment', () => toolInvoice('form'), false, 'bill fields ইনভয়েস ফর্ম'],
@@ -3241,7 +3251,7 @@ function makePrintButton(title, label) {
 }
 
 /* ---- Excel / CSV -> PDF ---- */
-function buildSheetTable(sh, showGrid) {
+function buildSheetTable(sh, showGrid, repeatHead) {
   const cols = []; for (let c = 0; c < sh.nCols; c++) if (!sh.hiddenCols.has(c)) cols.push(c);
   const rowsVis = []; for (let r = 0; r < sh.nRows; r++) if (!sh.hiddenRows.has(r)) rowsVis.push(r);
   const table = h('table', { className: 'xltbl' + (showGrid ? '' : ' nogrid') }), cg = h('colgroup');
@@ -3266,7 +3276,7 @@ function buildSheetTable(sh, showGrid) {
       if (al) td.style.textAlign = al;
       tr.append(td);
     });
-    table.append(tr);
+    if (repeatHead && r === rowsVis[0] && ![...tr.children].some(k => k.rowSpan > 1)) table.append(h('thead', {}, tr)); else table.append(tr);
   });
   return { table, width };
 }
@@ -3277,12 +3287,19 @@ function buildExcelPrint(wbk, include, o) {
   const sizeName = o.paper === 'letter' ? 'letter' : 'A4';
   wbk.sheets.forEach((sh, idx) => {
     if (!include.has(idx) || !sh.nRows || !sh.nCols) return;
-    const { table, width } = buildSheetTable(sh, o.grid);
+    const { table, width } = buildSheetTable(sh, o.grid, o.head);
     const portraitAvail = Math.floor((PAPER_MM[o.paper][0] - 2 * o.margin) * MM_PX);
     const orient = o.orient === 'auto' ? (width > portraitAvail * 1.1 ? 'landscape' : 'portrait') : o.orient;
     const avail = Math.floor(((orient === 'landscape' ? PAPER_MM[o.paper][1] : PAPER_MM[o.paper][0]) - 2 * o.margin) * MM_PX);
     let zoom = 1;
-    if (o.fit && width > avail) zoom = Math.max(0.3, avail / width);
+    if (o.fitMode !== 'none' && width > avail) zoom = Math.max(o.fitMode === 'page' ? 0.15 : 0.3, avail / width);
+    if (o.fitMode === 'page') {
+      const availH = Math.floor(((orient === 'landscape' ? PAPER_MM[o.paper][0] : PAPER_MM[o.paper][1]) - 2 * o.margin - (o.names ? 9 : 0)) * MM_PX - 4);
+      const tmp = h('div', { style: 'position:absolute;left:-99999px;top:0;visibility:hidden' }); tmp.append(table); document.body.append(tmp);
+      const hh = table.offsetHeight || 1; tmp.remove();
+      zoom = Math.max(0.15, Math.min(zoom, availH / hh, 1));
+      if (zoom < 0.4) notes.push('"' + sh.name + '" is large; on one page the text becomes very small.');
+    }
     if (zoom < 1) table.style.zoom = zoom.toFixed(4);
     if (width * zoom > avail + 1) notes.push('"' + sh.name + '" is very wide; its right side may be cut off.');
     if (sh.truncated) notes.push('"' + sh.name + '" was cut at ' + XL_MAX_ROWS + ' rows / ' + XL_MAX_COLS + ' columns.');
@@ -3311,7 +3328,8 @@ function toolExcel() {
     const orient = h('select', {}, opt('auto', 'Automatic'), opt('portrait', 'Portrait'), opt('landscape', 'Landscape'));
     const margin = h('select', {}, opt('8', 'Small (8 mm)'), opt('10', 'Normal (10 mm)'), opt('15', 'Wide (15 mm)')); margin.value = '10';
     const chk = (label, on) => { const c = h('input', { type: 'checkbox' }); c.checked = on; return [c, h('label', { className: 'frow' }, c, h('span', { textContent: label }))]; };
-    const [fit, fitRow] = chk('Shrink wide sheets to fit the page width', true);
+    const fitSel = h('select', {}, opt('width', 'Shrink to fit the page width (recommended)'), opt('page', 'Fit the whole sheet on ONE page'), opt('none', 'Do not shrink (100%)'));
+    const [head, headRow] = chk('Repeat the first row (headings) on every page', true);
     const [names, namesRow] = chk('Show the sheet name above each sheet', wbk.sheets.length > 1);
     const [grid, gridRow] = chk('Draw cell borders', true);
     const boxes = wbk.sheets.map((sh, i) => { const c = h('input', { type: 'checkbox' }); c.checked = true; return [c, h('label', { className: 'frow' }, c, h('span', { textContent: sh.name + ' (' + sh.nRows + ' rows × ' + sh.nCols + ' columns)' }))]; });
@@ -3319,13 +3337,13 @@ function toolExcel() {
     go.onclick = () => {
       const include = new Set(); boxes.forEach(([c], i) => { if (c.checked) include.add(i); });
       if (!include.size) { toast('Select at least one sheet'); return; }
-      const r = buildExcelPrint(wbk, include, { paper: paper.value, orient: orient.value, margin: +margin.value, fit: fit.checked, names: names.checked, grid: grid.checked });
+      const r = buildExcelPrint(wbk, include, { paper: paper.value, orient: orient.value, margin: +margin.value, fitMode: fitSel.value, head: head.checked, names: names.checked, grid: grid.checked });
       if (!r.count) { toast('The selected sheets are empty'); return; }
       status.textContent = '✅ Ready (' + r.count + ' sheet' + (r.count > 1 ? 's' : '') + '). Press the button, then choose "Save as PDF" as the destination.' + (r.notes.length ? '\n⚠ ' + r.notes.join('\n⚠ ') : '');
       status.style.whiteSpace = 'pre-wrap';
       printBox.replaceChildren(makePrintButton(fname));
     };
-    opts.append(h('div', { className: 'tool-hint', textContent: 'Sheets to include:' }), ...boxes.map(b => b[1]), frow('Paper', paper), frow('Orientation', orient), frow('Margin', margin), fitRow, namesRow, gridRow, go);
+    opts.append(h('div', { className: 'tool-hint', textContent: 'Sheets to include:' }), ...boxes.map(b => b[1]), frow('Paper', paper), frow('Orientation', orient), frow('Margin', margin), frow('Size', fitSel), headRow, namesRow, gridRow, go);
   };
   input.onchange = async () => {
     const f = input.files[0]; input.value = ''; if (!f) return;
@@ -5931,6 +5949,155 @@ function startCrop() {
 }
 
 /* =====================================================================
+   4q. FORM BUILDER: draw fillable fields (text, checkbox, dropdown, radio) on the pages, and tidy the fields a PDF already has.
+   Nothing leaves the device. The fields are written with pdf-lib into a new copy.
+   ===================================================================== */
+const FB = { on: false, fields: [], timer: 0, draw: true, n: 0 };
+const fbBar = h('div', { id: 'fbBar' }); fbBar.hidden = true; document.body.append(fbBar);
+const FB_TYPES = { text: 'Text box', multi: 'Big text box', check: 'Checkbox', drop: 'Dropdown list', radio: 'Radio button' };
+function fbPaint() {
+  S.pages.forEach((p, i) => {
+    const area = p.el && p.el.querySelector(':scope > .fbOverlay > .fbArea'); if (!area) return;
+    area.replaceChildren(); area.classList.toggle('off', !FB.draw);
+    FB.fields.filter(f => f.page === i + 1).forEach(f => {
+      const bx = h('div', { className: 'fbBox' });
+      bx.style.left = f.l * 100 + '%'; bx.style.top = f.t * 100 + '%'; bx.style.width = (f.r - f.l) * 100 + '%'; bx.style.height = (f.b - f.t) * 100 + '%';
+      bx.append(h('span', { className: 'fbLab', textContent: f.name + (f.type === 'radio' ? ' · ' + f.label : '') }));
+      const x = h('button', { className: 'fbX', textContent: '×', title: 'Remove this field', type: 'button' });
+      x.onpointerdown = e => e.stopPropagation();
+      x.onclick = e => { e.stopPropagation(); FB.fields = FB.fields.filter(q => q !== f); fbPaint(); fbInfo(); };
+      bx.append(x); area.append(bx);
+    });
+  });
+}
+function fbInfo() { const s = fbBar.querySelector('.tstat'); if (s) s.textContent = FB.fields.length ? FB.fields.length + ' field(s) drawn. Press ✓ Save when done.' : 'Choose a type, then drag on the page to draw the field (or tap once). Use ✋ to scroll.'; }
+function fbAttach() {
+  S.pages.forEach((p, i) => {
+    if (!p.el || p.el.querySelector(':scope > .fbOverlay')) return;
+    const ov = h('div', { className: 'fbOverlay' }), area = h('div', { className: 'fbArea' }); ov.append(area); p.el.append(ov);
+    area.addEventListener('pointerdown', e => {
+      if (e.target !== area || e.button > 0 || !FB.draw) return;
+      const r = area.getBoundingClientRect(), W = r.width || 1, H = r.height || 1, x0 = e.clientX - r.left, y0 = e.clientY - r.top;
+      const tmp = h('div', { className: 'fbBox tmp' }); area.append(tmp); e.preventDefault(); try { area.setPointerCapture(e.pointerId); } catch {}
+      const c = v => Math.min(1, Math.max(0, v)); let x1 = x0, y1 = y0;
+      const paint = () => { tmp.style.left = Math.min(x0, x1) / W * 100 + '%'; tmp.style.top = Math.min(y0, y1) / H * 100 + '%'; tmp.style.width = Math.abs(x1 - x0) / W * 100 + '%'; tmp.style.height = Math.abs(y1 - y0) / H * 100 + '%'; };
+      const mv = ev => { x1 = ev.clientX - r.left; y1 = ev.clientY - r.top; paint(); };
+      const up = ev => {
+        area.removeEventListener('pointermove', mv); area.removeEventListener('pointerup', up); area.removeEventListener('pointercancel', up); tmp.remove();
+        if (ev.type === 'pointercancel') return;
+        let l = Math.min(x0, x1), t = Math.min(y0, y1), rr = Math.max(x0, x1), b = Math.max(y0, y1);
+        const sm = FB.type === 'check' || FB.type === 'radio';
+        if (rr - l < 8 || b - t < 8) { const w = sm ? 16 : 170, hh = sm ? 16 : (FB.type === 'multi' ? 70 : 22); l = x0; t = y0; rr = x0 + w; b = y0 + hh; }
+        if (sm) { const s = Math.max(12, Math.min(rr - l, b - t)); rr = l + s; b = t + s; }
+        fbAdd(i + 1, c(l / W), c(t / H), c(rr / W), c(b / H));
+      };
+      area.addEventListener('pointermove', mv); area.addEventListener('pointerup', up); area.addEventListener('pointercancel', up);
+    });
+  });
+  fbPaint();
+}
+function fbAdd(page, l, t, r, b) {
+  if (FB.fields.length >= 300) { toast('Limit of 300 new fields reached'); return; }
+  const cfg = FB.cfg, type = FB.type, clean = s => String(s || '').replace(/[^\p{L}\p{N} _\-]/gu, '').trim().slice(0, 60);
+  let name = clean(cfg.name.value);
+  if (!name) name = (type === 'radio' ? 'Group' : FB_TYPES[type].split(' ')[0]) + (type === 'radio' ? 1 : ++FB.n);
+  let label = clean(cfg.label.value);
+  if (type === 'radio' && !label) label = 'Option ' + (FB.fields.filter(f => f.type === 'radio' && f.name === name).length + 1);
+  const opts = type === 'drop' ? String(cfg.label.value).split(',').map(s => s.trim()).filter(Boolean).slice(0, 100) : [];
+  if (type === 'drop' && !opts.length) { toast('Type the list items first, separated by commas'); return; }
+  FB.fields.push({ page, type, name, label, opts, req: cfg.req.input.checked, l, t, r, b });
+  if (type !== 'radio') cfg.name.value = ''; cfg.label.value = type === 'drop' ? cfg.label.value : '';
+  fbPaint(); fbInfo();
+}
+function endFb() { FB.on = false; clearInterval(FB.timer); FB.fields = []; document.querySelectorAll('.fbOverlay').forEach(o => o.remove()); fbBar.hidden = true; }
+async function fbSave() {
+  if (!FB.fields.length) { toast('Draw at least one field first'); return; }
+  const fields = FB.fields.slice();
+  await guarded(async () => {
+    showLoading(true, 'Adding fields…'); await loadLib('pdflib');
+    const { rgb } = PDFLib, { doc } = await prepareDoc(), form = doc.getForm(), pages = doc.getPages();
+    const used = new Set(form.getFields().map(f => f.getName())), groups = {}; let made = 0, bad = 0;
+    const uniq = n => { let k = n, i = 2; while (used.has(k)) k = n + ' ' + (i++); used.add(k); return k; };
+    for (const f of fields) {
+      try {
+        const vp = viewportFor(S.pages[f.page - 1], 1), r = rectToPdf(vp, [f.l * vp.width, f.t * vp.height, f.r * vp.width, f.b * vp.height]), pg = pages[f.page - 1];
+        const o = { x: r[0], y: r[1], width: Math.max(8, r[2] - r[0]), height: Math.max(8, r[3] - r[1]), borderWidth: 1, borderColor: rgb(0.25, 0.25, 0.25), backgroundColor: rgb(0.93, 0.96, 1) };
+        let fld;
+        if (f.type === 'text' || f.type === 'multi') { fld = form.createTextField(uniq(f.name)); if (f.type === 'multi') { fld.enableMultiline(); fld.setFontSize(11); } fld.addToPage(pg, o); }
+        else if (f.type === 'check') { fld = form.createCheckBox(uniq(f.name)); fld.addToPage(pg, o); }
+        else if (f.type === 'drop') { fld = form.createDropdown(uniq(f.name)); fld.addOptions(f.opts); fld.addToPage(pg, o); }
+        else {
+          fld = groups[f.name]; if (!fld) { fld = groups[f.name] = form.createRadioGroup(uniq(f.name)); fld.__o = new Set(); }
+          let lb = f.label, k = 2; while (fld.__o.has(lb)) lb = f.label + ' ' + (k++); fld.__o.add(lb);
+          fld.addOptionToPage(lb, pg, o);
+        }
+        if (f.req) fld.enableRequired();
+        made++;
+      } catch (e) { console.warn('Field not added', e); bad++; }
+    }
+    const bytes = await doc.save(); endFb(); showLoading(false);
+    openTools(); toolTitle.textContent = 'Form builder';
+    toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: '✅ ' + made + ' field(s) added' + (bad ? ', ' + bad + ' could not be added' : '') + '. Open the new file in the reader: the 📋 Form button lets you fill the fields.' }),
+      resultBox(bytes, baseName() + '-form.pdf', 'The fields work in other PDF programs too (Adobe Reader, Chrome, Edge).'));
+  })();
+}
+function startFormBuilder() {
+  if (!pdfNeeded()) return;
+  closeTools(); if (!markBar.hidden) closeMarkBar(); if (!ttsBar.hidden) closeTts(); if (CR.on) endCrop();
+  FB.on = true; FB.fields = []; FB.draw = true; FB.type = 'text'; FB.n = 0; goToPage(S.current);
+  const bt = (txt, tip, fn, cls) => { const b = h('button', { type: 'button', className: 'mt ' + (cls || ''), textContent: txt, title: tip }); b.setAttribute('aria-label', tip); b.onclick = fn; return b; };
+  const type = h('select', { title: 'Field type' }, ...Object.entries(FB_TYPES).map(([v, t]) => opt(v, t)));
+  const name = h('input', { type: 'text', placeholder: 'Field name (optional)', maxLength: 60 }), label = h('input', { type: 'text', placeholder: '', maxLength: 300 });
+  const req = chk('Required', false);
+  const sync = () => { FB.type = type.value; label.hidden = !(FB.type === 'radio' || FB.type === 'drop'); label.placeholder = FB.type === 'drop' ? 'List items: Yes, No, Maybe' : 'Button label, e.g. Male'; name.placeholder = FB.type === 'radio' ? 'Group name (same for all buttons of one question)' : 'Field name (optional)'; };
+  type.onchange = () => { name.value = ''; label.value = ''; sync(); }; FB.cfg = { name, label, req }; sync();
+  const mode = bt('✋', 'Switch between drawing and scrolling', () => { FB.draw = !FB.draw; mode.textContent = FB.draw ? '✋' : '✏️'; mode.title = FB.draw ? 'Drawing is ON. Tap to scroll instead' : 'Scrolling is ON. Tap to draw'; fbPaint(); });
+  const undo = bt('↶', 'Remove the last field', () => { FB.fields.pop(); fbPaint(); fbInfo(); });
+  fbBar.replaceChildren(h('div', { className: 'mrow' }, type, mode, undo), h('div', { className: 'mrow' }, name, label), h('div', { className: 'mrow' }, req.row),
+    h('div', { className: 'mrow' }, bt('✕ Cancel', 'Cancel', endFb), bt('✓ Save', 'Add the fields and save', fbSave, 'done')), h('div', { className: 'tstat muted' }));
+  fbBar.hidden = false; fbAttach(); fbInfo();
+  FB.timer = setInterval(() => { if (FB.on) fbAttach(); }, 700);
+}
+async function fbApplyExisting(edits) {
+  await guarded(async () => {
+    showLoading(true, 'Updating fields…'); await loadLib('pdflib');
+    const { doc } = await prepareDoc(), form = doc.getForm(); let del = 0, ren = 0, ro = 0, bad = 0;
+    for (const e of edits) {
+      try {
+        const f = form.getFieldMaybe(e.name); if (!f) { bad++; continue; }
+        if (e.del) { form.removeField(f); del++; continue; }
+        e.ro ? f.enableReadOnly() : f.disableReadOnly(); if (e.ro !== e.ro0) ro++;
+        const nn = e.rename.trim().replace(/[.]/g, ' ').slice(0, 80);
+        if (nn && nn !== e.name && !form.getFieldMaybe(nn) && !e.name.includes('.')) { f.acroField.setPartialName(nn); ren++; }
+      } catch (er) { console.warn(er); bad++; }
+    }
+    const bytes = await doc.save(); showLoading(false);
+    toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: '✅ Deleted ' + del + ', renamed ' + ren + ', read-only changed ' + ro + (bad ? ', ' + bad + ' failed' : '') + '.' }), resultBox(bytes, baseName() + '-fields.pdf'));
+  })();
+}
+function toolFormBuilder() {
+  if (!pdfNeeded()) return;
+  toolTitle.textContent = 'Form builder';
+  const add = h('button', { className: 'btn-primary', textContent: '➕ Add new fields: draw on the page' }); add.onclick = startFormBuilder;
+  const kids = [backBtn(), h('div', { className: 'tool-hint', textContent: 'Turn any PDF into a fillable form: text boxes, big text boxes, checkboxes, radio buttons (choose one) and dropdown lists. Draw them where you want. Everything stays on your device.' }), add, h('hr')];
+  const names = []; S.forms.forEach(f => { if (!names.find(n => n.name === f.name)) names.push({ name: f.name, type: f.type, ro: !!f.readOnly }); });
+  if (!names.length) kids.push(h('div', { className: 'tool-hint', textContent: 'This PDF has no fillable fields yet.' }));
+  else {
+    kids.push(h('div', { className: 'tool-hint', textContent: 'Fields already in this PDF (' + names.length + '): rename, make read-only, or delete.' }));
+    const rows = names.slice(0, 200).map(n => {
+      const rn = h('input', { type: 'text', value: n.name, maxLength: 80 }), ro = h('input', { type: 'checkbox' }), dl = h('input', { type: 'checkbox' }); ro.checked = n.ro;
+      const row = h('div', { className: 'frow', style: 'flex-wrap:wrap;gap:6px' }, h('span', { textContent: n.type + ':' }), rn, h('label', {}, ro, ' read-only'), h('label', {}, dl, ' delete'));
+      return { n, rn, ro, dl, row };
+    });
+    kids.push(...rows.map(r => r.row));
+    const go = h('button', { className: 'btn-primary', textContent: 'Apply changes to these fields' });
+    go.onclick = () => fbApplyExisting(rows.map(r => ({ name: r.n.name, rename: r.rn.value, ro: r.ro.checked, ro0: r.n.ro, del: r.dl.checked })));
+    kids.push(go);
+  }
+  toolBody.replaceChildren(...kids);
+}
+
+/* =====================================================================
    4r. PAGE NUMBERS (like Word): choose where the number goes and how it looks. Nothing is numbered until a position is chosen.
    ===================================================================== */
 const PN_FORMATS = [['1', '1, 2, 3'], ['a', 'a, b, c'], ['A', 'A, B, C'], ['i', 'i, ii, iii (roman)'], ['I', 'I, II, III (roman)'], ['bn', '১, ২, ৩ (Bengali digits)'], ['bl', 'ক, খ, গ (Bengali letters)']];
@@ -6180,7 +6347,7 @@ const ED = { on: false };
 const editBar = h('div', { id: 'editBar' }); editBar.hidden = true; document.body.append(editBar);
 /* ---------- the floating tool bars (draw, crop, read-aloud, edit) can be dragged by their grip ---------- */
 (function barsMovable() {
-  const bars = [markBar, ttsBar, cropBar, editBar];
+  const bars = [markBar, ttsBar, cropBar, editBar, fbBar];
   const keep = bar => { if (!bar.dataset.moved) return; const w = bar.offsetWidth, hh = bar.offsetHeight; bar.style.left = Math.max(0, Math.min(innerWidth - w, parseFloat(bar.style.left) || 0)) + 'px'; bar.style.top = Math.max(0, Math.min(innerHeight - hh, parseFloat(bar.style.top) || 0)) + 'px'; };
   bars.forEach(bar => {
     const grip = h('div', { className: 'bar-grip', title: 'Drag to move this toolbar. Double-tap to put it back.' }); grip.setAttribute('role', 'presentation');
@@ -7308,8 +7475,8 @@ const HELP_DOC = [
     bn: ['পড়া ও পেজে ঘোরা', ['Zoom: Ctrl এবং + / −; Ctrl+0 দিলে পেজের চওড়ায় বসে। ফোনে দুই আঙুলে চিমটি।', 'পেজ: পেজ-বক্সে নম্বর লেখো, বা ◀ ▶, তীর চিহ্ন, Home ও End ব্যবহার করো।', 'খোঁজা: Ctrl+F। F3 চাপলে পরের মিল-এ যায়।', 'Display mode 📖: এক পেজ, দুই পেজ, প্রচ্ছদসহ দুই পেজ, বা অনেক পেজ একসাথে। Dark mode: D। Fullscreen: F। ঘোরানো: R। Bookmark: B। পাশের প্যানেল: S।', '🔊 Read aloud পেজটা পড়ে শোনায় (বাংলা ও ইংরেজি)।']] },
   { ic: '🖍', en: ['Highlight, notes, drawing and signature', ['Select text, then choose highlight, underline, strike-through or squiggly. Add a note with a comment to any mark.', '✍ opens the drawing bar: pen, shapes, typed text and your signature. Tap a mark to move, resize or delete it. Ctrl+Z undoes.', '🏷 Stamps: Approved, Draft, Confidential or your own text with the date.', 'The comments panel lists every note. You can search, filter and export them.', 'Your marks are saved inside the PDF when you press ⬇ Download or 📤 Share.']],
     bn: ['হাইলাইট, নোট, আঁকা ও সই', ['লেখা বেছে নিয়ে highlight, underline, strike-through বা squiggly দাও। যেকোনো দাগে মন্তব্য (note) যোগ করা যায়।', '✍ চাপলে আঁকার বার খোলে: কলম, আকার, লেখা বসানো ও সই। দাগে চাপ দিলে সরানো, মাপ বদলানো বা মোছা যায়। Ctrl+Z দিলে ফেরত।', '🏷 Stamps: Approved, Draft, Confidential বা নিজের লেখা, তারিখসহ।', 'Comments panel-এ সব নোটের তালিকা থাকে; খোঁজা, ছাঁকা ও বের করা যায়।', '⬇ Download বা 📤 Share করলে তোমার দাগগুলো PDF-এর ভিতরেই সেভ হয়।']] },
-  { ic: '📋', en: ['Fill a form', ['If the PDF has fields, a 📋 Form button appears. Type in the fields, then save a filled copy, flatten it (make the entries permanent) or clear it.', 'Form entries stay in memory only while the file is open and are never stored in the browser.']],
-    bn: ['ফর্ম পূরণ', ['PDF-এ ঘর থাকলে 📋 Form বোতাম আসে। ঘরে লিখে পূরণ করা কপি সেভ করো, flatten করো (লেখা স্থায়ী করা) বা সব মুছে দাও।', 'ফর্মের লেখা ফাইল খোলা থাকা পর্যন্তই মেমরিতে থাকে, ব্রাউজারে জমা হয় না।']] },
+  { ic: '📋', en: ['Fill a form', ['If the PDF has fields, a 📋 Form button appears. Type in the fields, then save a filled copy, flatten it (make the entries permanent) or clear it.', 'Form entries stay in memory only while the file is open and are never stored in the browser.', 'Form builder (🧰 Tools): turn any PDF into a fillable form. Pick Text box, Big text box, Checkbox, Radio button or Dropdown, then drag on the page. Radio buttons with the same group name belong to one question. You can also rename, lock or delete the fields a PDF already has.']],
+    bn: ['ফর্ম পূরণ', ['PDF-এ ঘর থাকলে 📋 Form বোতাম আসে। ঘরে লিখে পূরণ করা কপি সেভ করো, flatten করো (লেখা স্থায়ী করা) বা সব মুছে দাও।', 'ফর্মের লেখা ফাইল খোলা থাকা পর্যন্তই মেমরিতে থাকে, ব্রাউজারে জমা হয় না।', 'Form builder (🧰 Tools): যেকোনো PDF-কে পূরণযোগ্য ফর্ম বানাও। Text box, Big text box, Checkbox, Radio button বা Dropdown বেছে পেজে টেনে আঁকো। একই group name-এর radio button একটি প্রশ্নের অংশ। PDF-এ আগে থেকে থাকা ঘর rename, লক বা মুছতেও পারো।']] },
   { ic: '🧰', en: ['Tools menu and search', ['Open 🧰 Tools. Type in the search box at the top to find a tool quickly (for example “invoice”, “merge”, “ocr”).', 'Greyed-out tools need an open PDF first.', 'Most tool windows can be moved: drag the title, or use the ◀ ▲ ▼ ▶ buttons to dock it to a side, 👁 to see through it, and double-click the title to put it back in the middle.']],
     bn: ['Tools মেনু ও সার্চ', ['🧰 Tools খোলো। উপরের সার্চ বক্সে লিখলে টুল দ্রুত পাবে (যেমন “invoice”, “merge”, “ocr”)।', 'ধূসর টুলের জন্য আগে একটা PDF খুলতে হয়।', 'বেশির ভাগ টুল-উইন্ডো সরানো যায়: নামের জায়গা ধরে টানো, বা ◀ ▲ ▼ ▶ দিয়ে পাশে লাগাও, 👁 দিয়ে স্বচ্ছ করো, আর নামে ডবল-ট্যাপ করলে মাঝখানে ফেরে।']] },
   { ic: '🔀', en: ['Pages: merge, organize, split, crop', ['Merge PDFs: add files, order them, join.', 'Organize pages: reorder, rotate, delete or duplicate pages. You can also move a page from the page list.', 'Extract / split: save chosen pages as a new PDF, or split into parts (ZIP).', 'Crop pages: cut white borders automatically, by margins or by dragging a box.', 'Page numbers: 1 2 3, a b c, I II III or ১ ২ ৩. Choose a place, press “Preview and adjust” to see the number on a real page, drag it (or use the arrows) to move it, then save.', 'Watermark and Stamps: put text on pages.']],

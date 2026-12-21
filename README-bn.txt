@@ -216,3 +216,5 @@ v52: Draw/Crop/Read-aloud/Edit toolbar-er upore grip (dhore tene sorano jay, dou
 v53: Drive button-er niche-i status/message ashe (age niche-e lukiye thakto). Client ID chhara chaple ID chaibe.
 
 v54: Dhap 1: Redact-e quality (150/200/300 dpi) ar "0 text left" yachai; notun tool HTML -> PDF (script soriye, nirapod).
+
+v55: Dhap 2: notun Form builder (fillable field banano, ager field rename/delete); Excel->PDF te heading row repeat + one-page fit.
