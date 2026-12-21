@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-S5HgtcwNENeO0QsgXsHKhS6u0+XkVFkRqgM7CdNNj48=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-2hxMzTW/OFr64PWxBv01oPBSxD86pAU528Mm8+o5mkg=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -191,6 +191,10 @@ body.dark .formLayer .fld input[type=text],body.dark .formLayer .fld textarea,bo
 .formLayer .fld input[type=checkbox],.formLayer .fld input[type=radio]{width:78%;height:78%;margin:0;accent-color:var(--accent)}
 /* page organizer */
 .pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin:8px 0}
+.scEdit{position:fixed;inset:0;z-index:95;background:rgba(10,10,20,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px}
+.scWrap{position:relative;display:inline-block;touch-action:none;line-height:0}
+.scSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.scSvg polygon{fill:rgba(80,160,255,.15);stroke:#3ea1ff;stroke-width:2;vector-effect:non-scaling-stroke}
+.scH{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgba(255,255,255,.9);border:4px solid #1d6fd8;box-sizing:border-box;touch-action:none;cursor:grab}
 .pg-card.drop{outline:3px solid var(--accent,#6d4aff)}.pg-card[draggable=true]{cursor:grab}
 .pg-card .th.blank{background:#fff;color:#999;font-size:12px;border:1px dashed #bbb}
 .pg-tools{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pg-tools button{height:34px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:0 10px;cursor:pointer}
@@ -1692,7 +1696,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v60 · 21 Dec 2026';
+const APP_VERSION = 'v61 · 21 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1717,6 +1721,7 @@ function toolHome() {
     ['🌐', 'HTML → PDF', 'Paste HTML or choose an .html file and save it as PDF (scripts removed, nothing uploaded)', toolHtml2Pdf, false, 'html web page webpage code convert pdf'],
     ['📊', 'Excel / CSV → PDF', 'Convert a spreadsheet (.xlsx or .csv), wide sheets fit the page', toolExcel, false],
     ['📃', 'Text file (.txt) → PDF', 'Convert a plain text file, Bengali supported', toolTxt, false],
+    ['📠', 'Scanner', 'Photos of paper → clean flat PDF pages: auto edges or drag the 4 corners, black & white / grey / colour, optional searchable OCR', toolScanner, false, 'scan scanner document camscanner receipt paper photo স্ক্যানার স্ক্যান'],
     ['📐', 'Scan clean-up & straighten', 'Photo of a receipt or page → cropped, flat, white and clear (also fixes tilted / wavy lines)', toolStraighten, false, 'straighten scan crop whiten clean receipt deskew flatten wps সোজা স্ক্যান'],
     ['📉', 'Compress PDF', 'Make the file smaller for email or WhatsApp', toolCompress, true],
     ['🔐', 'Protect with password', 'Lock the PDF with strong AES-256 encryption', toolProtect, true],
@@ -6382,6 +6387,133 @@ function toolPdfa() {
 }
 
 /* =====================================================================
+   4v. SCANNER: photos of paper (from your files) -> clean, flat, whitened PDF pages.
+   Edges are found automatically; you can drag the 4 corners yourself. No camera is used by this app.
+   ===================================================================== */
+const scItems = [];
+const SC_LOOKS = [['bw', 'Document: black & white (sharpest text, smallest file)'], ['gray', 'Clean grey'], ['color', 'Clean colour'], ['orig', 'Original picture (no clean-up)']];
+async function scLoad(it) {                          // the picture, turned as chosen, at most 3000 px
+  let bmp; try { bmp = await createImageBitmap(it.file); } catch { throw new Error('Could not read this picture: ' + safeFileName(it.file.name)); }
+  const k = Math.min(1, 3000 / Math.max(bmp.width, bmp.height)), iw = Math.max(1, Math.round(bmp.width * k)), ih = Math.max(1, Math.round(bmp.height * k)), rot = it.rot || 0;
+  const c = h('canvas'); c.width = rot % 180 ? ih : iw; c.height = rot % 180 ? iw : ih;
+  const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+  cx.translate(c.width / 2, c.height / 2); cx.rotate(rot * Math.PI / 180); cx.drawImage(bmp, -iw / 2, -ih / 2, iw, ih); if (bmp.close) bmp.close();
+  return c;
+}
+function scWarp(c, quad) {                           // quad: 4 corners as fractions [TL, TR, BR, BL]
+  const P = quad.map(([x, y]) => [x * c.width, y * c.height]), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  let Wo = Math.round(Math.max(d(P[0], P[1]), d(P[3], P[2]))), Ho = Math.round(Math.max(d(P[0], P[3]), d(P[1], P[2])));
+  const f = Math.min(1, 4000 / Math.max(Wo, Ho), Math.sqrt(30e6 / Math.max(1, Wo * Ho))); Wo = Math.max(40, Math.round(Wo * f)); Ho = Math.max(40, Math.round(Ho * f));
+  const Hm = solveHomography([[0, 0], [Wo, 0], [0, Ho], [Wo, Ho]], [P[0], P[1], P[3], P[2]]); if (!Hm) return null;
+  return warpWith(c, Wo, Ho, (x, y, o) => { const z = Hm[6] * x + Hm[7] * y + 1; o[0] = (Hm[0] * x + Hm[1] * y + Hm[2]) / z; o[1] = (Hm[3] * x + Hm[4] * y + Hm[5]) / z; });
+}
+async function scProcess(it, defLook) {
+  const c = await scLoad(it), look = it.look || defLook, mode = { bw: 'bw', gray: 'gray', color: 'color', orig: 'none' }[look] || 'bw'; let cur = c, note = '';
+  if (it.edges === 'manual' && it.quad) { const w = scWarp(c, it.quad); if (w) { cur = w; if (mode !== 'none') enhanceScan(cur, mode); note = 'your corners'; } }
+  else if (it.edges === 'whole') { if (mode !== 'none') enhanceScan(cur, mode); note = 'whole picture'; }
+  else { const r = scanDocument(c, mode); cur = r.canvas; note = r.scanNote || ''; }
+  const blob = await new Promise(r => cur.toBlob(r, 'image/jpeg', 0.92)); if (!blob) throw new Error('Could not process this picture');
+  const tk = Math.min(1, 240 / Math.max(cur.width, cur.height)), t = h('canvas'); t.width = Math.max(1, Math.round(cur.width * tk)); t.height = Math.max(1, Math.round(cur.height * tk)); t.getContext('2d').drawImage(cur, 0, 0, t.width, t.height);
+  const thumb = t.toDataURL('image/jpeg', 0.7); it.pw = cur.width; it.ph = cur.height;
+  t.width = t.height = 0; if (cur !== c) cur.width = cur.height = 0; c.width = c.height = 0;
+  it.jpg = blob; it.thumb = thumb; it.note = note; it.err = '';
+}
+function scEdit(it, done) {                          // drag the 4 corners
+  showLoading(true, 'Opening…');
+  scLoad(it).then(c => {
+    showLoading(false);
+    let quad = it.quad;
+    if (!quad) { try { const P = findPaper(c); if (P) { let x0 = P.w, y0 = P.h, x1 = 0, y1 = 0; for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) if (P.mask[y * P.w + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (x1 - x0 > 10 && y1 - y0 > 10) quad = [[x0 / P.w, y0 / P.h], [x1 / P.w, y0 / P.h], [x1 / P.w, y1 / P.h], [x0 / P.w, y1 / P.h]]; } } catch {} }
+    if (!quad) quad = [[.06, .06], [.94, .06], [.94, .94], [.06, .94]];
+    quad = quad.map(p => p.slice());
+    const k = Math.min(1, 1200 / Math.max(c.width, c.height)), v = h('canvas'); v.width = Math.round(c.width * k); v.height = Math.round(c.height * k); v.getContext('2d').drawImage(c, 0, 0, v.width, v.height); c.width = c.height = 0;
+    v.style.cssText = 'display:block;max-width:94vw;max-height:66vh;width:auto;height:auto';
+    const ov = h('div', { className: 'scEdit' }), wrap = h('div', { className: 'scWrap' });
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('class', 'scSvg');
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon'); svg.append(poly);
+    const hs = quad.map((q, i) => { const d = h('div', { className: 'scH' }); d.dataset.i = i; return d; });
+    const paint = () => { poly.setAttribute('points', quad.map(q => q[0] * 100 + ',' + q[1] * 100).join(' ')); hs.forEach((d, i) => { d.style.left = quad[i][0] * 100 + '%'; d.style.top = quad[i][1] * 100 + '%'; }); };
+    hs.forEach((d, i) => d.addEventListener('pointerdown', e => {
+      e.preventDefault(); try { d.setPointerCapture(e.pointerId); } catch {}
+      const mv = ev => { const r = wrap.getBoundingClientRect(); quad[i] = [Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height))]; paint(); };
+      const up = () => { d.removeEventListener('pointermove', mv); d.removeEventListener('pointerup', up); d.removeEventListener('pointercancel', up); };
+      d.addEventListener('pointermove', mv); d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
+    }));
+    wrap.append(v, svg, ...hs); paint();
+    const bt = (t, fn, cls) => { const b = h('button', { type: 'button', className: cls || 'mt', textContent: t }); b.onclick = fn; return b; };
+    const close = () => ov.remove();
+    ov.append(h('div', { className: 'tool-hint', style: 'color:#fff;text-align:center', textContent: 'Drag the 4 round handles to the corners of the paper.' }), wrap,
+      h('div', { className: 'mrow' }, bt('Whole picture', () => { quad = [[0, 0], [1, 0], [1, 1], [0, 1]]; paint(); }), bt('Auto', () => { it.quad = null; close(); it.edges = 'auto'; done(); }), bt('Cancel', close), bt('✓ Use these corners', () => { it.quad = quad; it.edges = 'manual'; close(); done(); }, 'mt done')));
+    document.body.append(ov);
+  }).catch(e => { showLoading(false); toast(e.message || 'Could not open the picture'); });
+}
+async function scBuildPdf(items, pageSize, margin, qual) {
+  await loadLib('pdflib');
+  const doc = await PDFLib.PDFDocument.create(), base = pageSize === 'letter' ? [612, 792] : [595.28, 841.89], Q = { high: [0, 0.92], good: [2600, 0.8], small: [1800, 0.62] }[qual] || [0, 0.92];
+  for (let i = 0; i < items.length; i++) {
+    showLoading(true, 'Adding page ' + (i + 1) + ' / ' + items.length + '…');
+    let blob = items[i].jpg, cw = items[i].pw, ch = items[i].ph;
+    if (Q[0] && Math.max(cw, ch) > Q[0] || qual !== 'high') {
+      const bmp = await createImageBitmap(blob), k = Q[0] ? Math.min(1, Q[0] / Math.max(bmp.width, bmp.height)) : 1; cw = Math.round(bmp.width * k); ch = Math.round(bmp.height * k);
+      const c = h('canvas'); c.width = cw; c.height = ch; c.getContext('2d').drawImage(bmp, 0, 0, cw, ch); if (bmp.close) bmp.close();
+      blob = await new Promise(r => c.toBlob(r, 'image/jpeg', Q[1])); c.width = c.height = 0;
+    }
+    const img = await doc.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+    let pw, ph; if (pageSize === 'fit') { pw = cw * 0.5 + margin * 2; ph = ch * 0.5 + margin * 2; } else { [pw, ph] = cw > ch ? [base[1], base[0]] : base; }
+    const s = Math.min((pw - margin * 2) / cw, (ph - margin * 2) / ch);
+    doc.addPage([pw, ph]).drawImage(img, { x: (pw - cw * s) / 2, y: (ph - ch * s) / 2, width: cw * s, height: ch * s });
+  }
+  showLoading(true, 'Saving PDF…'); return await doc.save();
+}
+function toolScanner() {
+  toolTitle.textContent = 'Scanner';
+  const input = h('input', { type: 'file', multiple: true, accept: 'image/jpeg,image/png,image/webp,image/bmp' }); input.hidden = true;
+  const add = h('button', { className: 'btn-primary', textContent: '＋ Add pictures of paper (from your files / gallery)' }); add.onclick = () => input.click();
+  const look = h('select', {}, ...SC_LOOKS.map(([v, t]) => opt(v, t)));
+  const pageSel = h('select', {}, opt('a4', 'A4'), opt('letter', 'Letter'), opt('fit', 'Same shape as the scan'));
+  const qSel = h('select', {}, opt('good', 'Good (recommended for sharing)'), opt('high', 'High quality (larger file)'), opt('small', 'Small (WhatsApp / e-mail)'));
+  const grid = h('div', { className: 'pg-grid' }), status = h('div', { className: 'tool-hint' }), outBox = h('div');
+  let busy = false;
+  const draw = () => {
+    grid.replaceChildren();
+    scItems.forEach((it, i) => {
+      const mk = (t, tip, fn, dis) => { const b = h('button', { textContent: t, title: tip, type: 'button' }); b.disabled = !!dis; b.onclick = fn; return b; };
+      const th = h('div', { className: 'th' }, it.thumb ? h('img', { src: it.thumb, alt: '' }) : h('span', { className: 'muted', textContent: it.err || '⏳' }));
+      const bar = h('div', { className: 'pg-bar' }, mk('◀', 'Move left', () => { [scItems[i - 1], scItems[i]] = [scItems[i], scItems[i - 1]]; draw(); }, i === 0),
+        mk('⟳', 'Turn 90°', async () => { it.rot = ((it.rot || 0) + 90) % 360; it.quad = null; if (it.edges === 'manual') it.edges = 'auto'; await run1(it); }),
+        mk('✂', 'Adjust the 4 corners', () => scEdit(it, () => run1(it))),
+        mk('✕', 'Remove', () => { scItems.splice(i, 1); draw(); }),
+        mk('▶', 'Move right', () => { [scItems[i + 1], scItems[i]] = [scItems[i], scItems[i + 1]]; draw(); }, i === scItems.length - 1));
+      grid.append(h('div', { className: 'pg-card' }, th, h('div', { className: 'lbl', textContent: (i + 1) + ' · ' + (it.note || safeFileName(it.file.name)).slice(0, 40) }), bar));
+    });
+    status.textContent = scItems.length ? scItems.length + ' page(s). Check each page; use ✂ if the edges are wrong.' : 'No pictures yet. Add photos of receipts, letters, books or forms.';
+    outBox.hidden = !scItems.length;
+  };
+  const run1 = async it => { showLoading(true, 'Cleaning the page…'); try { await scProcess(it, look.value); } catch (e) { it.err = '⚠'; toast(e.message || 'Could not process'); } finally { showLoading(false); draw(); } };
+  const runAll = async () => {
+    if (busy) return; busy = true;
+    try { for (let i = 0; i < scItems.length; i++) { const it = scItems[i]; if (it.thumb && !it.dirty) continue; status.textContent = 'Cleaning page ' + (i + 1) + ' / ' + scItems.length + '…'; try { await scProcess(it, look.value); it.dirty = false; } catch (e) { it.err = '⚠'; toast(e.message || 'Could not process'); } draw(); await new Promise(r => setTimeout(r, 0)); } }
+    finally { busy = false; draw(); }
+  };
+  input.onchange = () => {
+    for (const f of input.files) {
+      if (!/^image\/(jpeg|png|webp|bmp)$/.test(f.type)) { toast('Skipped (unsupported type): ' + safeFileName(f.name)); continue; }
+      if (f.size > MAX_IMG_BYTES) { toast('Skipped (over 40 MB): ' + safeFileName(f.name)); continue; }
+      if (scItems.length >= 60) { toast('Maximum 60 pages'); break; }
+      scItems.push({ file: f, rot: 0, edges: 'auto', quad: null, look: null });
+    }
+    input.value = ''; draw(); runAll();
+  };
+  look.onchange = () => { scItems.forEach(it => { it.dirty = true; }); draw(); runAll(); };
+  const mkOut = (txt, cls, fn) => { const b = h('button', { className: cls, textContent: txt }); b.onclick = guarded(async () => { if (busy) { toast('Please wait: still cleaning the pages'); return; } const ok = scItems.filter(i => i.jpg); if (!ok.length) { toast('Add a picture first'); return; } const bytes = await scBuildPdf(ok, pageSel.value, 12, qSel.value); showLoading(false); await fn(bytes, ok.length); }); return b; };
+  outBox.append(mkOut('⬇ Save as PDF', 'btn-primary', (bytes, n) => { saveBytes(bytes, 'scan.pdf'); toast('PDF saved (' + n + ' page(s), ' + fmtSize(bytes.length) + ')'); }),
+    mkOut('📖 Open it in the reader', 'btn-block', async bytes => { closeTools(); await openData(bytes, 'scan.pdf'); }),
+    mkOut('🔎 PDF + make it searchable (OCR)', 'btn-block', async bytes => { closeTools(); await openData(bytes, 'scan.pdf'); if (S.pdf) { openTools(); toolOcr(); toast('Choose the language, then tap “Start OCR”'); } }));
+  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Choose photos of paper from your files or gallery. The paper is cut out, flattened and whitened like a scanner app. Nothing is uploaded, and this app does not use the camera.' }), add, input, frow('Look', look), frow('Page size', pageSel), frow('File size', qSel), status, grid, outBox);
+  draw(); if (scItems.some(i => !i.thumb)) runAll();
+}
+
+/* =====================================================================
    4q. FORM BUILDER: draw fillable fields (text, checkbox, dropdown, radio) on the pages, and tidy the fields a PDF already has.
    Nothing leaves the device. The fields are written with pdf-lib into a new copy.
    ===================================================================== */
@@ -7948,6 +8080,8 @@ const HELP_DOC = [
     bn: ['রিডিং মোড, সার্চ তালিকা, বুকমার্ক, পেজ', ['Reading mode: 📖 view বোতাম → “Start reading mode”। টুলবার সরে যায়; Paper, Sepia, Soft green বা Night বেছে নাও। Esc বা ✕ চাপলে বের হবে।', 'Search: শব্দ লিখে ☰ চাপলে সব ফলাফল আশেপাশের লেখাসহ তালিকায় দেখায়; একটায় চাপলে সেখানে যাবে।', 'Bookmarks: ☆ পেজ চিহ্নিত করে, Bookmarks ট্যাবে ✎ দিয়ে নাম দাও, “Save these bookmarks inside the PDF” আসল সূচিপত্র লিখে দেয়।', 'Organize pages: পেজ টেনে সরাও (কম্পিউটারে) বা বোতাম ব্যবহার করো; ＋ ফাঁকা পেজ যোগ করে, Reverse / Rotate all / Delete (যেমন 2,4-6) পুরো তালিকায় কাজ করে।', 'Merge: ফাইলের পাশে 1-3,5 লিখলে শুধু সেই পেজ আসে; প্রতি ফাইলের জন্য বুকমার্ক যোগ হয়।']] },
   { ic: '📽', en: ['PowerPoint, PDF/A, images', ['PDF → PowerPoint: each page becomes a slide. “Exact look” keeps the page as a picture (with hidden text so it can be searched); “Editable text” gives text boxes without pictures.', 'PowerPoint (.pptx) → PDF: a basic converter for text, pictures, boxes, lines and tables. Animations, charts and SmartArt are not carried over. Then press the print button and choose “Save as PDF”.', 'PDF/A check & clean-up: shows whether fonts, colour profile and metadata for archiving are present and removes scripts / attached files. It does not make a certified PDF/A file (use a program like veraPDF to confirm).', 'PDF → Images: PNG, JPG or WebP, from 72 to 450 dpi, optional grey shades, or all pages joined into one long image.']],
     bn: ['PowerPoint, PDF/A, ছবি', ['PDF → PowerPoint: প্রতি পেজ একটা স্লাইড। “Exact look” পেজকে ছবি হিসেবে রাখে (লুকানো লেখাসহ, তাই খোঁজা যায়); “Editable text” ছবি ছাড়া লেখার বক্স দেয়।', 'PowerPoint (.pptx) → PDF: সাধারণ রূপান্তর; লেখা, ছবি, বক্স, লাইন ও টেবিল আসে। অ্যানিমেশন, চার্ট, SmartArt আসে না। পরে print বোতাম চেপে “Save as PDF” বেছে নাও।', 'PDF/A check & clean-up: আর্কাইভের জন্য ফন্ট, কালার প্রোফাইল, মেটাডেটা আছে কিনা দেখায় এবং স্ক্রিপ্ট/সংযুক্ত ফাইল সরায়। এটা সার্টিফায়েড PDF/A বানায় না (নিশ্চিত হতে veraPDF-এর মতো প্রোগ্রাম লাগে)।', 'PDF → Images: PNG, JPG বা WebP, ৭২ থেকে ৪৫০ dpi, চাইলে ধূসর রং, অথবা সব পেজ জুড়ে একটা লম্বা ছবি।']] },
+  { ic: '📠', en: ['Scanner', ['Tools → Scanner: add photos of paper (from your files or gallery; the app does not use the camera). Each page is cut out, flattened and whitened.', 'If the edges are wrong, tap ✂ and drag the 4 round handles to the paper corners. ⟳ turns the picture.', 'Look: black & white (sharpest text), clean grey, clean colour or the original picture. Then save as PDF, open it, or make it searchable with OCR.']],
+    bn: ['স্ক্যানার', ['Tools → Scanner: কাগজের ছবি যোগ করো (ফাইল বা গ্যালারি থেকে; অ্যাপ ক্যামেরা ব্যবহার করে না)। প্রতি পেজ কেটে সোজা ও সাদা করা হয়।', 'কিনারা ভুল হলে ✂ চেপে ৪টি গোল হ্যান্ডেল কাগজের কোণায় টেনে বসাও। ⟳ ছবি ঘোরায়।', 'Look: কালো-সাদা (লেখা সবচেয়ে পরিষ্কার), পরিষ্কার ধূসর, পরিষ্কার রঙিন বা আসল ছবি। তারপর PDF সেভ করো, রিডারে খোলো, বা OCR দিয়ে সার্চযোগ্য করো।']] },
   { ic: '🔧', en: ['Problems and answers', ['A tool is greyed out: open a PDF first.', 'OCR or a converter says it cannot download: the first use needs internet. Try Tools → OCR → “Check OCR download files”.', 'The saved PDF shows a date and web address at the top and bottom: turn OFF “Headers and footers” in the print window.', 'Fonts in a Word file look different: the PDF uses the fonts of your own device.', 'Something looks old after an update: press 🔄 Check for update, or close every tab of the app and open it again.', 'Keyboard: Ctrl+O open · Ctrl+F search · Ctrl+P print · Ctrl +/−/0 zoom · arrows or N / P pages · Home / End · R rotate · D dark · F fullscreen · B bookmark · S side panel · Esc close.']],
     bn: ['সমস্যা ও সমাধান', ['টুল ধূসর: আগে একটা PDF খোলো।', 'OCR বা রূপান্তরে নামাতে পারছে না বলছে: প্রথমবার ইন্টারনেট লাগে। Tools → OCR → “Check OCR download files” চেপে দেখো।', 'সেভ করা PDF-এর উপরে-নিচে তারিখ ও ওয়েব ঠিকানা এসেছে: print উইন্ডোতে “Headers and footers” বন্ধ করো।', 'Word ফাইলের ফন্ট অন্যরকম দেখাচ্ছে: PDF-এ তোমার ডিভাইসে থাকা ফন্ট ব্যবহার হয়।', 'আপডেটের পরও পুরোনো লাগছে: 🔄 Check for update চাপো, বা অ্যাপের সব ট্যাব বন্ধ করে আবার খোলো।', 'কীবোর্ড: Ctrl+O খোলা · Ctrl+F খোঁজা · Ctrl+P প্রিন্ট · Ctrl +/−/0 zoom · তীর বা N / P পেজ · Home / End · R ঘোরানো · D dark · F fullscreen · B bookmark · S পাশের প্যানেল · Esc বন্ধ।']] }
 ];

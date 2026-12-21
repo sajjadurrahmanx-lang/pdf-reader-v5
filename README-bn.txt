@@ -226,3 +226,5 @@ v57: Dhap 4: Images->PDF (turn picture, file-size choice, one-click OCR), OCR (p
 v59: Dhap 5+6: PDF->PowerPoint, PowerPoint->PDF (basic), PDF/A check + clean-up, PDF->Images (WebP, long image, grey, dpi 72-450).
 
 v60: Dhap 7: phone-size fixes (long dropdowns no longer overflow), PowerPoint->PDF table edges.
+
+v61: Scanner tool (photos -> clean PDF pages, auto edges + drag 4 corners, B&W/grey/colour, OCR option).
