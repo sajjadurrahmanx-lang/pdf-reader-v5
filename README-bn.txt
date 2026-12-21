@@ -220,3 +220,5 @@ v54: Dhap 1: Redact-e quality (150/200/300 dpi) ar "0 text left" yachai; notun t
 v55: Dhap 2: notun Form builder (fillable field banano, ager field rename/delete); Excel->PDF te heading row repeat + one-page fit.
 
 v56: Dhap 3: Organize (drag, blank page, reverse, delete range), Merge (page range + bookmark per file), Search result list, named bookmarks + save into PDF, Reading mode.
+
+v57: Dhap 4: Images->PDF (turn picture, file-size choice, one-click OCR), OCR (prepare image, text layout, Bengali tidy, low-confidence pages, review/copy text).
