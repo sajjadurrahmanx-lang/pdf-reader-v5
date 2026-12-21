@@ -228,3 +228,14 @@ v59: Dhap 5+6: PDF->PowerPoint, PowerPoint->PDF (basic), PDF/A check + clean-up,
 v60: Dhap 7: phone-size fixes (long dropdowns no longer overflow), PowerPoint->PDF table edges.
 
 v61: Scanner tool (photos -> clean PDF pages, auto edges + drag 4 corners, B&W/grey/colour, OCR option).
+
+=== v62 (21 Dec 2026) — OCR নতুন করে ===
+* প্রতিটি লাইন আর field আলাদা লাইনে আসে (Label: Value)। আগে সব লেখা এক লাইনে জুড়ে যেত।
+* সংখ্যা (ID, ফোন, তারিখ, টাকা) আলাদা করে ৩ বার পড়ে মেলানো হয়। না মিললে ⚠ চিহ্ন, অনুমান করে বদলানো হয় না।
+* "Check numbers, fix words and copy the text" বাটনে ছবির টুকরো দেখে নিজে ঠিক করা যায়।
+* আবর্জনা (noise) আলাদা রাখা হয়, ফেরত আনা যায়।
+* ইংরেজি ফর্মের শব্দ ঠিক করা (Of fence → Offence)।
+* "DHAKA METROPOLITAN" এর মতো একাধিক শব্দ দিয়ে সার্চ কাজ করে। Bengali য়/ো এর দুই রকম Unicode একই ধরা হয়।
+* পেজ নম্বর/সিল আছে এমন স্ক্যান পেজও "Pages without text" এ OCR হয়।
+* ঝুঁকে থাকা পেজ নিজে সোজা করে পড়ে (Prepare the image → Automatic)।
+* অফলাইনে আগের ডাউনলোড করা ভাষা-ডেটা ব্যবহারের চেষ্টা করে (পরীক্ষা করা হয়নি)।

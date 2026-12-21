@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-2hxMzTW/OFr64PWxBv01oPBSxD86pAU528Mm8+o5mkg=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-aNYr/T50Gqew1YoVEQQ29Yp29d61Uxm5G7g+VUVY3xo=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -987,7 +987,7 @@ async function renderPage(p) {
     p.textTask = pdfjsLib.renderTextLayer({ textContentSource: tc, container: layer, viewport: vp, textDivs: divs });
     await p.textTask.promise;
     if (token !== S.layoutToken) return;
-    p.textDivs = (!pageHasText(tc) && S.ocr[p.num] && S.rotation === 0) ? buildOcrLayer(p, layer, vp) : divs;
+    p.textDivs = (!pageHasRealText(tc) && S.ocr[p.num] && S.rotation === 0) ? buildOcrLayer(p, layer, vp) : divs;
     p.rendered = true;
     p.rendering = false;
     renderFormLayer(p);
@@ -1696,7 +1696,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v61 · 21 Dec 2026';
+const APP_VERSION = 'v62 · 21 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1969,7 +1969,7 @@ async function pageParagraphs(page) {
     buf.push(t); prev = l;
   }
   flush();
-  if (!paras.length && S.ocr[page.pageNumber]) return ocrParagraphs(S.ocr[page.pageNumber]);
+  if (paras.join('').length < 25 && S.ocr[page.pageNumber]) return ocrParagraphs(S.ocr[page.pageNumber]);
   return paras;
 }
 const pgOf = async n => (S.pages[n - 1] && S.pages[n - 1].page) || S.pdf.getPage(n);   // works even before the page list is built
@@ -2019,7 +2019,7 @@ function toolPdf2Word() {
     const pages = [], rep = []; let empty = 0, tables = 0;
     if (autoOcr.checked) {                                // picture-only pages: read them with OCR first
       const need = [];
-      for (const n of sel) { showLoading(true, 'Checking page ' + n + '…'); if (!S.ocr[n] && !pageHasText(await (await pgOf(n)).getTextContent())) need.push(n); }
+      for (const n of sel) { showLoading(true, 'Checking page ' + n + '…'); if (!S.ocr[n] && !pageHasRealText(await (await pgOf(n)).getTextContent())) need.push(n); }
       if (need.length) {
         if (need.length > 30 && !confirm('Read the text of ' + need.length + ' picture pages (OCR)? On a phone this can take a long time.')) return;
         let last = 0;
@@ -2038,7 +2038,7 @@ function toolPdf2Word() {
       let blocks, scanned = false, rules = [];
       if (mode.value === 'smart') { const its = await pageTextItems(n, true); scanned = !!its.ocr; blocks = itemsToBlocks(its, scanned); if (!scanned && layoutSel.value !== 'flow') rules = await pageRuleLines(n); }
       let pics = []; if (!scanned && layoutSel.value !== 'flow' && mode.value === 'smart') pics = await pageImages(n, vp.width, vp.height);
-      else blocks = (await pageParagraphs(await pgOf(n))).map(t => ({ type: 'p', text: t, fs: 11 }));
+      else blocks = (await pageParagraphs(await pgOf(n))).flatMap(t => t.split('\n').map(x => ({ type: 'p', text: x, fs: 11 })));
       if (!blocks.length) { empty++; pages.push({ w: vp.width, h: vp.height, blocks: [] }); continue; }
       const t = blocks.filter(b => b.type === 'table').length; tables += t;
       let pw = vp.width, ph = vp.height;
@@ -2824,14 +2824,19 @@ const OCR_FONT = '"Noto Sans Bengali","Nirmala UI","Segoe UI",Arial,sans-serif';
 const pageHasText = tc => tc.items.some(i => typeof i.str === 'string' && i.str.trim());
 
 async function urlOk(url) {
-  try { const r = await fetch(url, { method: 'HEAD', cache: 'no-store' }); return r.ok ? { ok: true, size: +r.headers.get('content-length') || 0 } : { ok: false, why: 'HTTP ' + r.status }; }
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 7000);
+  try { const r = await fetch(url, { method: 'HEAD', cache: 'no-store', signal: ctl.signal }); return r.ok ? { ok: true, size: +r.headers.get('content-length') || 0 } : { ok: false, why: 'HTTP ' + r.status }; }
   catch (e) { return { ok: false, why: 'blocked or offline' }; }
+  finally { clearTimeout(tm); }
 }
 async function pickLangBase(quality, langs) {
+  const key = 'ocrbase:' + quality + ':' + langs.join('+');
   for (const base of OCR_DATA[quality]) {
     const checks = await Promise.all(langs.map(l => urlOk(base + '/' + l + '.traineddata')));
-    if (checks.every(c => c.ok)) return base;
+    if (checks.every(c => c.ok)) { Store.set(key, base); return base; }
   }
+  const saved = Store.get(key, null);                          // offline: try the language data the browser stored last time
+  if (saved && OCR_DATA[quality].includes(saved)) return saved;
   throw new Error('Could not reach the OCR language files. Check your internet connection and use "Check OCR files" for details.');
 }
 async function checkOcrFiles(langs, quality) {
@@ -2840,6 +2845,261 @@ async function checkOcrFiles(langs, quality) {
   rows.push([lib.replace('https://cdn.jsdelivr.net/npm/', ''), await urlOk(lib)]);
   for (const base of OCR_DATA[quality]) for (const l of langs) rows.push([base.replace('https://cdn.jsdelivr.net/gh/', '') + '/' + l + '.traineddata', await urlOk(base + '/' + l + '.traineddata')]);
   return rows.map(([n, r]) => (r.ok ? '✔ ' : '✘ ') + n + (r.ok ? (r.size ? '  (' + fmtSize(r.size) + ')' : '') : '  — ' + r.why)).join('\n');
+}
+
+/* =====================================================================
+   4w. OCR v2  (v62)
+   The raw recognition (w.t0) is never overwritten. Everything below works on copies:
+   noise marking, number double-check, word clean-up and the line / field layout are separate steps.
+   ===================================================================== */
+let OCR_MODE = Store.get('ocrMode', 'form');                 // form | lines | plain
+const OCR_VOCAB = Array.from(new Set(('Offence Offences Offense Signature Complainant Recording Officer Witness Location Address Driver Owner Vehicle Accused Person Father Spouse Metropolitan Police Traffic Transport Payment Total Amount Occurrence Seized Registration Division Station Mobile Number Receipt Photocopy Invoice Customer Quantity Description Subtotal Discount Balance Account Authorized Approved Prepared Patient Hospital Doctor Nationality Occupation Passport Licence License Penalty Violation Section Sector Complaint Evidence').split(' ')));
+const OCR_VOCAB_LC = new Set(OCR_VOCAB.map(v => v.toLowerCase()));
+const OCR_KEEP = new Set(['driven', 'polite', 'patent', 'licensed']);   // real English words that look like a form word
+const OCR_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ocrNorm = s => String(s || '').normalize('NFC');
+const ocrCharCount = tc => tc.items.reduce((a, i) => a + (typeof i.str === 'string' ? i.str.replace(/\s/g, '').length : 0), 0);
+const pageHasRealText = tc => ocrCharCount(tc) >= 25;        // a page number or a stamp on a scan does not count as "has text"
+const ocrVisible = o => o.words.filter(w => !w.noise);
+const ocrIsNum = t => {
+  t = String(t || ''); if (/[\u09E6-\u09EF]/.test(t)) return false;
+  const d = (t.match(/[0-9]/g) || []).length, core = t.replace(/[\s\-\/:.,]/g, '').length;
+  return d >= 3 && core > 0 && d / core >= 0.6;
+};
+function ocrDist1(a, b) {                                     // true when the two words differ by exactly one substituted letter
+  if (a.length !== b.length) return false; let d = 0;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i] && ++d > 1) return false;
+  return d === 1;
+}
+function ocrMonth(t) {
+  const x = t.replace(/0/g, 'O').toLowerCase(); let hit = null, n = 0;
+  OCR_MONTHS.forEach(m => { const l = m.toLowerCase(); if (l === x || ocrDist1(l, x)) { hit = m; n++; } });
+  return n === 1 ? hit : null;
+}
+
+/* 1. noise: marked, never deleted (can be restored in the review window) */
+function ocrMarkNoise(o) {
+  const ws = o.words; if (!ws.length) return;
+  const hs = ws.map(w => w.y1 - w.y0).sort((a, b) => a - b), mh = hs[hs.length >> 1] || 10;
+  ws.forEach(w => {
+    if (w.ed || w.keep) { w.noise = false; return; }
+    const t = w.t0 || w.t, len = Array.from(t).length, alnum = (t.match(/[\p{L}\p{N}]/gu) || []).length, hh = w.y1 - w.y0;
+    const edge = w.x0 < o.w * 0.012 || w.x1 > o.w * 0.988 || w.y0 < o.h * 0.012 || w.y1 > o.h * 0.988;
+    const dig = /\d/.test(t); let n = false;
+    if (alnum === 0) n = !(len <= 2 && /^[:;.,।()\/\-–'"!?&#@+%$=]+$/.test(t) && w.c >= 60);
+    else if (dig) n = w.c < 25 && len <= 2;                      // pieces of numbers are kept
+    else if (len <= 2 && w.c < 50) n = true;
+    else if (len <= 3 && w.c < 30) n = true;
+    else if (w.c < 20 && len <= 3) n = true;
+    else if (edge && w.c < 75 && len <= 4) n = true;
+    else if (hh < mh * 0.3 && w.c < 80 && len <= 4) n = true;
+    else if (/^(.)\1{3,}$/.test(t)) n = true;
+    else if (len >= 4 && alnum / len < 0.5) n = true;
+    w.noise = n && !/\d{3,}/.test(t);                          // a long number is never dropped silently
+  });
+}
+
+function ocrMergeSplitNumbers(o) {                           // "01" + "755262660" printed touching, read as two words: join them before checking
+  const hs = o.words.map(w => w.y1 - w.y0).sort((a, b) => a - b), mh = hs[hs.length >> 1] || 10;
+  const vis = o.words.filter(w => !w.noise && w.ln).sort((a, b) => a.ln - b.ln || a.x0 - b.x0), drop = new Set(); let cur = null;
+  vis.forEach(b => {
+    if (cur && cur.ln === b.ln && !/[A-Za-z\u0980-\u09FF]/.test(cur.t + b.t) && /\d$/.test(cur.t) && /^\d/.test(b.t) && b.x0 - cur.x1 < 0.35 * mh && b.x0 - cur.x1 > -0.3 * mh) {
+      cur.t += b.t; cur.t0 = (cur.t0 || '') + (b.t0 || b.t); cur.x1 = Math.max(cur.x1, b.x1); cur.y0 = Math.min(cur.y0, b.y0); cur.y1 = Math.max(cur.y1, b.y1); cur.c = Math.min(cur.c, b.c); drop.add(b);
+    } else cur = b;
+  });
+  if (drop.size) o.words = o.words.filter(w => !drop.has(w));
+}
+
+/* 2. numbers: read each number again on its own, enlarged, three ways, and vote. No agreement = "unsure", never a guess */
+function ocrOtsu(c) {
+  const x = c.getContext('2d', { willReadFrequently: true }), im = x.getImageData(0, 0, c.width, c.height), d = im.data, hist = new Array(256).fill(0);
+  for (let i = 0; i < d.length; i += 4) { const g = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000 | 0; hist[g]++; d[i] = d[i + 1] = d[i + 2] = g; }
+  const tot = d.length / 4; let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sb = 0, wb = 0, mx = 0, th = 128;
+  for (let i = 0; i < 256; i++) { wb += hist[i]; if (!wb) continue; const wf = tot - wb; if (!wf) break; sb += i * hist[i]; const mb = sb / wb, mf = (sum - sb) / wf, v = wb * wf * (mb - mf) * (mb - mf); if (v > mx) { mx = v; th = i; } }
+  for (let i = 0; i < d.length; i += 4) { const v = d[i] > th ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = v; }
+  x.putImageData(im, 0, 0);
+}
+function ocrCrop(src, w, variant) {
+  const bh = Math.max(4, w.y1 - w.y0), pad = Math.max(6, Math.round(bh * 0.35));
+  const sx = Math.max(0, Math.floor(w.x0 - pad)), sy = Math.max(0, Math.floor(w.y0 - pad));
+  const sw = Math.max(2, Math.min(src.width - sx, Math.ceil(w.x1 - w.x0 + pad * 2))), sh = Math.max(2, Math.min(src.height - sy, Math.ceil(bh + pad * 2)));
+  const k = variant === 'big' ? Math.min(5, Math.max(2, 130 / bh)) : Math.min(4, Math.max(1.5, 90 / bh)), b = 24;
+  const c = h('canvas'); c.width = Math.round(sw * k) + b * 2; c.height = Math.round(sh * k) + b * 2;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(src, sx, sy, sw, sh, b, b, Math.round(sw * k), Math.round(sh * k));
+  if (variant === 'bin') ocrOtsu(c);
+  return c;
+}
+function ocrVote(orig, reads) {
+  const all = [orig].concat(reads.filter(Boolean)), cnt = new Map();
+  all.forEach(s => cnt.set(s, (cnt.get(s) || 0) + 1));
+  const ranked = Array.from(cnt.entries()).sort((a, b) => b[1] - a[1] || (a[0] === orig ? -1 : 1));
+  const top = ranked[0], total = all.length;
+  const alts = ranked.map(r => r[0]).filter(s => s !== top[0]);
+  if (top[1] === total) return { text: top[0], state: 'ok', alts: [] };
+  if (total >= 3 && top[1] / total >= 0.75) return { text: top[0], state: top[0] === orig ? 'ok' : 'fixed', alts };
+  return { text: orig, state: 'unsure', alts: ranked.map(r => r[0]).filter(s => s !== orig) };
+}
+async function ocrVerifyNumbers(worker, canvas, o, { isCancelled, note, restorePsm }) {
+  const cand = o.words.filter(w => !w.noise && !w.ed && ocrIsNum(w.t) && /^[^0-9]{0,2}[0-9][0-9\-\/:.,]*[0-9][^0-9]{0,2}$/.test(w.t) && !/[()A-Za-z]/.test(w.t)).slice(0, 80);
+  if (!cand.length) return;
+  await worker.setParameters({ tessedit_char_whitelist: '0123456789-/:.,', tessedit_pageseg_mode: '7' });
+  try {
+    for (let i = 0; i < cand.length; i++) {
+      if (isCancelled()) break;
+      note('Checking numbers twice… ' + (i + 1) + ' / ' + cand.length);
+      const w = cand[i], core = s => s.replace(/^[^0-9]+|[^0-9]+$/g, ''), pre = (/^[^0-9]*/.exec(w.t) || [''])[0], post = (/[^0-9]*$/.exec(w.t) || [''])[0];
+      const reads = [];
+      for (const v of ['gray', 'bin', 'big']) {
+        const c = ocrCrop(canvas, w, v);
+        try { const r = await worker.recognize(c); reads.push(core(String((r.data && r.data.text) || '').replace(/\s+/g, ''))); } catch (e) { reads.push(''); }
+        c.width = c.height = 0;
+      }
+      const r = ocrVote(core(w.t.replace(/\s+/g, '')), reads);
+      w.ver = r.state; w.alts = r.alts.map(a => pre + a + post);
+      if (r.state === 'fixed') { w.was = w.t; w.t = pre + r.text + post; }
+    }
+  } finally { try { await worker.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: restorePsm }); } catch (e) { console.warn(e); } }
+}
+
+/* 3. English clean-up (form words, 0/O confusion, dates). Only touches low-confidence or clearly wrong tokens */
+function ocrFixWords(o) {
+  o.words.forEach(w => {
+    if (w.ed || w.noise) return;
+    let t = w.t, m;
+    if ((m = /^([0-9OoZzlIS]{1,2})([-\/ ]?)([A-Za-z0]{3})([-\/ ]?)(\d{2,4})$/.exec(t)) && /\d/.test(m[1] + m[5])) {
+      const day = m[1].replace(/[Oo]/g, '0').replace(/[Zz]/g, '2').replace(/[lI]/g, '1').replace(/S/g, '5'), mon = ocrMonth(m[3]);
+      if (mon && /^\d{1,2}$/.test(day)) t = day + m[2] + mon + m[4] + m[5];
+    } else if (/^[A-Za-z0]{3}$/.test(t) && t.includes('0')) {
+      const x = t.replace(/0/g, 'O'); if (OCR_MONTHS.some(mm => mm.toLowerCase() === x.toLowerCase())) t = x;
+    } else if (/^[A-Za-z0]{2,}$/.test(t) && /0/.test(t) && /[A-Za-z]{2,}/.test(t)) {
+      t = t.replace(/0/g, (ch, i, s) => /[a-z]/.test(s[i + 1] || s[i - 1] || '') ? 'o' : 'O');
+    }
+    const core = /^([^A-Za-z]*)([A-Za-z]{5,})([^A-Za-z]*)$/.exec(t);
+    if (core && w.c < 75 && !OCR_VOCAB_LC.has(core[2].toLowerCase()) && !OCR_KEEP.has(core[2].toLowerCase())) {
+      const lw = core[2].toLowerCase(), hits = OCR_VOCAB.filter(v => ocrDist1(v.toLowerCase(), lw));
+      if (hits.length === 1) { const v = core[2] === core[2].toUpperCase() ? hits[0].toUpperCase() : (core[2][0] === core[2][0].toLowerCase() ? hits[0].toLowerCase() : hits[0]); t = core[1] + v + core[3]; }
+    }
+    if (t !== w.t) { w.was = w.was || w.t; w.t = t; }
+  });
+}
+const OCR_JOIN = OCR_VOCAB.filter(v => v.length >= 6).map(v => ({
+  v, re: new RegExp('(?<![A-Za-z0-9])' + Array.from(v).map(c => { const l = c.toLowerCase(); return (l === 'o' ? '[oO0]' : '[' + l + c.toUpperCase() + ']') + '\\s?'; }).join('').replace(/\\s\?$/, '') + '(?![A-Za-z])', 'g')
+}));
+const OCR_STRAY = new RegExp('(?<![A-Za-z0-9])[a-z](?=(?:' + OCR_VOCAB.join('|') + ')(?![a-z]))', 'g');
+function ocrCleanText(s) {                                    // joins "Of fence" -> "Offence", drops a stray letter in "wWitness"
+  OCR_JOIN.forEach(({ v, re }) => { s = s.replace(re, m => (m.match(/\s/g) || []).length > 1 ? m : (m === m.toUpperCase() && m.length > 2 ? v.toUpperCase() : (/^[a-z]/.test(m) ? v.toLowerCase() : v))); });
+  return s.replace(OCR_STRAY, '');
+}
+
+/* 4. lines, fields, reading order */
+function ocrBuildLines(o) {
+  const ws = ocrVisible(o); if (!ws.length) { const e = []; e.mh = 10; return e; }
+  const hs = ws.map(w => w.y1 - w.y0).sort((a, b) => a - b), mh = hs[hs.length >> 1] || 10;
+  const L = [];
+  const nLn = new Set(ws.map(w => w.ln)).size;
+  if (o.psm !== '11' && o.psm !== '12' && ws.filter(w => w.ln).length >= ws.length * 0.8 && ws.length / nLn >= 1.8) {          // the reader already knows which words share a line (works on tilted photos)
+    const by = new Map(); let lone = 0;
+    ws.forEach(w => { const k = w.ln || 'x' + (lone++); if (!by.has(k)) by.set(k, { w: [] }); by.get(k).w.push(w); });
+    by.forEach(l => L.push(l));
+  } else {                                                      // sparse mode: group by height, after measuring how much the text slopes
+    const sl = [], byx = ws.slice().sort((a, b) => a.x0 - b.x0);
+    byx.forEach((a, i) => { for (let j = i + 1; j < Math.min(byx.length, i + 25); j++) { const b = byx[j], dx = (b.x0 + b.x1) / 2 - (a.x0 + a.x1) / 2, dy = (b.y0 + b.y1) / 2 - (a.y0 + a.y1) / 2; if (b.x0 > a.x1 && b.x0 - a.x1 < 3 * mh && Math.abs(dy) < mh && dx > 0) { sl.push(dy / dx); break; } } });
+    sl.sort((a, b) => a - b); const slope = sl.length >= 10 && Math.abs(sl[sl.length >> 1]) < 0.15 ? sl[sl.length >> 1] : 0;
+    const it = ws.map(w => { const sh = slope * (w.x0 + w.x1) / 2; return { w, y0: w.y0 - sh, y1: w.y1 - sh }; }).sort((a, b) => (a.y0 + a.y1) - (b.y0 + b.y1));
+    const G = [];
+    for (const x of it) {
+      const hw = x.y1 - x.y0; let best = null, bo = 0;
+      for (let k = G.length - 1; k >= Math.max(0, G.length - 6); k--) {
+        const g = G[k], ov = Math.min(x.y1, g.y1) - Math.max(x.y0, g.y0);
+        if (ov > 0.5 * Math.min(hw, g.y1 - g.y0) && ov > bo) { best = g; bo = ov; }
+      }
+      if (best) { best.w.push(x.w); best.y0 = Math.min(best.y0, x.y0); best.y1 = Math.max(best.y1, x.y1); }
+      else G.push({ w: [x.w], y0: x.y0, y1: x.y1 });
+    }
+    G.forEach(g => L.push({ w: g.w }));
+  }
+  L.forEach(l => { l.y0 = Math.min(...l.w.map(w => w.y0)); l.y1 = Math.max(...l.w.map(w => w.y1)); l.cy = l.w.reduce((a, w) => a + (w.y0 + w.y1) / 2, 0) / l.w.length; });
+  L.sort((a, b) => a.cy - b.cy);
+  L.forEach(l => {
+    l.w.sort((a, b) => a.x0 - b.x0); l.segs = []; let cur = null;
+    l.w.forEach(w => { if (!cur || w.x0 - cur.x1 > mh * 2.2) { cur = { ws: [w], x0: w.x0, x1: w.x1 }; l.segs.push(cur); } else { cur.ws.push(w); cur.x1 = Math.max(cur.x1, w.x1); } });
+    l.segs.forEach(s => { s.t = s.ws.map(w => w.t).join(' '); });
+  });
+  L.mh = mh; return L;
+}
+function ocrText(o, mode) {
+  mode = mode || OCR_MODE;
+  const L = o.lines || (o.lines = ocrBuildLines(o)); if (!L.length) return '';
+  const mh = L.mh || 10, eng = !!o.eng, fix = s => (eng ? ocrCleanText(s) : s).replace(/[ \t]{2,}/g, m => m.length > 3 ? m : ' ');
+  const colon = s => s.replace(/\s+:/g, ':').replace(/^([A-Za-z][A-Za-z .\/&()\-]{1,40}):(?=[^\s\/])/, '$1: ');
+  const isLabel = t => /:\s*$/.test(t) || /\b(No\.?|Number|ID)\s*$/i.test(t);
+  const out = []; let prevCy = null;
+  const gap = (l, lim) => { if (prevCy !== null && l.cy - prevCy > lim * mh && out.length && out[out.length - 1] !== '') out.push(''); prevCy = l.cy; };
+  if (mode === 'plain') {
+    let buf = [];
+    const flush = () => { if (buf.length) { out.push(fix(buf.join(' '))); out.push(''); buf = []; } };
+    L.forEach(l => { if (prevCy !== null && l.cy - prevCy > 2.6 * mh) flush(); prevCy = l.cy; buf.push(l.segs.map(s => s.t).join(' ')); });
+    flush();
+  } else if (mode === 'lines') {
+    L.forEach(l => { gap(l, 2.8); out.push(fix(l.segs.map(s => colon(s.t)).join('   '))); });
+  } else {
+    const used = new Set();
+    L.forEach((l, li) => {
+      gap(l, 3.6);
+      l.segs.forEach((s, si) => {
+        if (used.has(s)) return;
+        let t = colon(s.t);
+        if (isLabel(t)) {
+          const nx = l.segs[si + 1];
+          if (nx && !used.has(nx) && !isLabel(nx.t)) { t += ' ' + colon(nx.t); used.add(nx); }
+          else if (L[li + 1] && L[li + 1].cy - l.cy < 3.2 * mh) {
+            const cand = L[li + 1].segs.filter(c => !used.has(c) && !isLabel(c.t) && c.x0 >= s.x0 - 3 * mh && c.x0 <= s.x1 + mh).sort((a, b) => Math.abs(a.x0 - s.x0) - Math.abs(b.x0 - s.x0));
+            if (cand.length) { used.add(cand[0]); t += ' ' + colon(cand[0].t); }
+          }
+        }
+        out.push(fix(t));
+      });
+    });
+  }
+  while (out.length && out[out.length - 1] === '') out.pop();
+  return out.join('\n');
+}
+function ocrStats(o) {
+  const vis = ocrVisible(o), nums = vis.filter(w => w.ver), n = c => nums.filter(w => w.ver === c).length;
+  return { avg: vis.length ? Math.round(vis.reduce((a, w) => a + w.c, 0) / vis.length) : 0, checked: nums.length, ok: n('ok'), fixed: n('fixed'), unsure: n('unsure'), edited: n('ed'), noise: o.words.length - vis.length, words: vis.length };
+}
+function ocrMapBack(o, deg, W, H) {                           // the page was straightened before reading: move the boxes back onto the original page
+  const t = deg * Math.PI / 180, cs = Math.cos(t), sn = Math.sin(t);
+  o.words.forEach(w => {
+    const hw = (w.x1 - w.x0) / 2, hh = (w.y1 - w.y0) / 2, dx = (w.x0 + w.x1) / 2 - W / 2, dy = (w.y0 + w.y1) / 2 - H / 2;
+    const nx = W / 2 + dx * cs - dy * sn, ny = H / 2 + dx * sn + dy * cs;
+    w.x0 = nx - hw; w.x1 = nx + hw; w.y0 = ny - hh; w.y1 = ny + hh;
+  });
+}
+/* search helpers: Bengali spelling variants (NFC) and phrases that span several OCR words */
+function nfcSpan(s, a, len) {                                  // map a position found in the NFC text back to the original string
+  const pre = [0]; for (let i = 1; i <= s.length; i++) pre.push(s.slice(0, i).normalize('NFC').length);
+  let st = 0; for (let i = 0; i <= s.length; i++) if (pre[i] <= a) st = i;
+  let en = s.length; for (let i = s.length; i >= 0; i--) if (pre[i] >= a + len) en = i;
+  return { start: st, len: Math.max(1, en - st) };
+}
+function ocrPhraseMatches(strs, needle, cs, n) {
+  const offs = []; let hay = '';
+  strs.forEach(s => { offs.push(hay.length); hay += s + ' '; });
+  const H = cs ? hay : hay.toLowerCase(); let pos = H.indexOf(needle);
+  while (pos !== -1) {
+    const end = pos + needle.length, gi = S.matches.length; let first = true;
+    for (let i = 0; i < strs.length; i++) {
+      const a = offs[i], b = a + strs[i].length; if (b <= pos || a >= end) continue;
+      const m = { page: n, item: i, start: Math.max(pos, a) - a, len: Math.min(end, b) - Math.max(pos, a), gi };
+      if (first) { S.matches.push(m); first = false; }
+      (S.byPage[n] = S.byPage[n] || []).push(m);
+    }
+    pos = H.indexOf(needle, end);
+  }
 }
 
 async function renderForOcr(page) {
@@ -2864,7 +3124,7 @@ function extractWords(data) {
   }));
 }
 function ocrParagraphs(o) {
-  return String(o.text || '').split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' ').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim()).filter(Boolean);
+  return ocrText(o).split(/\n\s*\n/).map(p => p.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim()).filter(Boolean);
 }
 
 /* invisible, selectable, searchable words placed over the scanned page */
@@ -2872,7 +3132,7 @@ function buildOcrLayer(p, layer, vp) {
   const o = S.ocr[p.num], sx = vp.width / o.w, sy = vp.height / o.h, divs = [];
   const cx = (buildOcrLayer.cv || (buildOcrLayer.cv = h('canvas'))).getContext('2d');
   const frag = document.createDocumentFragment();
-  o.words.forEach(w => {
+  ocrVisible(o).forEach(w => {
     const hpx = Math.max(4, (w.y1 - w.y0) * sy), wpx = Math.max(1, (w.x1 - w.x0) * sx), fs = hpx * 0.85;
     const span = h('span', { textContent: w.t });
     span.style.left = (w.x0 * sx) + 'px'; span.style.top = (w.y0 * sy) + 'px';
@@ -2892,24 +3152,33 @@ function refreshPageAfterOcr(n) {
 }
 
 const tidyBn = t => String(t || '').normalize('NFC').replace(/(?<=[\u0980-\u09FF])\s*\|(?=\s|$)/g, '।').replace(/\s+([।,;?!])/g, '$1').replace(/[ \t]{2,}/g, ' ');
-async function runOcr({ langs, quality, pages, onStatus, isCancelled, prep, psm, tidy }) {
+async function runOcr({ langs, quality, pages, onStatus, isCancelled, prep, psm, tidy, verify, noise, english }) {
   await loadLib('tesseract');
   onStatus({ status: 'loading language data', progress: 0 });
   const langPath = await pickLangBase(quality, langs);
-  let worker = null;
+  let worker = null; const basePsm = (psm && psm !== 'auto') ? String(psm) : '3';
   try {
     worker = await Tesseract.createWorker(langs, 1, { langPath, gzip: false, logger: m => { if (!isCancelled()) onStatus(m); } });
     if (psm && psm !== 'auto') { try { await worker.setParameters({ tessedit_pageseg_mode: String(psm) }); } catch (e) { console.warn('Layout option not applied', e); } }
     for (let i = 0; i < pages.length; i++) {
       if (isCancelled()) break;
       const n = pages[i];
-      const canvas = await renderForOcr((await pgOf(n)));
-      if (prep && prep !== 'none') { try { enhanceScan(canvas, prep === 'bw' ? 'bw' : 'gray'); } catch (e) { console.warn('Image prep failed', e); } }
+      let canvas = await renderForOcr((await pgOf(n))), ang = 0;
+      if (prep === 'auto') { try { const r = deskewCanvas(canvas); if (r.angle) { canvas.width = canvas.height = 0; canvas = r.canvas; ang = r.angle; } } catch (e) { console.warn('Straighten failed', e); } }
+      else if (prep && prep !== 'none') { try { enhanceScan(canvas, prep === 'bw' ? 'bw' : 'gray'); } catch (e) { console.warn('Image prep failed', e); } }
       const res = await worker.recognize(canvas);
-      const w = canvas.width, hh = canvas.height; canvas.width = canvas.height = 0;
-      if (isCancelled()) break;
-      S.ocr[n] = { w, h: hh, words: extractWords(res.data || {}), text: String((res.data && res.data.text) || '').trim() };
-      if (tidy && langs.includes('ben')) { S.ocr[n].text = tidyBn(S.ocr[n].text); S.ocr[n].words.forEach(wd => { wd.t = tidyBn(wd.t); }); }
+      if (isCancelled()) { canvas.width = canvas.height = 0; break; }
+      const o = { w: canvas.width, h: canvas.height, words: extractWords(res.data || {}), text: '', lines: null, eng: langs.includes('eng'), psm: basePsm };
+      o.words.forEach(wd => { wd.t0 = wd.t; wd.t = (tidy && langs.includes('ben')) ? ocrNorm(tidyBn(wd.t)) : ocrNorm(wd.t); });
+      if (noise !== false) ocrMarkNoise(o);
+      ocrMergeSplitNumbers(o);
+      if (verify !== false) { try { await ocrVerifyNumbers(worker, canvas, o, { isCancelled, note: t => onStatus({ note: t }), restorePsm: basePsm }); } catch (e) { console.warn('Number check skipped', e); } }
+      if (isCancelled()) { canvas.width = canvas.height = 0; break; }
+      if (english !== false && o.eng) { try { ocrFixWords(o); } catch (e) { console.warn('Word clean-up skipped', e); } }
+      if (ang) ocrMapBack(o, ang, canvas.width, canvas.height);
+      canvas.width = canvas.height = 0;
+      o.text = ocrText(o, 'lines');
+      S.ocr[n] = o;
       refreshPageAfterOcr(n);
       onStatus({ page: n, done: i + 1, total: pages.length });
     }
@@ -2955,7 +3224,7 @@ async function prepareSearchableDoc(setStatus) {
       box.append(s);
     };
     const tc = await page.getTextContent(), o = S.ocr[n];
-    if (pageHasText(tc)) {
+    if (pageHasRealText(tc) || !o) {
       tc.items.forEach(it => {
         if (typeof it.str !== 'string' || !it.str.trim()) return;
         const t = pdfjsLib.Util.transform(v1.transform, it.transform), fs = Math.hypot(t[2], t[3]);
@@ -2963,7 +3232,7 @@ async function prepareSearchableDoc(setStatus) {
       });
     } else if (o) {
       const sx = v1.width / o.w, sy = v1.height / o.h;
-      o.words.forEach(w => addSpan(w.t, w.x0 * sx, w.y0 * sy, (w.y1 - w.y0) * sy * 0.85));
+      ocrVisible(o).forEach(w => addSpan(w.t, w.x0 * sx, w.y0 * sy, (w.y1 - w.y0) * sy * 0.85));
     }
     frag.append(box);
   }
@@ -2975,25 +3244,82 @@ async function prepareSearchableDoc(setStatus) {
 
 function ocrReview() {
   const nums = Object.keys(S.ocr).map(Number).sort((a, b) => a - b); if (!nums.length) return;
-  toolTitle.textContent = 'OCR text';
-  const sel = h('select', {}, ...nums.map(n => opt(String(n), 'Page ' + n))), ta = h('textarea', { rows: 14, style: 'width:100%;font:15px/1.5 "Noto Sans Bengali","Nirmala UI",Arial,sans-serif' });
-  const info = h('div', { className: 'tool-hint' });
-  const load = () => { const o = S.ocr[+sel.value]; ta.value = o ? o.text : ''; const cs = o ? o.words.map(w => w.c) : []; info.textContent = cs.length ? 'Confidence on this page: ' + Math.round(cs.reduce((a, b) => a + b, 0) / cs.length) + '%. You can fix words here before copying or saving.' : ''; };
-  sel.onchange = load; load();
+  toolTitle.textContent = 'Check and fix OCR';
+  const sel = h('select', {}, ...nums.map(n => opt(String(n), 'Page ' + n)));
+  const modeSel = h('select', {}, opt('form', 'Form: one field per line (Label: Value)'), opt('lines', 'Keep the lines as on the page'), opt('plain', 'Plain paragraphs')); modeSel.value = OCR_MODE;
+  const ta = h('textarea', { rows: 14, style: 'width:100%;font:15px/1.5 "Noto Sans Bengali","Nirmala UI",Arial,sans-serif' });
+  const info = h('div', { className: 'tool-hint', style: 'white-space:pre-wrap' }), flagBox = h('div'), noiseBox = h('div');
+  let pageCanvas = null, pageNo = 0, token = 0;
+  const cur = () => S.ocr[+sel.value];
+  const regen = () => { const o = cur(); o.lines = null; o.text = ocrText(o, 'lines'); ta.value = ocrText(o, modeSel.value); };
+  const snip = (o, w) => {
+    const f = pageCanvas.width / o.w, bh = (w.y1 - w.y0) * f, pad = Math.max(8, bh * 0.6);
+    const sx = Math.max(0, w.x0 * f - pad), sy = Math.max(0, w.y0 * f - pad);
+    const sw = Math.max(2, Math.min(pageCanvas.width - sx, (w.x1 - w.x0) * f + pad * 2)), sh = Math.max(2, Math.min(pageCanvas.height - sy, bh + pad * 2)), k = Math.min(2.5, 300 / sw);
+    const c = h('canvas'); c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
+    c.getContext('2d').drawImage(pageCanvas, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    c.style.cssText = 'max-width:100%;border:1px solid #d8c4c4;border-radius:6px;background:#fff;display:block;margin:6px 0';
+    return c;
+  };
+  const flagged = o => {
+    const out = [];
+    ocrVisible(o).forEach(w => {
+      const num = ocrIsNum(w.t), dg = (w.t.match(/\d/g) || []).length; let kind = '', pr = 9;
+      if (w.ver === 'unsure') { kind = '⚠ The readings disagree. Please compare with the page.'; pr = 0; }
+      else if (w.ver === 'fixed') { kind = 'Changed by the second check (was “' + (w.was || '') + '”). Please confirm.'; pr = 1; }
+      else if (num && dg >= 5 && w.ver !== 'ed') { kind = 'Important number. Compare it with the page.'; pr = 2; }
+      else if (!num && !w.ed && w.c < 55 && Array.from(w.t).length >= 2) { kind = 'Low confidence (' + w.c + '%)'; pr = 3; }
+      if (kind) out.push({ w, kind, pr });
+    });
+    return out.sort((a, b) => a.pr - b.pr || a.w.y0 - b.w.y0);
+  };
+  const row = (o, f, n) => {
+    const w = f.w, inp = h('input', { type: 'text', value: w.t, style: 'width:100%;font:16px/1.3 monospace' });
+    const ok = h('button', { className: 'btn-block', textContent: '✔ Save this' });
+    ok.onclick = () => {
+      const v = ocrNorm(inp.value.trim()); if (!v) return;
+      w.t = v; w.ed = true; w.ver = 'ed'; delete S.pageStr[n]; refreshPageAfterOcr(n); regen(); lists(); toast('Saved');
+    };
+    const alts = (w.alts || []).slice(0, 3).map(a => { const b = h('button', { className: 'btn-block', textContent: a }); b.style.cssText = 'width:auto;padding:4px 12px;margin:2px'; b.onclick = () => { inp.value = a; }; return b; });
+    return h('div', { style: 'border:1px solid #e6cfcf;border-radius:10px;padding:8px;margin:8px 0' },
+      ...[h('div', { className: 'tool-hint', textContent: f.kind }), snip(o, w), inp, alts.length ? h('div', {}, h('span', { className: 'tool-hint', textContent: 'Other readings: ' }), ...alts) : null, ok].filter(Boolean));
+  };
+  const lists = async () => {
+    const my = ++token, n = +sel.value, o = cur();
+    if (pageNo !== n) { if (pageCanvas) pageCanvas.width = pageCanvas.height = 0; pageCanvas = null; pageNo = n; }
+    const st = ocrStats(o), fl = flagged(o);
+    info.textContent = 'Confidence on this page: ' + st.avg + '%.' + (st.checked ? '\nNumbers checked twice: ' + st.checked + ' (' + st.ok + ' agree' + (st.fixed ? ', ' + st.fixed + ' changed' : '') + (st.unsure ? ', ⚠ ' + st.unsure + ' unsure' : '') + (st.edited ? ', ' + st.edited + ' fixed by you' : '') + ').' : '') + (st.noise ? '\nNoise removed: ' + st.noise + ' (listed below, you can bring it back).' : '');
+    if (fl.length && !pageCanvas) { try { pageCanvas = await renderForOcr(await pgOf(n)); } catch (e) { console.warn(e); } if (my !== token) return; }
+    flagBox.replaceChildren(...(fl.length && pageCanvas ? [h('div', { className: 'tool-hint', textContent: fl.length + ' item(s) to check' + (fl.length > 40 ? ' (first 40 shown)' : '') + ':' }), ...fl.slice(0, 40).map(f => row(o, f, n))] : [h('div', { className: 'tool-hint', textContent: fl.length ? 'Could not draw the page to show the items.' : '✅ Nothing to check on this page.' })]));
+    const nz = o.words.filter(w => w.noise);
+    noiseBox.replaceChildren(...(nz.length ? [h('details', {}, h('summary', { textContent: 'Removed as noise (' + nz.length + ')' }), ...nz.slice(0, 40).map(w => {
+      const b = h('button', { className: 'btn-block', textContent: '↩ Bring back' }); b.style.cssText = 'width:auto;padding:2px 10px;margin:0 8px';
+      b.onclick = () => { w.noise = false; w.keep = true; delete S.pageStr[n]; refreshPageAfterOcr(n); regen(); lists(); };
+      return h('div', { style: 'margin:4px 0' }, h('span', { textContent: '“' + (w.t0 || w.t) + '” (' + w.c + '%)' }), b);
+    }))] : []));
+  };
+  sel.onchange = () => { regen(); lists(); };
+  modeSel.onchange = () => { OCR_MODE = modeSel.value; Store.set('ocrMode', OCR_MODE); regen(); };
   const cp = h('button', { className: 'btn-block', textContent: '📋 Copy this text' });
   cp.onclick = async () => { try { await navigator.clipboard.writeText(ta.value); toast('Copied'); } catch { ta.select(); toast('Press Ctrl+C to copy'); } };
   const sv = h('button', { className: 'btn-block', textContent: '💾 Save this text (.txt)' });
   sv.onclick = () => saveBlob(new Blob(['﻿' + ta.value], { type: 'text/plain;charset=utf-8' }), baseName() + '-page' + sel.value + '.txt');
-  toolBody.replaceChildren(backBtn(), frow('Page', sel), info, ta, cp, sv);
+  toolBody.replaceChildren(backBtn(), frow('Page', sel), info, flagBox, noiseBox, frow('Text style', modeSel), ta, cp, sv);
+  regen(); lists();
 }
 function toolOcr() {
   toolTitle.textContent = 'OCR (scanned PDF)';
   const lang = h('select', {}, opt('ben+eng', 'Bengali + English'), opt('ben', 'Bengali only'), opt('eng', 'English only'));
   const qual = h('select', {}, opt('best', 'High accuracy (larger first download)'), opt('fast', 'Standard (smaller download, less accurate)'));
   const scope = h('select', {}, opt('auto', 'Pages without text'), opt('all', 'All pages'), opt('range', 'Page range…'));
-  const prepSel = h('select', {}, opt('none', 'None (use the page as it is)'), opt('clean', 'Clean grey: lift the text, remove shadows (photos, faint print)'), opt('bw', 'Black & white: very crisp (clean scans, thin Bengali letters)'));
+  const prepSel = h('select', {}, opt('auto', 'Automatic: straighten the page if it is tilted (recommended)'), opt('none', 'None (use the page as it is)'), opt('clean', 'Clean grey: lift the text, remove shadows (photos, faint print)'), opt('bw', 'Black & white: very crisp (clean scans, thin Bengali letters)'));
   const psmSel = h('select', {}, opt('auto', 'Automatic'), opt('4', 'One column of text (books, letters)'), opt('6', 'One block of text'), opt('11', 'Scattered text (forms, labels)'));
   const tidyBox = chk('Tidy Bengali text (fix “|” to “।”, spaces before punctuation)', true);
+  const verBox = chk('Check every number twice (IDs, phone, dates, amounts). Mark it ⚠ if the readings disagree', true);
+  const noiseBox2 = chk('Remove stray marks and noise (kept in the check window, you can bring them back)', true);
+  const engBox = chk('Fix common English form words (Offence, Owner, Signature, OCT, Nov …)', true);
+  const modeSel = h('select', {}, opt('form', 'Form: one field per line (Label: Value)'), opt('lines', 'Keep the lines as on the page'), opt('plain', 'Plain paragraphs'));
+  modeSel.value = OCR_MODE; modeSel.onchange = () => { OCR_MODE = modeSel.value; Store.set('ocrMode', OCR_MODE); };
   const range = h('input', { type: 'text', placeholder: 'e.g. 1-3, 5' }); range.hidden = true;
   scope.onchange = () => { range.hidden = scope.value !== 'range'; };
   const status = h('div', { className: 'tool-hint' }), bar = h('progress', { max: 1, value: 0 }); bar.className = 'tool-progress'; bar.hidden = true;
@@ -3013,8 +3339,8 @@ function toolOcr() {
     outBox.replaceChildren();
     const done = Object.keys(S.ocr).length;
     if (!done) return;
-    const conf = Object.values(S.ocr).flatMap(o => o.words.map(w => w.c));
-    const avg = conf.length ? Math.round(conf.reduce((a, b) => a + b, 0) / conf.length) : 0;
+    const all = Object.values(S.ocr).map(ocrStats), cs0 = all.reduce((a, x) => a + x.avg * x.words, 0), cw = all.reduce((a, x) => a + x.words, 0);
+    const avg = cw ? Math.round(cs0 / cw) : 0, tot = k => all.reduce((a, x) => a + x[k], 0);
     const txt = h('button', { className: 'btn-block', textContent: '📝 Save text (.txt)' }); txt.onclick = saveOcrText;
     const pdf = h('button', { className: 'btn-block', textContent: '🔎 Prepare searchable PDF' });
     pdf.onclick = async () => {
@@ -3022,10 +3348,10 @@ function toolOcr() {
       catch (e) { console.error(e); toast(e.message || 'Could not prepare the PDF'); }
       finally { showLoading(false); }
     };
-    const low = Object.keys(S.ocr).map(Number).sort((a, b) => a - b).filter(n => { const cs = S.ocr[n].words.map(w => w.c); return cs.length && cs.reduce((a, b) => a + b, 0) / cs.length < 70; });
-    const rv = h('button', { className: 'btn-block', textContent: '👁 Review and copy the text page by page' });
+    const low = Object.keys(S.ocr).map(Number).sort((a, b) => a - b).filter(n => { const st = ocrStats(S.ocr[n]); return st.words && st.avg < (langs().includes('ben') ? 55 : 70); });
+    const rv = h('button', { className: 'btn-block', textContent: '👁 Check numbers, fix words and copy the text' });
     rv.onclick = () => ocrReview();
-    outBox.append(h('div', { className: 'tool-hint', textContent: done + ' page(s) scanned, average confidence ' + avg + '%. The text is now searchable and selectable in the reader. Tip: to get a Word file, use "PDF → Word".' + (low.length ? '\n⚠ Low confidence on page(s): ' + low.slice(0, 20).join(', ') + '. Check these, or run OCR again with "Black & white" or another layout.' : '') , style: 'white-space:pre-wrap' }), rv, txt, pdf, printBox);
+    outBox.append(h('div', { className: 'tool-hint', textContent: done + ' page(s) scanned, average confidence ' + avg + '%.' + (tot('checked') ? '\nNumbers checked twice: ' + tot('checked') + ' (' + tot('ok') + ' agree' + (tot('fixed') ? ', ' + tot('fixed') + ' changed' : '') + (tot('unsure') ? ', ⚠ ' + tot('unsure') + ' unsure, please check them' : '') + ').' : '') + (tot('noise') ? '\nNoise removed: ' + tot('noise') + '.' : '') + '\nThe text is now searchable and selectable in the reader. Tip: to get a Word file, use "PDF → Word".' + (low.length ? '\n⚠ Low confidence on page(s): ' + low.slice(0, 20).join(', ') + '. Check these, or run OCR again with "Black & white" or another layout.' : '') , style: 'white-space:pre-wrap' }), rv, txt, pdf, printBox);
   };
   const printBtn = () => {
     const b = h('button', { className: 'btn-primary', textContent: '🖨 Open print window, then choose "Save as PDF" (Margins: None)' });
@@ -3051,15 +3377,16 @@ function toolOcr() {
         for (let n = 1; n <= S.numPages; n++) {
           if (isCancelled()) return;
           status.textContent = 'Checking which pages have no text… ' + n + ' / ' + S.numPages;
-          if (!S.ocr[n] && !pageHasText(await (await pgOf(n)).getTextContent())) pages.push(n);
+          if (!S.ocr[n] && !pageHasRealText(await (await pgOf(n)).getTextContent())) pages.push(n);
         }
       }
       if (!pages.length) { status.textContent = 'Nothing to scan: every page already has text or was scanned.'; return; }
       if (pages.length > 30 && !confirm('Scan ' + pages.length + ' pages? On a phone this can take a long time. You can stop at any moment and keep what is done.')) return;
       let last = 0;
       await runOcr({
-        langs: langs(), quality: qual.value, pages, isCancelled, prep: prepSel.value, psm: psmSel.value, tidy: tidyBox.input.checked,
+        langs: langs(), quality: qual.value, pages, isCancelled, prep: prepSel.value, psm: psmSel.value, tidy: tidyBox.input.checked, verify: verBox.input.checked, noise: noiseBox2.input.checked, english: engBox.input.checked,
         onStatus: m => {
+          if (m.note) { status.textContent = m.note; return; }
           if (m.total) { last = m.done; bar.value = m.done / m.total; status.textContent = 'Scanned ' + m.done + ' / ' + m.total + ' pages (page ' + m.page + ' done)'; }
           else if (m.status) {
             const loading = /load|init/i.test(m.status);
@@ -3078,7 +3405,7 @@ function toolOcr() {
 
   toolBody.replaceChildren(backBtn(),
     h('div', { className: 'tool-hint', textContent: 'Reads text from scanned pages so you can search, select and copy it. Everything runs on your device; only the free language data is downloaded once.' }),
-    frow('Language', lang), frow('Accuracy', qual), frow('Pages', scope), range, frow('Prepare the image', prepSel), frow('Text layout', psmSel), tidyBox.row,
+    frow('Language', lang), frow('Accuracy', qual), frow('Pages', scope), range, frow('Prepare the image', prepSel), frow('Text layout', psmSel), tidyBox.row, verBox.row, noiseBox2.row, engBox.row, frow('Text output', modeSel),
     h('div', { className: 'tool-hint', textContent: 'Bengali tip: if the result is poor, try “Bengali only”, “High accuracy” and “Black & white”, and scan at a straight angle.' }), start, cancel, bar, status, check, outBox);
   showOutputs();
 }
@@ -5609,13 +5936,14 @@ async function pageTextItems(n, withFonts) {          // [{x, y (baseline, from 
     const t = pdfjsLib.Util.transform(vp.transform, it.transform), fs = Math.hypot(t[2], t[3]) || 10;
     out.push({ x: t[4], y: t[5], w: (it.width || 0) * vp.scale, fs, str: it.str, font: fontOf(it.fontName) });
   }
-  if (!out.length && S.ocr[n] && S.ocr[n].words) {     // scanned page: use the OCR words
+  if (out.reduce((a, x) => a + x.str.replace(/\s/g, '').length, 0) < 25 && S.ocr[n] && S.ocr[n].words) {
+    out.length = 0;     // scanned page: use the OCR words
     const o = S.ocr[n], kx = vp.width / o.w, ky = vp.height / o.h;
-    const byLn = {};
-    for (const w of o.words) if (w.ln) (byLn[w.ln] = byLn[w.ln] || []).push(w);
+    const byLn = {}, vw = ocrVisible(o);
+    for (const w of vw) if (w.ln) (byLn[w.ln] = byLn[w.ln] || []).push(w);
     const lineY = {}, lineFs = {};                      // one steady baseline and one size per OCR line
     for (const k in byLn) { const ws = byLn[k]; lineY[k] = ws.map(w => w.y1).sort((a, b) => a - b)[ws.length >> 1] * ky; lineFs[k] = Math.max(4, ws.map(w => w.y1 - w.y0).sort((a, b) => a - b)[ws.length >> 1] * ky * 0.8); }
-    for (const w of o.words) out.push({ x: w.x0 * kx, y: w.ln ? lineY[w.ln] : w.y1 * ky, w: (w.x1 - w.x0) * kx, fs: w.ln ? lineFs[w.ln] : Math.max(4, (w.y1 - w.y0) * ky), str: w.t, ln: w.ln || 0 });
+    for (const w of vw) out.push({ x: w.x0 * kx, y: w.ln ? lineY[w.ln] : w.y1 * ky, w: (w.x1 - w.x0) * kx, fs: w.ln ? lineFs[w.ln] : Math.max(4, (w.y1 - w.y0) * ky), str: w.t, ln: w.ln || 0 });
     out.ocr = true;
   }
   const res = out.slice(0, 60000); res.ocr = !!out.ocr; return res;
@@ -8570,7 +8898,8 @@ async function pageStrings(n) {
   if (!S.pageStr[n]) {
     const tc = await (await pgOf(n)).getTextContent();
     S.pageStr[n] = tc.items.filter(i => typeof i.str === 'string').map(i => i.str);
-    if (!S.pageStr[n].some(s => s.trim()) && S.ocr[n] && S.rotation === 0) S.pageStr[n] = S.ocr[n].words.map(w => w.t);
+    S.ocrPage = S.ocrPage || {};
+    if (S.pageStr[n].join('').replace(/\s/g, '').length < 25 && S.ocr[n] && S.rotation === 0) { S.pageStr[n] = ocrVisible(S.ocr[n]).map(w => ocrNorm(w.t)); S.ocrPage[n] = true; } else delete S.ocrPage[n];
   }
   return S.pageStr[n];
 }
@@ -8607,16 +8936,18 @@ async function runSearch() {
   S.matches = []; S.byPage = {}; S.matchIdx = -1; S.pendingScroll = -1; S.searching = false;
   updateCount();
   if (!S.pdf || !q.trim()) return;
-  const cs = $('caseBox').checked, needle = cs ? q : q.toLowerCase();
+  const cs = $('caseBox').checked, needle = cs ? ocrNorm(q) : ocrNorm(q).toLowerCase();
   S.searching = true;
   for (let n = 1; n <= S.numPages; n++) {
     const strs = await pageStrings(n);
     if (tok !== searchToken) return;
-    strs.forEach((s, item) => {
-      const hay = cs ? s : s.toLowerCase();
+    if (S.ocrPage && S.ocrPage[n]) ocrPhraseMatches(strs, needle, cs, n);
+    else strs.forEach((s, item) => {
+      const sn = ocrNorm(s), hay = cs ? sn : sn.toLowerCase();
       let pos = hay.indexOf(needle);
       while (pos !== -1) {
-        const m = { page: n, item, start: pos, len: needle.length, gi: S.matches.length };
+        const sp = sn === s ? { start: pos, len: needle.length } : nfcSpan(s, pos, needle.length);
+        const m = { page: n, item, start: sp.start, len: sp.len, gi: S.matches.length };
         S.matches.push(m); (S.byPage[n] = S.byPage[n] || []).push(m);
         pos = hay.indexOf(needle, pos + needle.length);
       }
