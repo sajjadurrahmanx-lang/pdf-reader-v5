@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-Ji6/EA3ze0at5/+jNBPxcITTjIJkxszb07o8iUCJxgE=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-4TFik3hTuF/K8hWPP9jJhDHJHNIt8JKrnJuDjiFYfoA=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -190,7 +190,22 @@ body.dark .formLayer .fld input[type=text],body.dark .formLayer .fld textarea,bo
 .formLayer .fld input[type=checkbox],.formLayer .fld input[type=radio]{width:78%;height:78%;margin:0;accent-color:var(--accent)}
 /* page organizer */
 .pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin:8px 0}
-.pg-card{border:1px solid var(--border);border-radius:8px;padding:6px;background:var(--bg)}
+.pg-card.drop{outline:3px solid var(--accent,#6d4aff)}.pg-card[draggable=true]{cursor:grab}
+.pg-card .th.blank{background:#fff;color:#999;font-size:12px;border:1px dashed #bbb}
+.pg-tools{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pg-tools button{height:34px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:0 10px;cursor:pointer}
+#searchResults{position:fixed;left:8px;right:8px;z-index:45;max-height:45vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:4px}
+#searchResults[hidden]{display:none}
+#searchResults .sr{display:flex;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;align-items:baseline;font-size:13px}
+#searchResults .sr:hover{background:var(--accent-soft)}#searchResults .sr b{flex:none;min-width:44px;color:var(--accent)}#searchResults .sr mark{background:#ffd400;color:#000;border-radius:3px}
+.bm-item .bm-ed{margin-left:auto}
+body.reading .toolbar,body.reading .searchbar,body.reading #sidebar{display:none!important}
+#readChip{position:fixed;top:8px;right:8px;z-index:70;display:none;align-items:center;gap:4px;background:rgba(30,30,30,.55);color:#fff;border-radius:22px;padding:3px 6px;opacity:.55;transition:opacity .2s}
+#readChip:hover,#readChip:focus-within{opacity:1}body.reading #readChip{display:flex}
+#readChip button{background:transparent;border:0;color:#fff;font-size:15px;height:34px;min-width:34px;cursor:pointer;border-radius:17px}#readChip span{font-size:13px;min-width:48px;text-align:center}
+body.reading.rd-sepia #viewerContainer{background:#e6d7b5}body.reading.rd-sepia .page{background:#f5ebd0}body.reading.rd-sepia .page canvas{filter:sepia(.5) saturate(.9) brightness(.96)}
+body.reading.rd-soft #viewerContainer{background:#d9e4d6}body.reading.rd-soft .page{background:#eef3ec}body.reading.rd-soft .page canvas{filter:brightness(.92) contrast(.96)}
+body.reading.rd-night #viewerContainer{background:#0e0e0e}body.reading.rd-night .page{background:#1b1b1b}body.reading.rd-night .page canvas{filter:invert(.9) hue-rotate(180deg) brightness(.9)}
+border-radius:8px;padding:6px;background:var(--bg)}
 .pg-card .th{aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;overflow:hidden;
   background:#fff;border-radius:4px;color:#999}
 .pg-card .th img{max-width:100%;max-height:100%;display:block}
@@ -711,6 +726,7 @@ body.dark{
   <span class="muted" id="searchCount"></span>
   <button class="btn" id="searchPrev" title="Previous (Shift+Enter)">▲</button>
   <button class="btn" id="searchNext" title="Next (Enter)">▼</button>
+  <button class="btn" id="searchList" title="Show all results as a list">☰</button>
   <label><input type="checkbox" id="caseBox"> Aa</label>
   <button class="btn" id="searchClose" title="Close (Esc)">✕</button>
 </div>
@@ -1272,10 +1288,23 @@ function renderBookmarks() {
   S.bookmarks.forEach(b => {
     const del = h('button', { textContent: '✕', title: 'Remove' });
     del.onclick = e => { e.stopPropagation(); S.bookmarks = S.bookmarks.filter(x => x !== b); renderBookmarks(); updateBookmarkUI(); saveDocState(); };
-    const row = h('div', { className: 'bm-item' }, h('span', { textContent: '★ Page ' + b.page }), del);
+    const ed = h('button', { textContent: '✎', title: 'Give this bookmark a name', className: 'bm-ed' });
+    ed.onclick = e => { e.stopPropagation(); const v = prompt('Name for the bookmark on page ' + b.page + ' (empty = no name):', b.label || ''); if (v === null) return; b.label = v.trim().slice(0, 80); renderBookmarks(); saveDocState(); };
+    const row = h('div', { className: 'bm-item' }, h('span', { textContent: '★ ' + (b.label ? b.label + ' · p. ' + b.page : 'Page ' + b.page) }), ed, del);
     row.onclick = () => { goToPage(b.page); if (isMobile()) toggleSidebar(false); };
     panel.append(row);
   });
+  const sv = h('button', { className: 'btn-block', textContent: '💾 Save these bookmarks inside the PDF' });
+  sv.onclick = guarded(async () => {
+    await loadLib('pdflib'); showLoading(true, 'Adding bookmarks…');
+    const { doc } = await prepareDoc();
+    if (doc.catalog.has(PDFLib.PDFName.of('Outlines')) && !confirm('This PDF already has a table of contents. Replace it with your bookmarks?')) { showLoading(false); return; }
+    addOutline(doc, S.bookmarks.filter(b => b.page >= 1 && b.page <= doc.getPageCount()).map(b => ({ title: b.label || 'Page ' + b.page, pageIndex: b.page - 1 })));
+    const bytes = await doc.save(); showLoading(false);
+    openTools(); toolTitle.textContent = 'Bookmarks in the PDF';
+    toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: '✅ ' + S.bookmarks.length + ' bookmark(s) saved as the PDF table of contents (Contents tab; other PDF programs show them too).' }), resultBox(bytes, baseName() + '-bookmarked.pdf'));
+  });
+  panel.append(sv);
 }
 
 /* =====================================================================
@@ -1656,7 +1685,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v55 · 21 Dec 2026';
+const APP_VERSION = 'v56 · 21 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -2484,18 +2513,35 @@ const MAX_MERGE_FILE = 200 * 1024 * 1024, MAX_MERGE_TOTAL = 400 * 1024 * 1024, M
 let mergeItems = [], orgToken = 0;
 const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 
-async function mergePdfs(items, includeCurrent) {
+function addOutline(doc, entries) {                 // entries: [{ title, pageIndex }]  -> a real PDF table of contents
+  const { PDFName, PDFHexString } = PDFLib, ctx = doc.context, root = ctx.nextRef(), refs = entries.map(() => ctx.nextRef());
+  entries.forEach((e, i) => {
+    const d = { Title: PDFHexString.fromText(String(e.title).slice(0, 120)), Parent: root, Dest: [doc.getPage(e.pageIndex).ref, PDFName.of('Fit')] };
+    if (i > 0) d.Prev = refs[i - 1]; if (i < entries.length - 1) d.Next = refs[i + 1];
+    ctx.assign(refs[i], ctx.obj(d));
+  });
+  ctx.assign(root, ctx.obj({ Type: 'Outlines', First: refs[0], Last: refs[refs.length - 1], Count: entries.length }));
+  doc.catalog.set(PDFName.of('Outlines'), root);
+}
+async function mergePdfs(items, includeCurrent, withMarks) {
   await loadLib('pdflib');
   const { PDFDocument } = PDFLib;
   const out = await PDFDocument.create();
   const total = items.length + (includeCurrent ? 1 : 0);
   let n = 0;
-  const addAll = async src => { const pgs = await out.copyPages(src, src.getPageIndices()); pgs.forEach(p => out.addPage(p)); };
-  if (includeCurrent) { showLoading(true, 'Merging 1 / ' + total + '…'); await addAll((await prepareDoc()).doc); n++; }
+  const marks = [];
+  const addAll = async (src, title, range) => {
+    let idx = src.getPageIndices();
+    if (range && range.trim()) { const sel = parseRange(range, idx.length); if (!sel || !sel.length) throw new Error('Wrong page range for "' + title + '" (it has ' + idx.length + ' pages)'); idx = sel.map(k => k - 1); }
+    marks.push({ title: String(title).replace(/\.pdf$/i, ''), pageIndex: out.getPageCount() });
+    const pgs = await out.copyPages(src, idx); pgs.forEach(p => out.addPage(p));
+  };
+  if (includeCurrent) { showLoading(true, 'Merging 1 / ' + total + '…'); await addAll((await prepareDoc()).doc, S.fileName || 'Document'); n++; }
   for (const it of items) {
     showLoading(true, 'Merging ' + (++n) + ' / ' + total + '…');
-    await addAll(await PDFDocument.load(it.bytes, { updateMetadata: false }));
+    await addAll(await PDFDocument.load(it.bytes, { updateMetadata: false }), it.name, it.range);
   }
+  if (withMarks && marks.length && out.getPageCount()) { try { addOutline(out, marks); } catch (e) { console.warn('Outline failed', e); } }
   showLoading(true, 'Saving…');
   return await out.save();
 }
@@ -2507,6 +2553,7 @@ function toolMerge() {
   const list = h('div'), info = h('div', { className: 'tool-hint' });
   const cur = h('input', { type: 'checkbox' }); cur.checked = !!S.pdf; cur.disabled = !S.pdf;
   const curRow = h('label', { className: 'frow' }, cur, h('span', { textContent: S.pdf ? 'Put the open document first: ' + S.fileName : 'No document is open' }));
+  const mk = chk('Add a bookmark (contents entry) for each file', true);
 
   const draw = () => {
     list.replaceChildren();
@@ -2516,11 +2563,13 @@ function toolMerge() {
       const dn = h('button', { textContent: '▼', title: 'Move down' }); dn.disabled = i === mergeItems.length - 1;
       dn.onclick = () => { [mergeItems[i + 1], mergeItems[i]] = [mergeItems[i], mergeItems[i + 1]]; draw(); };
       const rm = h('button', { textContent: '✕', title: 'Remove' }); rm.onclick = () => { mergeItems.splice(i, 1); draw(); };
+      const rg = h('input', { type: 'text', value: it.range || '', placeholder: 'pages: all', title: 'Only these pages, e.g. 1-3,5 (empty = all)', maxLength: 60, style: 'width:90px;flex:none' });
+      rg.oninput = () => { it.range = rg.value; };
       list.append(h('div', { className: 'img-row' }, h('span', { textContent: '📄' }),
-        h('span', { className: 'nm', textContent: (i + 1) + '. ' + it.name + ' · ' + it.pages + ' p · ' + fmtSize(it.bytes.length) }), up, dn, rm));
+        h('span', { className: 'nm', textContent: (i + 1) + '. ' + it.name + ' · ' + it.pages + ' p · ' + fmtSize(it.bytes.length) }), rg, up, dn, rm));
     });
     const pagesTotal = mergeItems.reduce((s, i) => s + i.pages, 0) + (cur.checked && S.pdf ? S.numPages : 0);
-    info.textContent = mergeItems.length ? 'Result: ' + pagesTotal + ' pages. Files are joined in this order.' : 'Add two or more PDFs.';
+    info.textContent = mergeItems.length ? 'Up to ' + pagesTotal + ' pages (fewer if you typed page ranges). Files are joined in this order.' : 'Add two or more PDFs.';
   };
   cur.onchange = draw;
   input.onchange = async () => {
@@ -2547,15 +2596,15 @@ function toolMerge() {
     const useCur = cur.checked && !!S.pdf;
     if (mergeItems.length + (useCur ? 1 : 0) < 2) { toast('Add at least two PDFs to merge'); return; }
     try {
-      const bytes = await mergePdfs(mergeItems, useCur);
+      const bytes = await mergePdfs(mergeItems, useCur, mk.input.checked);
       if (openAfter) { closeTools(); await openData(bytes, 'merged.pdf'); }
       else { saveBytes(bytes, 'merged.pdf'); toast('Merged PDF saved'); showLoading(false); }
     } catch (e) { console.error(e); showLoading(false); toast(e.message || 'Could not merge the PDFs'); }
   };
   const dl = h('button', { className: 'btn-primary', textContent: '⬇ Merge and download' }); dl.onclick = run(false);
   const op = h('button', { className: 'btn-block', textContent: '📖 Merge and open in reader' }); op.onclick = run(true);
-  toolBody.replaceChildren(backBtn(), addBtn, input, curRow, list, info, dl, op,
-    h('div', { className: 'tool-hint', textContent: 'Page content is kept as is. Bookmarks (table of contents) of the source files are not carried over, and form fields may stop being editable in the merged file.' }));
+  toolBody.replaceChildren(backBtn(), addBtn, input, curRow, list, mk.row, info, dl, op,
+    h('div', { className: 'tool-hint', textContent: 'Type page numbers (like 1-3,5) next to a file to take only those pages. Page content is kept as is. The old bookmarks of the source files are not carried over (the new per-file bookmarks are added instead), and form fields may stop being editable in the merged file.' }));
   draw();
 }
 
@@ -2567,6 +2616,7 @@ async function applyOrganize(plan) {
   const used = new Set(), finalPages = [];
   for (const it of plan) {
     let page;
+    if (it.blank) { const sz = orig[it.src].getSize(); page = doc.addPage([sz.width, sz.height]); finalPages.push(page); continue; }
     if (!used.has(it.src)) { page = orig[it.src]; used.add(it.src); }
     else { [page] = await doc.copyPages(doc, [it.src]); }
     page.setRotation(degrees((baseRot[it.src] + it.rot) % 360));
@@ -2584,6 +2634,7 @@ function toolOrganize() {
   const thumbs = {}, token = ++orgToken;
   const grid = h('div', { className: 'pg-grid' }), info = h('div', { className: 'tool-hint' });
   const mk = (txt, title, fn, dis) => { const b = h('button', { textContent: txt, title }); b.disabled = !!dis; b.onclick = fn; return b; };
+  let dragFrom = -1;
   const draw = () => {
     grid.replaceChildren();
     plan.forEach((it, i) => {
@@ -2594,10 +2645,18 @@ function toolOrganize() {
         mk('◀', 'Move left', () => { [plan[i - 1], plan[i]] = [plan[i], plan[i - 1]]; draw(); }, i === 0),
         mk('⟳', 'Rotate 90°', () => { it.rot = (it.rot + 90) % 360; draw(); }),
         mk('⧉', 'Duplicate', () => { plan.splice(i + 1, 0, { src: it.src, rot: it.rot, dup: true }); draw(); }),
+        mk('＋', 'Insert a blank page after this one', () => { if (plan.length >= MAX_ORGANIZE_PAGES) { toast('Page limit reached'); return; } plan.splice(i + 1, 0, { src: it.src, rot: 0, blank: true }); draw(); }),
         mk('✕', 'Delete', () => { if (plan.length === 1) { toast('At least one page must remain'); return; } plan.splice(i, 1); draw(); }),
         mk('▶', 'Move right', () => { [plan[i + 1], plan[i]] = [plan[i], plan[i + 1]]; draw(); }, i === plan.length - 1));
-      grid.append(h('div', { className: 'pg-card' }, h('div', { className: 'th' }, img),
-        h('div', { className: 'lbl', textContent: (i + 1) + ' · from page ' + (it.src + 1) + (it.dup ? ' (copy)' : '') }), bar));
+      const card = h('div', { className: 'pg-card' }, h('div', { className: 'th' + (it.blank ? ' blank' : '') }, it.blank ? 'blank' : img),
+        h('div', { className: 'lbl', textContent: (i + 1) + (it.blank ? ' · blank page' : ' · from page ' + (it.src + 1) + (it.dup ? ' (copy)' : '')) }), bar);
+      card.draggable = true;
+      card.addEventListener('dragstart', e => { dragFrom = i; try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); } catch {} });
+      card.addEventListener('dragover', e => { if (dragFrom >= 0) { e.preventDefault(); card.classList.add('drop'); } });
+      card.addEventListener('dragleave', () => card.classList.remove('drop'));
+      card.addEventListener('drop', e => { e.preventDefault(); if (dragFrom < 0 || dragFrom === i) { dragFrom = -1; draw(); return; } const [m] = plan.splice(dragFrom, 1); plan.splice(i, 0, m); dragFrom = -1; draw(); });
+      card.addEventListener('dragend', () => { dragFrom = -1; grid.querySelectorAll('.drop').forEach(c => c.classList.remove('drop')); });
+      grid.append(card);
     });
     info.textContent = plan.length + ' page' + (plan.length > 1 ? 's' : '') + ' in the result (original: ' + S.numPages + ').';
   };
@@ -2628,7 +2687,17 @@ function toolOrganize() {
   };
   const dl = h('button', { className: 'btn-primary', textContent: '⬇ Save new PDF' }); dl.onclick = run(false);
   const op = h('button', { className: 'btn-block', textContent: '📖 Save and open in reader' }); op.onclick = run(true);
-  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Use the buttons under each page: move, rotate, duplicate or delete. Nothing changes in your original file.' }), info, grid, dl, op);
+  const delIn = h('input', { type: 'text', placeholder: 'e.g. 2,4-6', maxLength: 80, style: 'width:110px' });
+  const tools = h('div', { className: 'pg-tools' },
+    mk('⇅ Reverse order', 'Reverse the order of all pages', () => { plan.reverse(); draw(); }),
+    mk('⟳ Rotate all', 'Rotate every page 90°', () => { plan.forEach(it => { if (!it.blank) it.rot = (it.rot + 90) % 360; }); draw(); }),
+    mk('↺ Reset', 'Undo all changes', () => { plan.splice(0, plan.length, ...S.pages.map((_, i) => ({ src: i, rot: 0 }))); draw(); }),
+    delIn, mk('🗑 Delete these', 'Delete the pages typed in the box (positions in the list below)', () => {
+      const sel = parseRange(delIn.value, plan.length); if (!sel || !sel.length) { toast('Type page numbers like 2,4-6 (the list has ' + plan.length + ' pages)'); return; }
+      if (sel.length >= plan.length) { toast('At least one page must remain'); return; }
+      const rm = new Set(sel.map(k => k - 1)); const keep = plan.filter((_, i) => !rm.has(i)); plan.splice(0, plan.length, ...keep); delIn.value = ''; draw();
+    }));
+  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Drag a page to a new place (computer), or use the buttons under each page: move, rotate, duplicate, ＋ blank page, delete. Nothing changes in your original file.' }), tools, info, grid, dl, op);
   draw();
 }
 
@@ -6273,9 +6342,27 @@ function openViewMenu() {
     grid.append(b);
   });
   colsIn.onchange = () => { VW.cols = Math.max(2, Math.min(8, +colsIn.value || 3)); colsIn.value = VW.cols; Store.set('pref:view', VW); if (VW.mode === 'grid') setViewMode('grid', VW.cols); };
+  const rd = Store.get('pref:read', {}), RM = [['paper', '⬜ Paper'], ['sepia', '🟫 Sepia'], ['soft', '🟩 Soft green'], ['night', '⬛ Night']];
+  const rsel = h('select', {}, ...RM.map(([v, t]) => opt(v, t))); rsel.value = rd.mode || 'paper';
+  const rbtn = h('button', { className: 'btn-primary', textContent: '🧘 Start reading mode (no toolbars)' }); rbtn.onclick = () => { closeTools(); startReading(rsel.value); };
+  body.append(h('div', { className: 'tool-hint', textContent: 'Reading mode: hides the toolbars and softens the colours for long reading. Press Esc or ✕ (top right) to leave.' }), frow('Colours', rsel), rbtn, h('hr'));
   body.append(grid, colsRow, h('div', { className: 'tool-hint', textContent: 'Tip: in "One page" and "Two at a time" use the arrow buttons or ← → keys to turn pages.' }));
   openTools(); toolTitle.textContent = 'Page view'; toolBody.replaceChildren(backBtn(), body);
 }
+const readChip = h('div', { id: 'readChip' }); document.body.append(readChip);
+function setReadMode(m) { ['paper', 'sepia', 'soft', 'night'].forEach(k => document.body.classList.toggle('rd-' + k, k === m)); }
+function startReading(mode) {
+  if (!S.pdf) { toast('Open a PDF first'); return; }
+  Store.set('pref:read', { mode }); setReadMode(mode); document.body.classList.add('reading');
+  const pb = (t, tip, fn) => { const b = h('button', { type: 'button', textContent: t, title: tip }); b.onclick = fn; return b; };
+  const lab = h('span', { id: 'readPg' });
+  const cyc = pb('🎨', 'Change colours', () => { const L = ['paper', 'sepia', 'soft', 'night'], cur = L.find(k => document.body.classList.contains('rd-' + k)) || 'paper', nx = L[(L.indexOf(cur) + 1) % 4]; setReadMode(nx); Store.set('pref:read', { mode: nx }); });
+  readChip.replaceChildren(pb('◀', 'Previous', () => turnPage(-1)), lab, pb('▶', 'Next', () => turnPage(1)), cyc, pb('✕', 'Leave reading mode', stopReading));
+  const upd = () => { lab.textContent = S.current + ' / ' + S.numPages; }; upd(); clearInterval(startReading.t); startReading.t = setInterval(upd, 500);
+  setTimeout(layout, 50);
+}
+function stopReading() { document.body.classList.remove('reading'); clearInterval(startReading.t); setTimeout(layout, 50); }
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('reading')) stopReading(); });
 /* move a page up or down (from the thumbnails) */
 async function movePageBy(n, dir) {
   const t = n + dir; if (t < 1 || t > S.numPages) return;
@@ -7493,6 +7580,8 @@ const HELP_DOC = [
     bn: ['শেয়ার, প্রিন্ট ও সেভ', ['📤 Share জিজ্ঞেস করে কী পাঠাবে: এই পেজ, বাছাই করা পেজ বা পুরো PDF, তোমার দাগসহ বা ছাড়া। যে পাবে সে মন্তব্য বা সই করতে পারবে।', '🖨 Print ব্রাউজারের print উইন্ডো ব্যবহার করে। PDF বানাতে printer হিসেবে “Save as PDF” বাছো।', '⬇ Download করলে হাইলাইট, নোট ও ফর্মের লেখাসহ PDF সেভ হয়। প্রতিটা Save / Download উইন্ডোতে আছে: Download (Downloads ফোল্ডারে), Save as… (ফোল্ডার বেছে, কম্পিউটারে), Send to an app / Save to Files or Drive (ফোনে), Open in a new tab (ডাউনলোড শুরু না হলে) ও ইমেইল/WhatsApp শেয়ার। কোনোটা না চললে অন্যটা চেষ্টা করো।']] },
   { ic: '🔒', en: ['Privacy and security', ['Your files are processed on your device. The app never uploads them.', 'The only network use besides the app itself is: the free libraries and language data (downloaded once, then kept), and Translate, which sends only the text you choose to the free MyMemory service, and only when you press Translate.', 'Password protection uses strong AES-256 encryption. A forgotten password cannot be recovered by anyone.', 'The app has no camera feature and never asks for the camera.', 'Strict browser security rules (CSP) block foreign scripts. Notes and form data are stored only on your device.']],
     bn: ['গোপনীয়তা ও নিরাপত্তা', ['তোমার ফাইল ডিভাইসেই প্রক্রিয়া হয়, অ্যাপ কখনো আপলোড করে না।', 'অ্যাপ ছাড়া নেটওয়ার্ক ব্যবহার হয় শুধু: ফ্রি লাইব্রেরি ও ভাষা-ডেটা নামাতে (একবার, তারপর জমানো থাকে), আর Translate-এ, যেখানে তুমি যে লেখা বাছো শুধু সেটাই ফ্রি MyMemory সেবায় যায়, এবং তুমি Translate চাপলেই।', 'পাসওয়ার্ড দিলে শক্তিশালী AES-256 এনক্রিপশন হয়। ভুলে গেলে কেউই ফিরিয়ে দিতে পারে না।', 'অ্যাপে ক্যামেরার কোনো সুবিধা নেই, ক্যামেরার অনুমতিও চায় না।', 'ব্রাউজারের কড়া নিরাপত্তা নিয়ম (CSP) বাইরের স্ক্রিপ্ট আটকায়। নোট ও ফর্মের তথ্য শুধু তোমার ডিভাইসে থাকে।']] },
+  { ic: '🧘', en: ['Reading mode, search list, bookmarks, pages', ['Reading mode: 📖 view button → “Start reading mode”. Toolbars disappear; choose Paper, Sepia, Soft green or Night. Esc or ✕ leaves it.', 'Search: after typing a word press ☰ to see every result with a little text around it; tap one to jump there.', 'Bookmarks: ☆ marks a page, ✎ in the Bookmarks tab gives it a name, “Save these bookmarks inside the PDF” writes a real table of contents.', 'Organize pages: drag pages (computer) or use the buttons; ＋ adds a blank page, Reverse / Rotate all / Delete pages 2,4-6 work on the whole list.', 'Merge: type pages like 1-3,5 beside a file to take only those; a bookmark for each file is added.']],
+    bn: ['রিডিং মোড, সার্চ তালিকা, বুকমার্ক, পেজ', ['Reading mode: 📖 view বোতাম → “Start reading mode”। টুলবার সরে যায়; Paper, Sepia, Soft green বা Night বেছে নাও। Esc বা ✕ চাপলে বের হবে।', 'Search: শব্দ লিখে ☰ চাপলে সব ফলাফল আশেপাশের লেখাসহ তালিকায় দেখায়; একটায় চাপলে সেখানে যাবে।', 'Bookmarks: ☆ পেজ চিহ্নিত করে, Bookmarks ট্যাবে ✎ দিয়ে নাম দাও, “Save these bookmarks inside the PDF” আসল সূচিপত্র লিখে দেয়।', 'Organize pages: পেজ টেনে সরাও (কম্পিউটারে) বা বোতাম ব্যবহার করো; ＋ ফাঁকা পেজ যোগ করে, Reverse / Rotate all / Delete (যেমন 2,4-6) পুরো তালিকায় কাজ করে।', 'Merge: ফাইলের পাশে 1-3,5 লিখলে শুধু সেই পেজ আসে; প্রতি ফাইলের জন্য বুকমার্ক যোগ হয়।']] },
   { ic: '🔧', en: ['Problems and answers', ['A tool is greyed out: open a PDF first.', 'OCR or a converter says it cannot download: the first use needs internet. Try Tools → OCR → “Check OCR download files”.', 'The saved PDF shows a date and web address at the top and bottom: turn OFF “Headers and footers” in the print window.', 'Fonts in a Word file look different: the PDF uses the fonts of your own device.', 'Something looks old after an update: press 🔄 Check for update, or close every tab of the app and open it again.', 'Keyboard: Ctrl+O open · Ctrl+F search · Ctrl+P print · Ctrl +/−/0 zoom · arrows or N / P pages · Home / End · R rotate · D dark · F fullscreen · B bookmark · S side panel · Esc close.']],
     bn: ['সমস্যা ও সমাধান', ['টুল ধূসর: আগে একটা PDF খোলো।', 'OCR বা রূপান্তরে নামাতে পারছে না বলছে: প্রথমবার ইন্টারনেট লাগে। Tools → OCR → “Check OCR download files” চেপে দেখো।', 'সেভ করা PDF-এর উপরে-নিচে তারিখ ও ওয়েব ঠিকানা এসেছে: print উইন্ডোতে “Headers and footers” বন্ধ করো।', 'Word ফাইলের ফন্ট অন্যরকম দেখাচ্ছে: PDF-এ তোমার ডিভাইসে থাকা ফন্ট ব্যবহার হয়।', 'আপডেটের পরও পুরোনো লাগছে: 🔄 Check for update চাপো, বা অ্যাপের সব ট্যাব বন্ধ করে আবার খোলো।', 'কীবোর্ড: Ctrl+O খোলা · Ctrl+F খোঁজা · Ctrl+P প্রিন্ট · Ctrl +/−/0 zoom · তীর বা N / P পেজ · Home / End · R ঘোরানো · D dark · F fullscreen · B bookmark · S পাশের প্যানেল · Esc বন্ধ।']] }
 ];
@@ -8050,14 +8139,31 @@ function showMatch(i, jump = true) {
   else if (jump) { S.pendingScroll = S.matchIdx; goToPage(m.page); }
   updateCount();
 }
+const srPanel = h('div', { id: 'searchResults' }); srPanel.hidden = true; document.body.append(srPanel);
+function renderResults() {
+  if (srPanel.hidden) return;
+  const bar = $('searchbar').getBoundingClientRect(); srPanel.style.top = Math.max(0, bar.bottom + 4) + 'px';
+  srPanel.replaceChildren();
+  if (!S.matches.length) { srPanel.append(h('div', { className: 'muted', style: 'padding:10px', textContent: S.searching ? 'Searching…' : 'No results yet. Type a word in the search box.' })); return; }
+  const shown = S.matches.slice(0, 200);
+  shown.forEach(m => {
+    const strs = S.pageStr[m.page] || [], it = strs[m.item] || '', a = it.slice(0, m.start), mid = it.slice(m.start, m.start + m.len), b = it.slice(m.start + m.len);
+    const before = (strs[m.item - 1] || '').slice(-30) + ' ' + a.slice(-40), after = b.slice(0, 50) + ' ' + (strs[m.item + 1] || '').slice(0, 30);
+    const row = h('div', { className: 'sr' }, h('b', { textContent: 'p. ' + m.page }), h('span', {}, before.trimStart(), h('mark', { textContent: mid }), after.trimEnd()));
+    row.onclick = () => { showMatch(m.gi); if (isMobile()) { srPanel.hidden = true; } };
+    srPanel.append(row);
+  });
+  if (S.matches.length > shown.length) srPanel.append(h('div', { className: 'muted', style: 'padding:8px', textContent: 'Showing the first ' + shown.length + ' of ' + S.matches.length + ' results.' }));
+}
 function updateCount() {
+  renderResults();
   const total = S.matches.length;
   $('searchCount').textContent = !$('searchInput').value.trim() ? '' :
     total ? `${S.matchIdx + 1} / ${total}${S.searching ? '+' : ''}` : (S.searching ? 'Searching…' : 'No results');
 }
 function toggleSearch(force) {
   const show = force === undefined ? $('searchbar').hidden : force;
-  $('searchbar').hidden = !show;
+  $('searchbar').hidden = !show; if (!show) { srPanel.hidden = true; $('searchList').classList.remove('active'); }
   $('btnSearch').classList.toggle('active', show);
   if (show) { $('searchInput').focus(); $('searchInput').select(); }
   else { searchToken++; clearHighlights(); S.matches = []; S.byPage = {}; S.matchIdx = -1; updateCount(); }
@@ -8070,6 +8176,7 @@ $('searchInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); showMatch(S.matchIdx + (e.shiftKey ? -1 : 1)); }
   if (e.key === 'Escape') toggleSearch(false);
 });
+$('searchList').onclick = () => { srPanel.hidden = !srPanel.hidden; $('searchList').classList.toggle('active', !srPanel.hidden); renderResults(); };
 $('searchNext').onclick = () => showMatch(S.matchIdx + 1);
 $('searchPrev').onclick = () => showMatch(S.matchIdx - 1);
 $('searchClose').onclick = () => toggleSearch(false);
