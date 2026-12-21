@@ -222,3 +222,7 @@ v55: Dhap 2: notun Form builder (fillable field banano, ager field rename/delete
 v56: Dhap 3: Organize (drag, blank page, reverse, delete range), Merge (page range + bookmark per file), Search result list, named bookmarks + save into PDF, Reading mode.
 
 v57: Dhap 4: Images->PDF (turn picture, file-size choice, one-click OCR), OCR (prepare image, text layout, Bengali tidy, low-confidence pages, review/copy text).
+
+v59: Dhap 5+6: PDF->PowerPoint, PowerPoint->PDF (basic), PDF/A check + clean-up, PDF->Images (WebP, long image, grey, dpi 72-450).
+
+v60: Dhap 7: phone-size fixes (long dropdowns no longer overflow), PowerPoint->PDF table edges.
