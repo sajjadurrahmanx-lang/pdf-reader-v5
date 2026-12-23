@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-VOnwDEDF2WumSJi8rxGRzL3I93FFJ7qVhw0rNoI+oNI=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-6JZTG0j/wPxiKnzwo2SpBlkhiTSzc4VvgT524VU4TR4=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1696,7 +1696,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v64 · 23 Dec 2026';
+const APP_VERSION = 'v66 · 23 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -2036,11 +2036,17 @@ function toolPdf2Word() {
       showLoading(true, 'Reading page ' + n + ' / ' + S.numPages + '…');
       const pg = await S.pdf.getPage(n), vp = pg.getViewport({ scale: 1 });
       let blocks, scanned = false, rules = [];
-      if (mode.value === 'smart') { const its = await pageTextItems(n, true); scanned = !!its.ocr; blocks = itemsToBlocks(its, scanned); if (!scanned && layoutSel.value !== 'flow') rules = await pageRuleLines(n); }
+      let gts = [];
+      if (mode.value === 'smart') {
+        const its = await pageTextItems(n, true); scanned = !!its.ocr; let rest = its;
+        if (!scanned && layoutSel.value !== 'flow') { rules = await pageRuleLines(n); try { const g = ruledTables(its, rules); gts = g.tables; rest = g.rest; } catch (e) { console.warn('grid', e); gts = []; rest = its; } }
+        blocks = itemsToBlocks(rest, scanned);
+        if (gts.length) { rules = rules.filter(r => !gts.some(t => r.x1 >= t.x0 - 2 && r.x0 <= t.x1 + 2 && r.y1 >= t.y0 - 2 && r.y0 <= t.y1 + 2)); blocks = blocks.concat(gts); blocks.sort((a, b) => (a.type === 'gtable' ? a.y0 : (a.y0 != null ? a.y0 : 0)) - (b.type === 'gtable' ? b.y0 : (b.y0 != null ? b.y0 : 0))); }
+      }
       let pics = []; if (!scanned && layoutSel.value !== 'flow' && mode.value === 'smart') pics = await pageImages(n, vp.width, vp.height);
       else blocks = (await pageParagraphs(await pgOf(n))).flatMap(t => t.split('\n').map(x => ({ type: 'p', text: x, fs: 11 })));
       if (!blocks.length) { empty++; pages.push({ w: vp.width, h: vp.height, blocks: [] }); continue; }
-      const t = blocks.filter(b => b.type === 'table').length; tables += t;
+      const t = blocks.filter(b => b.type === 'table' || b.type === 'gtable').length; tables += t;
       let pw = vp.width, ph = vp.height;
       if (scanned && layoutSel.value !== 'flow') { /* picture pages: keep the real page size and the place of every word (exact positions) */ }
       else if (scanned) {                              // text read from a picture: normal 11 pt text on an A4 page, scaled to fit
@@ -2094,6 +2100,30 @@ function toolPdf2Word() {
               const lh = Math.round(l.fs * (hasBn(c.str) ? 1.5 : 1.2) * 20), x = Math.max(0, Math.round(c.x * 20)), y = Math.max(0, Math.round((l.y - 0.78 * lh / 20) * 20));
               kids.push(frameP(x, y, Math.max(500, Math.round(Math.min(c.w * 1.45 + 20, pgx.w - c.x - 1) * 20)), lh, 'exact', c.runs.map(r => new TextRun({ text: r.text, size: hs(r.fs || l.fs), ...fontProps(r.font, false) })), lh));
             }));
+          } else if (b.type === 'gtable') {                                              // a table with drawn grid lines: one real Word table, same columns, rows and merged cells as the PDF
+            const VM = D.VerticalMergeType || { RESTART: 'restart', CONTINUE: 'continue' }, AL = D.AlignmentType || { LEFT: 'left', CENTER: 'center', RIGHT: 'right' }, VA = D.VerticalAlign || { CENTER: 'center', TOP: 'top' };
+            const C = b.xs.length - 1, R = b.ys.length - 1, widths = []; let acc = 0;
+            for (let c = 0; c < C; c++) { const e = Math.round((b.xs[c + 1] - b.xs[0]) * 20); widths.push(Math.max(20, e - acc)); acc += widths[c]; }
+            const gaps = b.cells.filter(ce => ce.align === 'l' && ce.lines && ce.lines.length).map(ce => Math.min(...ce.lines.map(l => l.x)) - b.xs[ce.c]).sort((p2, q2) => p2 - q2), padL = Math.max(10, Math.min(60, Math.round((gaps[gaps.length >> 1] || 1) * 20)));   // the cell padding of the PDF
+            const bd = { style: BorderStyle.SINGLE, size: 4, color: '404040' }, bds = { top: bd, bottom: bd, left: bd, right: bd };
+            const byRow = Array.from({ length: R }, () => []); b.cells.forEach(ce => byRow[ce.r].push(ce)); byRow.forEach(a => a.sort((p, q) => p.c - q.c));
+            const cont = new Map();                                                      // cells hidden below a merged cell, per row
+            b.cells.forEach(ce => { for (let k = 1; k < ce.rs; k++) { const a = cont.get(ce.r + k) || []; a.push(ce); cont.set(ce.r + k, a); } });
+            const rowsG = [];
+            for (let r = 0; r < R; r++) {
+              const all = byRow[r].concat(cont.get(r) || []).sort((p, q) => p.c - q.c), rh = Math.max(40, Math.round((b.ys[r + 1] - b.ys[r]) * 20));
+              rowsG.push(new TableRow({ height: { value: rh, rule: HR.EXACT }, cantSplit: true, children: all.map(ce => {
+                const w = widths.slice(ce.c, ce.c + ce.cs).reduce((a2, c2) => a2 + c2, 0), isCont = ce.r !== r, fs = ce.fs || b.fs, lh = Math.max(40, Math.round(fs * (hasBn(ce.text) ? 1.5 : 1.2) * 20));
+                const cw = b.xs[ce.c + ce.cs] - b.xs[ce.c], grp = [];                         // lines of one wrapped sentence become one paragraph; lines with another font, size or a short line stay separate
+                if (!isCont) (ce.lines || []).forEach(l => { const g = grp[grp.length - 1], sameF = g && JSON.stringify(g.font) === JSON.stringify(l.font) && Math.abs(g.fs - l.fs) < 0.3; if (g && sameF && b.xs[ce.c + ce.cs] - g.x1 < 0.25 * cw) { g.text += ' ' + l.text; g.x1 = l.x1; } else grp.push({ text: l.text, font: l.font, fs: l.fs, x1: l.x1 }); });
+                const al = ce.align === 'ctr' ? AL.CENTER : ce.align === 'r' ? AL.RIGHT : AL.LEFT, pars = grp.length ? grp.map(g => new Paragraph({ alignment: al, spacing: { before: 0, after: 0, line: Math.max(40, Math.round(g.fs * (hasBn(g.text) ? 1.5 : 1.2) * 20)), lineRule: 'exact' }, children: [new TextRun({ text: g.text, size: hs(g.fs), ...fontProps(g.font || ce.font || b.font || null, false) })] })) : [new Paragraph({ spacing: { before: 0, after: 0, line: lh, lineRule: 'exact' }, children: [] })];
+                return new TableCell({ width: { size: w, type: WidthType.DXA }, columnSpan: ce.cs > 1 ? ce.cs : undefined, verticalMerge: ce.rs > 1 ? (isCont ? VM.CONTINUE : VM.RESTART) : undefined, verticalAlign: (ce.lines && ce.lines.length > 1 && (ce.lines.length > 2 || ce.lines[0].fs !== ce.lines[1].fs)) ? VA.TOP : VA.CENTER, borders: bds, margins: { top: 0, bottom: 0, left: padL, right: 10 }, children: pars });
+              }) }));
+            }
+            const tw = widths.reduce((a2, c2) => a2 + c2, 0);
+            kids.push(new Table({ rows: rowsG, columnWidths: widths, layout: TL.FIXED, width: { size: tw, type: WidthType.DXA },
+              float: { horizontalAnchor: TA.PAGE, verticalAnchor: TA.PAGE, absoluteHorizontalPosition: Math.max(0, Math.round(b.x0 * 20) - padL), absoluteVerticalPosition: Math.max(0, Math.round(b.y0 * 20)), overlap: OV.OVERLAP } }));
+            kids.push(spacer());
           } else if (b.type === 'table') {                                                // a real Word table, floating at its place
             const lh = Math.round(lhOf(b) * 20), n = b.colX.length, ext = Math.max(40, b.right - b.left), left = Math.max(0, b.left), room = Math.max(60, pgx.w - left - 1);
             const tw = Math.round(Math.min(room * 20, ext * 20 * 1.1 + n * 400));
@@ -5861,7 +5891,7 @@ async function pageRuleLines(n) {                     // straight lines and thin
     let m = vp.transform.slice(), lw = 1, stack = [], path = [], cur = null;
     const pt = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
     const add = (x0, y0, x1, y1, w) => {
-      if (out.length >= 900) return;
+      if (out.length >= 20000) return;
       if (Math.abs(y1 - y0) < 0.6) { y1 = y0 = (y0 + y1) / 2; } else if (Math.abs(x1 - x0) < 0.6) { x1 = x0 = (x0 + x1) / 2; } else return;
       if (x0 > x1) [x0, x1] = [x1, x0]; if (y0 > y1) [y0, y1] = [y1, y0];
       if (Math.max(x1 - x0, y1 - y0) < 3) return;
@@ -5921,7 +5951,14 @@ async function pageRuleLines(n) {                     // straight lines and thin
       else if (f === O.endPath) { path = []; cur = null; }
     }
   } catch (e) { console.warn('rules', e); }
-  return out;
+  const mg = [], grp = new Map();                          // pieces of one long line (one per table cell) become one line
+  for (const r of out) { const hz = r.y0 === r.y1, k = (hz ? 'h' : 'v') + Math.round((hz ? r.y0 : r.x0) * 4) + '|' + r.w.toFixed(1); (grp.get(k) || grp.set(k, []).get(k)).push(r); }
+  for (const arr of grp.values()) {
+    const hz = arr[0].y0 === arr[0].y1; arr.sort((a, b) => hz ? a.x0 - b.x0 : a.y0 - b.y0); let c = { ...arr[0] };
+    for (let i = 1; i < arr.length; i++) { const q = arr[i]; if ((hz ? q.x0 : q.y0) <= (hz ? c.x1 : c.y1) + 0.8) { if (hz) c.x1 = Math.max(c.x1, q.x1); else c.y1 = Math.max(c.y1, q.y1); } else { mg.push(c); c = { ...q }; } }
+    mg.push(c);
+  }
+  return mg.slice(0, 4000);
 }
 async function pageTextItems(n, withFonts) {          // [{x, y (baseline, from top), w, fs, str, font}]
   const page = await S.pdf.getPage(n), vp = page.getViewport({ scale: 1 }), tc = await page.getTextContent(), out = [];
@@ -6040,6 +6077,59 @@ function isRealTable(part, med, scanned) {            // a table has several row
   const xs = used.filter(u => u.key === 'x').map(u => u.v).concat(used.filter(u => u.key === 'r').map(u => u.v)).sort((a, b) => a - b);
   for (let k = 0; k < xs.length; k++) if (k === 0 || xs[k] - xs[k - 1] > 2 * tol) cols++;                                                       // distinct columns
   return cols >= 2;
+}
+function ruledTables(items, rules) {                  // tables drawn with real grid lines: one Word table per grid (merged cells included), text put into the cell it sits in
+  const TOL = 1.6, H = rules.filter(r => r.y0 === r.y1 && r.x1 - r.x0 >= 4), V = rules.filter(r => r.x0 === r.x1 && r.y1 - r.y0 >= 4);
+  if (H.length < 4 || V.length < 4) return { tables: [], rest: items };
+  const L = H.concat(V), par = L.map((_, i) => i), find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (a.x0 <= b.x1 + TOL && b.x0 <= a.x1 + TOL && a.y0 <= b.y1 + TOL && b.y0 <= a.y1 + TOL) par[find(i)] = find(j); }
+  const comps = new Map(); L.forEach((l, i) => { const k = find(i); (comps.get(k) || comps.set(k, []).get(k)).push(l); });
+  const cluster = vals => { vals.sort((a, b) => a - b); const o = []; for (const v of vals) { const c = o[o.length - 1]; if (c && v - c.max <= TOL) { c.max = v; c.s += v; c.n++; } else o.push({ max: v, s: v, n: 1 }); } return o.map(c => c.s / c.n); };
+  const tables = [], used = new Set();
+  let compList = [...comps.values()].map(lines => { const v = lines.filter(l => l.x0 === l.x1); return { lines, y0: Math.min(...lines.map(l => l.y0)), y1: Math.max(...lines.map(l => l.y1)), xs: v.length ? cluster(v.map(l => l.x0)) : [] }; }).sort((p, q) => p.y0 - q.y0);
+  const merged = [];                                  // a browser that prints a long table in pieces leaves a thin gap row without lines: join the pieces that have the same columns
+  for (const cp of compList) {
+    const last = merged[merged.length - 1];
+    if (last && last.xs.length > 2 && last.xs.length === cp.xs.length && last.xs.every((x, i) => Math.abs(x - cp.xs[i]) <= TOL) && cp.y0 - last.y1 <= 8 && cp.y0 - last.y1 >= -1) {
+      const add = last.xs.map(x => ({ x0: x, x1: x, y0: last.y1, y1: cp.y0, w: 0.75 }));
+      last.lines = last.lines.concat(cp.lines, add); last.y1 = Math.max(last.y1, cp.y1);
+    } else merged.push(cp);
+  }
+  for (const { lines } of merged) {
+    const hs = lines.filter(l => l.y0 === l.y1), vs = lines.filter(l => l.x0 === l.x1);
+    if (hs.length < 4 || vs.length < 4) continue;
+    const xs = cluster(vs.map(l => l.x0)), ys = cluster(hs.map(l => l.y0)), C = xs.length - 1, R = ys.length - 1;
+    if (C < 2 || R < 2 || C * R < 12) continue;
+    const cover = (segs, a, b) => { const iv = segs.filter(s => s[1] >= a - TOL && s[0] <= b + TOL).sort((p, q) => p[0] - q[0]); let at = a; for (const s of iv) { if (s[0] > at + TOL + 0.8) return false; at = Math.max(at, s[1]); if (at >= b - TOL) return true; } return at >= b - TOL; };
+    const vSeg = xs.map(x => vs.filter(l => Math.abs(l.x0 - x) <= TOL).map(l => [l.y0, l.y1])), hSeg = ys.map(y => hs.filter(l => Math.abs(l.y0 - y) <= TOL).map(l => [l.x0, l.x1]));
+    const hasV = (i, ya, yb) => cover(vSeg[i], ya, yb), hasH = (i, xa, xb) => cover(hSeg[i], xa, xb);
+    let tot = 0, ok = 0; for (let r = 0; r < R; r++) for (let c = 0; c <= C; c++) { tot++; if (hasV(c, ys[r], ys[r + 1])) ok++; } for (let r = 0; r <= R; r++) for (let c = 0; c < C; c++) { tot++; if (hasH(r, xs[c], xs[c + 1])) ok++; }
+    if (ok / tot < 0.7) continue;
+    const done = Array.from({ length: R }, () => new Array(C).fill(false)), cells = [];
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      if (done[r][c]) continue;
+      let cs = 1; while (c + cs < C && !done[r][c + cs] && !hasV(c + cs, ys[r], ys[r + 1])) cs++;
+      let rs = 1; outer: while (r + rs < R) { for (let k = c; k < c + cs; k++) if (hasH(r + rs, xs[k], xs[k + 1]) || done[r + rs][k]) break outer; rs++; }
+      for (let a = r; a < r + rs; a++) for (let b = c; b < c + cs; b++) done[a][b] = true;
+      cells.push({ r, c, cs, rs, its: [] });
+    }
+    const grid = Array.from({ length: R }, () => new Array(C)); cells.forEach(ce => { for (let a = ce.r; a < ce.r + ce.rs; a++) for (let b = ce.c; b < ce.c + ce.cs; b++) grid[a][b] = ce; });
+    const find1 = (arr, v) => { let lo = 0, hi = arr.length - 2; if (v < arr[0] - 0.5 || v > arr[arr.length - 1] + 0.5) return -1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (arr[m] <= v) lo = m; else hi = m - 1; } return lo; };
+    items.forEach((it, idx) => { const c = find1(xs, it.x + it.w / 2), r = find1(ys, it.y - 0.3 * it.fs); if (c >= 0 && r >= 0 && grid[r][c]) { grid[r][c].its.push(it); used.add(idx); } });
+    cells.forEach(ce => {
+      const its = ce.its.sort((a, b) => a.y - b.y || a.x - b.x), ln = [];
+      for (const it of its) { const l = ln[ln.length - 1]; if (l && Math.abs(it.y - l.y) <= 0.55 * Math.min(it.fs, l.fs)) { l.its.push(it); l.fs = Math.max(l.fs, it.fs); } else ln.push({ y: it.y, fs: it.fs, its: [it] }); }
+      ce.lines = ln.map(l => { l.its.sort((a, b) => a.x - b.x); let s = '', pv = null; for (const it of l.its) { s += (pv && it.x - (pv.x + pv.w) > 0.15 * l.fs ? ' ' : '') + it.str; pv = it; } return { text: s, x: l.its[0].x, x1: Math.max(...l.its.map(i => i.x + i.w)), y: l.y, fs: l.fs, font: domFont(l.its) }; });
+      ce.text = ce.lines.map(l => l.text).join(' ').replace(/\s+/g, ' ').trim();
+      ce.fs = its.length ? its.map(i => i.fs).sort((a, b) => a - b)[its.length >> 1] : 0; ce.font = domFont(its);
+      const x0 = xs[ce.c], x1 = xs[ce.c + ce.cs], w = x1 - x0;
+      if (ce.lines.length) { const lg = Math.min(...ce.lines.map(l => l.x)) - x0, rg = x1 - Math.max(...ce.lines.map(l => l.x1)); ce.align = (lg > 0.12 * w && Math.abs(lg - rg) < 0.2 * w) ? 'ctr' : (rg < 0.25 * lg && lg > 0.2 * w ? 'r' : 'l'); } else ce.align = 'l';
+      delete ce.its;
+    });
+    const fss = cells.map(c => c.fs).filter(Boolean).sort((a, b) => a - b);
+    tables.push({ type: 'gtable', xs, ys, cells, x0: xs[0], x1: xs[C], y0: ys[0], y1: ys[R], fs: fss[fss.length >> 1] || 10, font: domFont(cells.map(c => ({ font: c.font, str: c.text })).filter(c => c.font)) });
+  }
+  return { tables, rest: items.filter((_, i) => !used.has(i)) };
 }
 function itemsToBlocks(items, scanned) {
   if (!items.length) return [];
@@ -6437,6 +6527,19 @@ function pptFontName(raw, bn) {                       // PDF font name -> a font
   n = n.replace(/[-,_ ]?(bold|italic|oblique|regular|light|medium|semibold|black|heavy|roman|mt|psmt|ps)\b.*$/i, '').replace(/[^A-Za-z0-9 ]/g, '').trim();
   return n.length >= 3 && /[a-z]/i.test(n) && !/^g_d\d/i.test(n) ? n : 'Arial';
 }
+let PPT_TRAITS = {};
+async function pptFontTraits() {                      // bold and italic of every font, read from the font descriptors (weight 600+, italic angle, flags): many PDFs give fonts a name like "7" that says nothing
+  PPT_TRAITS = {};
+  try {
+    await loadLib('pdflib'); const { doc } = await prepareDoc(), { PDFName, PDFDict, PDFNumber } = PDFLib, nm = x => PDFName.of(x);
+    for (const [, obj] of doc.context.enumerateIndirectObjects()) {
+      if (!(obj instanceof PDFDict) || String(obj.get(nm('Type')) || '') !== '/FontDescriptor') continue;
+      const fn = String(obj.get(nm('FontName')) || '').replace(/^\/|^[A-Z]{6}\+/g, '').replace(/^[A-Z]{6}\+/, ''), num = k => { const v = obj.get(nm(k)); return v instanceof PDFNumber ? v.asNumber() : 0; };
+      const w = num('FontWeight'), ang = num('ItalicAngle'), fl = num('Flags');
+      PPT_TRAITS[fn] = { bold: w >= 600 || !!(fl & 262144), italic: ang !== 0 || !!(fl & 64) };
+    }
+  } catch (e) { console.warn('font traits', e); }
+}
 function pdfLines(tc, vp, page) {                     // text items -> lines [{ x, y, x1, w, fs, text, bold, italic, font, bn }], PDF points, origin top-left. Items keep the PDF's own reading order.
   const lines = [];
   tc.items.forEach(it => {
@@ -6445,32 +6548,58 @@ function pdfLines(tc, vp, page) {                     // text items -> lines [{ 
     if (!str.trim()) return;
     const t = pdfjsLib.Util.transform(vp.transform, it.transform), fs = Math.hypot(t[2], t[3]) || 10;
     if (Math.abs(t[1]) > fs * 0.2 || t[0] < 0) return;          // turned or mirrored text stays in the picture
-    let raw = ''; try { if (page && page.commonObjs && page.commonObjs.has(it.fontName)) raw = String(page.commonObjs.get(it.fontName).name || ''); } catch (e) {}
-    const st = (tc.styles && tc.styles[it.fontName]) || {}, fn = raw + ' ' + (st.fontFamily || '') + ' ' + (it.fontName || '');
+    let raw = '', fb = false, fi = false; try { if (page && page.commonObjs && page.commonObjs.has(it.fontName)) { const fo = page.commonObjs.get(it.fontName); raw = String(fo.name || ''); fb = !!(fo.bold || fo.black); fi = !!fo.italic; } } catch (e) {}
+    const st = (tc.styles && tc.styles[it.fontName]) || {}, fn = raw + ' ' + (st.fontFamily || '') + ' ' + (it.fontName || ''), tr = PPT_TRAITS[raw.replace(/^[A-Z]{6}\+/, '')];
+    if (tr) { fb = fb || tr.bold; fi = fi || tr.italic; }
     const x = t[4], y = t[5], w = (it.width || 0) * vp.scale;
     let L = null;
     for (let k = lines.length - 1; k >= Math.max(0, lines.length - 8); k--) { const c = lines[k]; if (Math.abs(c.y - y) <= Math.max(2, fs * 0.35) && x >= c.x - fs && x - c.x1 < fs * 2) { L = c; break; } }
     if (L) { const gap = x - L.x1; L.text += (gap > fs * 0.15 && !/\s$/.test(L.text) ? ' ' : '') + str; L.x = Math.min(L.x, x); L.x1 = Math.max(L.x1, x + w); L.fs = Math.max(L.fs, fs); }
-    else lines.push({ x, y, x1: x + w, fs, text: str, bold: /bold|black|heavy|semibold/i.test(fn), italic: /italic|oblique/i.test(fn), raw: raw || st.fontFamily || '' });
+    else lines.push({ x, y, x1: x + w, fs, text: str, bold: fb || /bold|black|heavy|semibold/i.test(fn), italic: fi || /italic|oblique/i.test(fn), raw: raw || st.fontFamily || '' });
   });
   lines.sort((a, b) => Math.abs(a.y - b.y) > 2 ? a.y - b.y : a.x - b.x);
-  return lines.map(l => { const bn = /[\u0980-\u09FF]/.test(l.text); return { x: l.x, y: l.y, w: Math.max(l.x1 - l.x, l.fs), fs: l.fs, text: bn ? fixBnOrder(l.text.normalize('NFC')) : l.text, bold: l.bold, italic: l.italic, bn, font: pptFontName(l.raw, bn), col: '000000' }; });
+  let mc = null; try { mc = document.createElement('canvas').getContext('2d'); } catch (e) {}
+  return lines.map(l => {
+    const bn = /[\u0980-\u09FF]/.test(l.text), font = pptFontName(l.raw, bn), w = Math.max(l.x1 - l.x, l.fs); let sz = l.fs, spc = 0;
+    if (!bn && mc && l.text.length > 2) {                  // the font in PowerPoint may be wider or narrower than the PDF's: change size a little and the letter spacing so the line keeps its width
+      try { mc.font = (l.italic ? 'italic ' : '') + (l.bold ? 'bold ' : '') + '100px "' + font + '", Arial, sans-serif'; const m = mc.measureText(l.text).width / 100 * l.fs;
+        if (m > 0 && Math.abs(w / m - 1) > 0.03) { const k2 = Math.min(1.1, Math.max(0.85, w / m)); sz = l.fs * k2; spc = Math.max(-300, Math.min(300, Math.round((w - m * k2) / l.text.length * 100))); } } catch (e) {}
+    }
+    return { x: l.x, y: l.y, w, fs: l.fs, sz, spc, text: bn ? fixBnOrder(l.text.normalize('NFC')) : l.text, bold: l.bold, italic: l.italic, bn, font, col: '000000' };
+  });
 }
-function pptCleanPage(cv, lines, k) {                 // erases the text from the page picture (fills each line with the colours around it) and reads each line's colour
-  const W = cv.width, H = cv.height, cx2 = cv.getContext('2d', { willReadFrequently: true }), im = cx2.getImageData(0, 0, W, H), d = im.data, src = new Uint8ClampedArray(d);
-  const at = (x, y) => { x = Math.min(W - 1, Math.max(0, x | 0)); y = Math.min(H - 1, Math.max(0, y | 0)); const i = (y * W + x) * 4; return [src[i], src[i + 1], src[i + 2]]; };
-  const avg = (a, b, c) => [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3];
+function pptCleanPage(cv, lines, k) {                 // erases the text from the page picture and reads each line's colour: the letters are found by their colour and filled in from the picture around them
+  const W = cv.width, H = cv.height, cx2 = cv.getContext('2d', { willReadFrequently: true }), im = cx2.getImageData(0, 0, W, H), d = im.data, src = new Uint8ClampedArray(d), mask = new Uint8Array(W * H);
+  const med = a => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
   lines.forEach(l => {
     const px = l.fs * 0.12 * k, x0 = Math.max(0, Math.floor(l.x * k - px)), x1 = Math.min(W, Math.ceil((l.x + l.w) * k + px));
     const y0 = Math.max(0, Math.floor((l.y - l.fs * (l.bn ? 1.05 : 0.88)) * k)), y1 = Math.min(H, Math.ceil((l.y + l.fs * (l.bn ? 0.4 : 0.26)) * k));
     if (x1 - x0 < 2 || y1 - y0 < 2) return;
-    const rows = []; for (let y = y0; y < y1; y++) rows.push([avg(at(x0 - 2, y), at(x0 - 3, y), at(x0 - 4, y)), avg(at(x1 + 1, y), at(x1 + 2, y), at(x1 + 3, y))]);
-    const mid = rows[rows.length >> 1], bg = [(mid[0][0] + mid[1][0]) / 2, (mid[0][1] + mid[1][1]) / 2, (mid[0][2] + mid[1][2]) / 2];
-    let mx = 0; const dist = [];                      // pixels that differ most from the background are the letters
+    const ring = [[], [], []], pushPx = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; ring[0].push(src[i]); ring[1].push(src[i + 1]); ring[2].push(src[i + 2]); };
+    for (let x = x0 - 3; x < x1 + 3; x += 2) { pushPx(x, y0 - 3); pushPx(x, y0 - 2); pushPx(x, y1 + 1); pushPx(x, y1 + 2); }
+    for (let y = y0; y < y1; y += 2) { pushPx(x0 - 3, y); pushPx(x0 - 2, y); pushPx(x1 + 1, y); pushPx(x1 + 2, y); }
+    const bg = ring[0].length ? ring.map(med) : [255, 255, 255];
+    let mx = 0; const dist = [];                      // pixels that differ most from the surroundings are the letters
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4, dd = Math.abs(src[i] - bg[0]) + Math.abs(src[i + 1] - bg[1]) + Math.abs(src[i + 2] - bg[2]); if (dd > mx) mx = dd; dist.push(dd); }
-    if (mx >= 70) { let n = 0, r = 0, g = 0, b = 0, j = 0; const lim = mx * 0.85; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++, j++) if (dist[j] >= lim) { const i = (y * W + x) * 4; r += src[i]; g += src[i + 1]; b += src[i + 2]; n++; } if (n) l.col = [r, g, b].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('').toUpperCase(); }
-    for (let y = y0; y < y1; y++) { const [A, B] = rows[y - y0]; for (let x = x0; x < x1; x++) { const f = (x - x0) / Math.max(1, x1 - x0 - 1), i = (y * W + x) * 4; d[i] = A[0] + (B[0] - A[0]) * f; d[i + 1] = A[1] + (B[1] - A[1]) * f; d[i + 2] = A[2] + (B[2] - A[2]) * f; d[i + 3] = 255; } }
+    let tc = null;
+    if (mx >= 70) { let n = 0, r = 0, g = 0, b = 0, j = 0; const lim = mx * 0.85; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++, j++) if (dist[j] >= lim) { const i = (y * W + x) * 4; r += src[i]; g += src[i + 1]; b += src[i + 2]; n++; } if (n) { tc = [r / n, g / n, b / n]; l.col = tc.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); } }
+    const v = tc ? [tc[0] - bg[0], tc[1] - bg[1], tc[2] - bg[2]] : null, vv = v ? v[0] * v[0] + v[1] * v[1] + v[2] * v[2] : 0;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const i = (y * W + x) * 4; let hit = !v;           // a line with almost no contrast: the whole line area is refilled
+      if (v && vv > 0) { const u0 = src[i] - bg[0], u1 = src[i + 1] - bg[1], u2 = src[i + 2] - bg[2], t = (u0 * v[0] + u1 * v[1] + u2 * v[2]) / vv, e0 = u0 - t * v[0], e1 = u1 - t * v[1], e2 = u2 - t * v[2]; hit = t > 0.18 && t < 1.35 && Math.hypot(e0, e1, e2) < 55 + 40 * Math.abs(t - 0.6); }
+      if (hit) mask[y * W + x] = 1;
+    }
   });
+  const rad = Math.max(1, Math.round(Math.min(...lines.map(l => l.fs), 40) * 0.05 * k)), m2 = new Uint8Array(mask);   // letters are grown a little so their soft edges go too
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (mask[y * W + x]) for (let dy = -rad; dy <= rad; dy++) { const yy = y + dy; if (yy < 0 || yy >= H) continue; for (let dx = -rad; dx <= rad; dx++) { const xx = x + dx; if (xx >= 0 && xx < W) m2[yy * W + xx] = 1; } }
+  const idx = []; for (let p = 0; p < m2.length; p++) if (m2[p]) idx.push(p);
+  const known = new Uint8Array(W * H); for (let p = 0; p < known.length; p++) known[p] = m2[p] ? 0 : 1;
+  for (const p of idx) { d[p * 4 + 3] = 255; }
+  for (let pass = 0; pass < 2; pass++) {                // first guess: carry the nearest known colour along each row, then smooth it
+    for (const p of idx) { const y = (p / W) | 0, x = p - y * W; let a = x - 1, b = x + 1; while (a >= 0 && !known[y * W + a]) a--; while (b < W && !known[y * W + b]) b++; const A = a >= 0 ? (y * W + a) * 4 : -1, B = b < W ? (y * W + b) * 4 : -1; for (let c = 0; c < 3; c++) d[p * 4 + c] = A < 0 ? (B < 0 ? 128 : d[B + c]) : B < 0 ? d[A + c] : d[A + c] + (d[B + c] - d[A + c]) * ((x - a) / (b - a)); }
+    if (pass === 0) for (const p of idx) known[p] = 0;
+  }
+  for (let it = 0; it < 40; it++) for (const p of idx) { const y = (p / W) | 0, x = p - y * W; for (let c = 0; c < 3; c++) { let s2 = 0, n = 0; if (x > 0) { s2 += d[(p - 1) * 4 + c]; n++; } if (x < W - 1) { s2 += d[(p + 1) * 4 + c]; n++; } if (y > 0) { s2 += d[(p - W) * 4 + c]; n++; } if (y < H - 1) { s2 += d[(p + W) * 4 + c]; n++; } d[p * 4 + c] = s2 / n; } }
   cx2.putImageData(im, 0, 0);
 }
 const pptSameCol = (a, b) => { let d = 0; for (let i = 0; i < 6; i += 2) d += Math.abs(parseInt(a.substr(i, 2), 16) - parseInt(b.substr(i, 2), 16)); return d < 60; };
@@ -6495,7 +6624,7 @@ function pptBox(id, p, g) {                           // g = { s, ox, oy } scale
   const left = Math.min(...L.map(l => l.x)), right = Math.max(...L.map(l => l.x + l.w)), cxm = (Math.min(...L.map(l => l.x + l.w / 2)) + Math.max(...L.map(l => l.x + l.w / 2))) / 2;
   const bw = (right - left) * 1.1 + 8, x = ctr ? cxm - bw / 2 : left, y = f.y - pitch * 0.8, hh = pitch * L.length;
   const E = v => Math.round(v * EMU * s);
-  const paras = L.map(l => '<a:p><a:pPr algn="' + (ctr ? 'ctr' : 'l') + '"><a:lnSpc><a:spcPts val="' + Math.round(pitch * s * 100) + '"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft></a:pPr><a:r><a:rPr lang="' + (l.bn ? 'bn-BD' : 'en-US') + '" sz="' + Math.max(100, Math.min(400000, Math.round(l.fs * s * 100))) + '" b="' + (l.bold ? 1 : 0) + '" i="' + (l.italic ? 1 : 0) + '" dirty="0"><a:solidFill><a:srgbClr val="' + l.col + '"/></a:solidFill><a:latin typeface="' + xmlEsc(l.font) + '"/><a:cs typeface="' + xmlEsc(l.bn ? l.font : 'Nirmala UI') + '"/></a:rPr><a:t>' + xmlEsc(l.text) + '</a:t></a:r></a:p>').join('');
+  const paras = L.map(l => '<a:p><a:pPr algn="' + (ctr ? 'ctr' : 'l') + '"><a:lnSpc><a:spcPts val="' + Math.round(pitch * s * 100) + '"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft></a:pPr><a:r><a:rPr lang="' + (l.bn ? 'bn-BD' : 'en-US') + '" sz="' + Math.max(100, Math.min(400000, Math.round((l.sz || l.fs) * s * 100))) + '"' + (l.spc ? ' spc="' + Math.round(l.spc * s) + '"' : '') + ' b="' + (l.bold ? 1 : 0) + '" i="' + (l.italic ? 1 : 0) + '" dirty="0"><a:solidFill><a:srgbClr val="' + l.col + '"/></a:solidFill><a:latin typeface="' + xmlEsc(l.font) + '"/><a:cs typeface="' + xmlEsc(l.bn ? l.font : 'Nirmala UI') + '"/></a:rPr><a:t>' + xmlEsc(l.text) + '</a:t></a:r></a:p>').join('');
   return '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Text ' + id + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="' + (g.ox + E(x)) + '" y="' + (g.oy + E(y)) + '"/><a:ext cx="' + E(bw) + '" cy="' + E(hh) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>' +
     '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></a:bodyPr><a:lstStyle/>' + paras + '</p:txBody></p:sp>';
 }
@@ -6504,7 +6633,7 @@ function pptTextBox(id, l, visible, g) {              // one hidden or visible t
   const s = g.s, E = v => Math.round(v * EMU * s), x = Math.max(0, l.x), y = Math.max(0, l.y - l.fs * 1.0), w = l.w * 1.08 + 6, hh = l.fs * 1.35;
   const fill = visible ? '<a:solidFill><a:srgbClr val="' + l.col + '"/></a:solidFill>' : '<a:solidFill><a:srgbClr val="FFFFFF"><a:alpha val="0"/></a:srgbClr></a:solidFill>';
   return '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Text ' + id + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="' + (g.ox + E(x)) + '" y="' + (g.oy + E(y)) + '"/><a:ext cx="' + E(w) + '" cy="' + E(hh) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>' +
-    '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr lang="' + (l.bn ? 'bn-BD' : 'en-US') + '" sz="' + Math.max(100, Math.min(400000, Math.round(l.fs * s * 100))) + '" b="' + (l.bold ? 1 : 0) + '" i="' + (l.italic ? 1 : 0) + '" dirty="0">' + fill + '<a:latin typeface="' + xmlEsc(l.font) + '"/><a:cs typeface="Nirmala UI"/></a:rPr><a:t>' + xmlEsc(l.text) + '</a:t></a:r></a:p></p:txBody></p:sp>';
+    '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr lang="' + (l.bn ? 'bn-BD' : 'en-US') + '" sz="' + Math.max(100, Math.min(400000, Math.round((l.sz || l.fs) * s * 100))) + '"' + (l.spc ? ' spc="' + Math.round(l.spc * s) + '"' : '') + ' b="' + (l.bold ? 1 : 0) + '" i="' + (l.italic ? 1 : 0) + '" dirty="0">' + fill + '<a:latin typeface="' + xmlEsc(l.font) + '"/><a:cs typeface="Nirmala UI"/></a:rPr><a:t>' + xmlEsc(l.text) + '</a:t></a:r></a:p></p:txBody></p:sp>';
 }
 function pptOcrLines(o, vp) {                         // a scanned page that was already read with OCR: its lines become text boxes
   const kx = vp.width / o.w, ky = vp.height / o.h, L = o.lines || (o.lines = ocrBuildLines(o)), out = [];
@@ -6514,7 +6643,7 @@ function pptOcrLines(o, vp) {                         // a scanned page that was
 const pptBnSuspect = t => /(^|\s)[\u0981-\u0983\u09BC\u09BE-\u09CD\u09D7]|\u09CD(\s|$)|[\u09BE-\u09CC\u09D7][\u09BE-\u09CC\u09D7]/.test(t);   // spelling that cannot be right: a vowel sign at the start of a word, a dangling hasanta, two vowel signs in a row
 async function pdfToPptx(mode, dpi, pages, setStatus, opts) {
   opts = opts || {};   // mode: 'edit' | 'pic' | 'pictext' | 'text'
-  await loadLib('jszip');
+  await loadLib('jszip'); if (mode === 'edit' || mode === 'text') await pptFontTraits();
   const zip = new JSZip(), n = pages.length;
   const p1 = await S.pdf.getPage(pages[0]), v1 = p1.getViewport({ scale: 1, rotation: (p1.rotate + S.rotation) % 360 });
   const SW = Math.min(pptEmu(v1.width), 51206400), SH = Math.min(pptEmu(v1.height), 51206400);

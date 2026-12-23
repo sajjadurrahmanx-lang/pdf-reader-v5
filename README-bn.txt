@@ -255,3 +255,16 @@ PowerPoint -> PDF te chobi harano fix:
 - Shape-er bhitore chobi-fill, SVG chobi, "AlternateContent" e thaka chobi ekhon ashe.
 - Gradient fill ekhon gradient-i thake (age ek rong hoto).
 - EMF/WMF chobi ekhono dekhano jay na (note dekhabe).
+
+--- v65 (23 Dec 2026) ---
+PDF -> Word: boro table (grid line ache emon) ager moto tukro tukro hoye venge jeto na, ekhon puro table ekta asol Word table hoy.
+- Table-er line-gulo (shob row) ekhon ashe (age 900-r beshi line hole nicher ongsho-er border harato).
+- Merge kora cell, column width, row height PDF-er moto.
+- Cell-er bhitore line-bhenge-jawa text, bold/italic mil thake.
+
+--- v66 (23 Dec 2026) ---
+PDF -> PowerPoint ("Best for editing"):
+- Chobir upor text thakle (jemon birthday card) text ekhon porishkar mucha hoy, age dag/dhushor patch thakto.
+- Bold/italic font-er asol weight theke dhora hoy (font-er naam "7" hole-o).
+- PowerPoint-e font alada hole line-er width mil rakhar jonno size/letter-spacing ektu thik hoy.
+- Text edit korar jonno PowerPoint-e "Best for editing" mode-i use koro (default).
