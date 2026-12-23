@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-aNYr/T50Gqew1YoVEQQ29Yp29d61Uxm5G7g+VUVY3xo=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-VOnwDEDF2WumSJi8rxGRzL3I93FFJ7qVhw0rNoI+oNI=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1696,7 +1696,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v62 · 21 Dec 2026';
+const APP_VERSION = 'v64 · 23 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -6427,34 +6427,97 @@ const PPT_NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" 
 const PPT_THEME = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office"><a:themeElements><a:clrScheme name="Office"><a:dk1><a:srgbClr val="000000"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="1F2937"/></a:dk2><a:lt2><a:srgbClr val="F3F4F6"/></a:lt2><a:accent1><a:srgbClr val="C4121F"/></a:accent1><a:accent2><a:srgbClr val="1D6FD8"/></a:accent2><a:accent3><a:srgbClr val="15803D"/></a:accent3><a:accent4><a:srgbClr val="C2410C"/></a:accent4><a:accent5><a:srgbClr val="7E22CE"/></a:accent5><a:accent6><a:srgbClr val="0E7490"/></a:accent6><a:hlink><a:srgbClr val="1D4ED8"/></a:hlink><a:folHlink><a:srgbClr val="7E22CE"/></a:folHlink></a:clrScheme><a:fontScheme name="Office"><a:majorFont><a:latin typeface="Arial"/><a:ea typeface=""/><a:cs typeface="Nirmala UI"/></a:majorFont><a:minorFont><a:latin typeface="Arial"/><a:ea typeface=""/><a:cs typeface="Nirmala UI"/></a:minorFont></a:fontScheme><a:fmtScheme name="Office"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="28575"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>';
 const PPT_GRP = '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
 const pptEmu = v => Math.round(v * EMU);
-function pdfLines(tc, vp) {                      // text items -> lines [{ x, y, w, fs, text, bold, bn }] in PDF points from the top-left
-  const items = [];
-  tc.items.forEach(it => {
-    if (typeof it.str !== 'string' || !it.str.trim()) return;
-    const t = pdfjsLib.Util.transform(vp.transform, it.transform), fs = Math.hypot(t[2], t[3]) || 10;
-    const fn = ((tc.styles && tc.styles[it.fontName] && tc.styles[it.fontName].fontFamily) || '') + ' ' + (it.fontName || '');
-    items.push({ x: t[4], y: t[5], w: (it.width || 0) * vp.scale, fs, str: it.str, bold: /bold|black|heavy/i.test(fn) });
-  });
-  items.sort((a, b) => Math.abs(a.y - b.y) > 2 ? a.y - b.y : a.x - b.x);
+const PPT_FONT_MAP = [[/nirmala/i, 'Nirmala UI'], [/kalpurush/i, 'Kalpurush'], [/solaiman/i, 'SolaimanLipi'], [/siyam/i, 'Siyam Rupali'], [/vrinda/i, 'Vrinda'], [/noto.?sans.?bengali/i, 'Noto Sans Bengali'],
+  [/calibri|carlito/i, 'Calibri'], [/verdana/i, 'Verdana'], [/tahoma/i, 'Tahoma'], [/segoe/i, 'Segoe UI'], [/courier|mono|consolas/i, 'Courier New'],
+  [/arial|helvet|liberationsans|dejavusans|opensans|roboto|inter|sans/i, 'Arial'], [/times|liberationserif|georgia|cambria|garamond|palatino|serif/i, 'Times New Roman']];
+function pptFontName(raw, bn) {                       // PDF font name -> a font name PowerPoint can find (it substitutes if the exact font is missing)
+  let n = String(raw || '').replace(/^[A-Z]{6}\+/, '');
+  for (const [re, f] of PPT_FONT_MAP.slice(0, bn ? 6 : PPT_FONT_MAP.length)) if (re.test(n)) return f;
+  if (bn) return 'Nirmala UI';
+  n = n.replace(/[-,_ ]?(bold|italic|oblique|regular|light|medium|semibold|black|heavy|roman|mt|psmt|ps)\b.*$/i, '').replace(/[^A-Za-z0-9 ]/g, '').trim();
+  return n.length >= 3 && /[a-z]/i.test(n) && !/^g_d\d/i.test(n) ? n : 'Arial';
+}
+function pdfLines(tc, vp, page) {                     // text items -> lines [{ x, y, x1, w, fs, text, bold, italic, font, bn }], PDF points, origin top-left. Items keep the PDF's own reading order.
   const lines = [];
-  items.forEach(it => {
-    const L = lines.find(l => Math.abs(l.y - it.y) <= Math.max(2, it.fs * 0.35) && it.x >= l.x1 - it.fs * 0.2 && it.x - l.x1 < it.fs * 4);
-    if (L) { const gap = it.x - L.x1; L.text += (gap > it.fs * 0.15 && !/\s$/.test(L.text) ? ' ' : '') + it.str; L.x1 = Math.max(L.x1, it.x + it.w); L.fs = Math.max(L.fs, it.fs); L.bold = L.bold && it.bold; }
-    else lines.push({ x: it.x, y: it.y, x1: it.x + it.w, fs: it.fs, text: it.str, bold: it.bold });
+  tc.items.forEach(it => {
+    if (typeof it.str !== 'string') return;
+    const str = it.str.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+    if (!str.trim()) return;
+    const t = pdfjsLib.Util.transform(vp.transform, it.transform), fs = Math.hypot(t[2], t[3]) || 10;
+    if (Math.abs(t[1]) > fs * 0.2 || t[0] < 0) return;          // turned or mirrored text stays in the picture
+    let raw = ''; try { if (page && page.commonObjs && page.commonObjs.has(it.fontName)) raw = String(page.commonObjs.get(it.fontName).name || ''); } catch (e) {}
+    const st = (tc.styles && tc.styles[it.fontName]) || {}, fn = raw + ' ' + (st.fontFamily || '') + ' ' + (it.fontName || '');
+    const x = t[4], y = t[5], w = (it.width || 0) * vp.scale;
+    let L = null;
+    for (let k = lines.length - 1; k >= Math.max(0, lines.length - 8); k--) { const c = lines[k]; if (Math.abs(c.y - y) <= Math.max(2, fs * 0.35) && x >= c.x - fs && x - c.x1 < fs * 2) { L = c; break; } }
+    if (L) { const gap = x - L.x1; L.text += (gap > fs * 0.15 && !/\s$/.test(L.text) ? ' ' : '') + str; L.x = Math.min(L.x, x); L.x1 = Math.max(L.x1, x + w); L.fs = Math.max(L.fs, fs); }
+    else lines.push({ x, y, x1: x + w, fs, text: str, bold: /bold|black|heavy|semibold/i.test(fn), italic: /italic|oblique/i.test(fn), raw: raw || st.fontFamily || '' });
   });
-  return lines.map(l => ({ x: l.x, y: l.y, w: Math.max(l.x1 - l.x, l.fs), fs: l.fs, text: l.text, bold: l.bold, bn: /[\u0980-\u09FF]/.test(l.text) }));
+  lines.sort((a, b) => Math.abs(a.y - b.y) > 2 ? a.y - b.y : a.x - b.x);
+  return lines.map(l => { const bn = /[\u0980-\u09FF]/.test(l.text); return { x: l.x, y: l.y, w: Math.max(l.x1 - l.x, l.fs), fs: l.fs, text: bn ? fixBnOrder(l.text.normalize('NFC')) : l.text, bold: l.bold, italic: l.italic, bn, font: pptFontName(l.raw, bn), col: '000000' }; });
 }
-function pptTextBox(id, l, visible) {
-  const pad = l.fs * 0.15, x = Math.max(0, l.x), y = Math.max(0, l.y - l.fs * 1.0), w = l.w * 1.08 + 6, hh = l.fs * 1.35;
-  const fill = visible ? '<a:solidFill><a:srgbClr val="000000"/></a:solidFill>' : '<a:solidFill><a:srgbClr val="FFFFFF"><a:alpha val="0"/></a:srgbClr></a:solidFill>';
-  return '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Text ' + id + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="' + pptEmu(x) + '" y="' + pptEmu(y) + '"/><a:ext cx="' + pptEmu(w) + '" cy="' + pptEmu(hh) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>' +
-    '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr lang="' + (l.bn ? 'bn-BD' : 'en-US') + '" sz="' + Math.max(100, Math.min(400000, Math.round(l.fs * 100))) + '" b="' + (l.bold ? 1 : 0) + '" dirty="0">' + fill + '<a:latin typeface="Arial"/><a:cs typeface="Nirmala UI"/></a:rPr><a:t>' + xmlEsc(l.text) + '</a:t></a:r></a:p></p:txBody></p:sp>';
+function pptCleanPage(cv, lines, k) {                 // erases the text from the page picture (fills each line with the colours around it) and reads each line's colour
+  const W = cv.width, H = cv.height, cx2 = cv.getContext('2d', { willReadFrequently: true }), im = cx2.getImageData(0, 0, W, H), d = im.data, src = new Uint8ClampedArray(d);
+  const at = (x, y) => { x = Math.min(W - 1, Math.max(0, x | 0)); y = Math.min(H - 1, Math.max(0, y | 0)); const i = (y * W + x) * 4; return [src[i], src[i + 1], src[i + 2]]; };
+  const avg = (a, b, c) => [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3];
+  lines.forEach(l => {
+    const px = l.fs * 0.12 * k, x0 = Math.max(0, Math.floor(l.x * k - px)), x1 = Math.min(W, Math.ceil((l.x + l.w) * k + px));
+    const y0 = Math.max(0, Math.floor((l.y - l.fs * (l.bn ? 1.05 : 0.88)) * k)), y1 = Math.min(H, Math.ceil((l.y + l.fs * (l.bn ? 0.4 : 0.26)) * k));
+    if (x1 - x0 < 2 || y1 - y0 < 2) return;
+    const rows = []; for (let y = y0; y < y1; y++) rows.push([avg(at(x0 - 2, y), at(x0 - 3, y), at(x0 - 4, y)), avg(at(x1 + 1, y), at(x1 + 2, y), at(x1 + 3, y))]);
+    const mid = rows[rows.length >> 1], bg = [(mid[0][0] + mid[1][0]) / 2, (mid[0][1] + mid[1][1]) / 2, (mid[0][2] + mid[1][2]) / 2];
+    let mx = 0; const dist = [];                      // pixels that differ most from the background are the letters
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4, dd = Math.abs(src[i] - bg[0]) + Math.abs(src[i + 1] - bg[1]) + Math.abs(src[i + 2] - bg[2]); if (dd > mx) mx = dd; dist.push(dd); }
+    if (mx >= 70) { let n = 0, r = 0, g = 0, b = 0, j = 0; const lim = mx * 0.85; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++, j++) if (dist[j] >= lim) { const i = (y * W + x) * 4; r += src[i]; g += src[i + 1]; b += src[i + 2]; n++; } if (n) l.col = [r, g, b].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('').toUpperCase(); }
+    for (let y = y0; y < y1; y++) { const [A, B] = rows[y - y0]; for (let x = x0; x < x1; x++) { const f = (x - x0) / Math.max(1, x1 - x0 - 1), i = (y * W + x) * 4; d[i] = A[0] + (B[0] - A[0]) * f; d[i + 1] = A[1] + (B[1] - A[1]) * f; d[i + 2] = A[2] + (B[2] - A[2]) * f; d[i + 3] = 255; } }
+  });
+  cx2.putImageData(im, 0, 0);
 }
-async function pdfToPptx(mode, dpi, pages, setStatus) {   // mode: 'pic' | 'pictext' | 'text'
+const pptSameCol = (a, b) => { let d = 0; for (let i = 0; i < 6; i += 2) d += Math.abs(parseInt(a.substr(i, 2), 16) - parseInt(b.substr(i, 2), 16)); return d < 60; };
+function pptParas(lines, pageW) {                     // lines that continue each other become one text box, so a paragraph can be edited as a paragraph
+  const paras = [];
+  lines.forEach(l => {
+    let best = null, bd = 1e9;
+    paras.forEach(p => { const q = p.lines[p.lines.length - 1], gap = l.y - q.y, lc = l.x + l.w / 2, qc = q.x + q.w / 2;
+      if (gap > l.fs * 0.9 && gap < l.fs * 1.9 && Math.abs(l.fs - q.fs) < q.fs * 0.12 && l.bold === q.bold && l.italic === q.italic && l.font === q.font && pptSameCol(l.col, q.col) && (Math.abs(l.x - q.x) < l.fs * 0.6 || Math.abs(lc - qc) < l.fs * 0.6) && gap < bd) { bd = gap; best = p; } });
+    if (best) best.lines.push(l); else paras.push({ lines: [l] });
+  });
+  paras.forEach(p => {
+    const L = p.lines, x0 = L[0].x, leftAligned = L.every(l => Math.abs(l.x - x0) < l.fs * 0.6);
+    const cx0 = L[0].x + L[0].w / 2, nearMid = Math.abs(cx0 - pageW / 2) < pageW * 0.03 && L[0].x > pageW * 0.08 && L[0].x + L[0].w < pageW * 0.92;
+    p.align = L.length > 1 ? (leftAligned ? 'l' : 'ctr') : (nearMid ? 'ctr' : 'l');
+  });
+  return paras;
+}
+function pptBox(id, p, g) {                           // g = { s, ox, oy } scale and offset (EMU) that fit this page on the slide
+  const L = p.lines, f = L[0], s = g.s, ctr = p.align === 'ctr';
+  const pitch = L.length > 1 ? Math.max(f.fs, (L[L.length - 1].y - f.y) / (L.length - 1)) : f.fs * 1.2;
+  const left = Math.min(...L.map(l => l.x)), right = Math.max(...L.map(l => l.x + l.w)), cxm = (Math.min(...L.map(l => l.x + l.w / 2)) + Math.max(...L.map(l => l.x + l.w / 2))) / 2;
+  const bw = (right - left) * 1.1 + 8, x = ctr ? cxm - bw / 2 : left, y = f.y - pitch * 0.8, hh = pitch * L.length;
+  const E = v => Math.round(v * EMU * s);
+  const paras = L.map(l => '<a:p><a:pPr algn="' + (ctr ? 'ctr' : 'l') + '"><a:lnSpc><a:spcPts val="' + Math.round(pitch * s * 100) + '"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft></a:pPr><a:r><a:rPr lang="' + (l.bn ? 'bn-BD' : 'en-US') + '" sz="' + Math.max(100, Math.min(400000, Math.round(l.fs * s * 100))) + '" b="' + (l.bold ? 1 : 0) + '" i="' + (l.italic ? 1 : 0) + '" dirty="0"><a:solidFill><a:srgbClr val="' + l.col + '"/></a:solidFill><a:latin typeface="' + xmlEsc(l.font) + '"/><a:cs typeface="' + xmlEsc(l.bn ? l.font : 'Nirmala UI') + '"/></a:rPr><a:t>' + xmlEsc(l.text) + '</a:t></a:r></a:p>').join('');
+  return '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Text ' + id + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="' + (g.ox + E(x)) + '" y="' + (g.oy + E(y)) + '"/><a:ext cx="' + E(bw) + '" cy="' + E(hh) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>' +
+    '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></a:bodyPr><a:lstStyle/>' + paras + '</p:txBody></p:sp>';
+}
+function pptTextBox(id, l, visible, g) {              // one hidden or visible text line (used by the "picture + hidden text" and "text only" types)
+  g = g || { s: 1, ox: 0, oy: 0 };
+  const s = g.s, E = v => Math.round(v * EMU * s), x = Math.max(0, l.x), y = Math.max(0, l.y - l.fs * 1.0), w = l.w * 1.08 + 6, hh = l.fs * 1.35;
+  const fill = visible ? '<a:solidFill><a:srgbClr val="' + l.col + '"/></a:solidFill>' : '<a:solidFill><a:srgbClr val="FFFFFF"><a:alpha val="0"/></a:srgbClr></a:solidFill>';
+  return '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Text ' + id + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="' + (g.ox + E(x)) + '" y="' + (g.oy + E(y)) + '"/><a:ext cx="' + E(w) + '" cy="' + E(hh) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>' +
+    '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr lang="' + (l.bn ? 'bn-BD' : 'en-US') + '" sz="' + Math.max(100, Math.min(400000, Math.round(l.fs * s * 100))) + '" b="' + (l.bold ? 1 : 0) + '" i="' + (l.italic ? 1 : 0) + '" dirty="0">' + fill + '<a:latin typeface="' + xmlEsc(l.font) + '"/><a:cs typeface="Nirmala UI"/></a:rPr><a:t>' + xmlEsc(l.text) + '</a:t></a:r></a:p></p:txBody></p:sp>';
+}
+function pptOcrLines(o, vp) {                         // a scanned page that was already read with OCR: its lines become text boxes
+  const kx = vp.width / o.w, ky = vp.height / o.h, L = o.lines || (o.lines = ocrBuildLines(o)), out = [];
+  L.forEach(l => { const t = l.segs.map(s => s.t).join(' ').trim(); if (!t) return; const fs = Math.max(5, (l.y1 - l.y0) * ky * 0.8), x = Math.min(...l.segs.map(s => s.x0)) * kx, x1 = Math.max(...l.segs.map(s => s.x1)) * kx; const bn = /[\u0980-\u09FF]/.test(t); out.push({ x, y: l.y1 * ky - fs * 0.2, w: Math.max(x1 - x, fs), fs, text: t, bold: false, italic: false, bn, font: bn ? 'Nirmala UI' : 'Arial', col: '000000' }); });
+  return out;
+}
+const pptBnSuspect = t => /(^|\s)[\u0981-\u0983\u09BC\u09BE-\u09CD\u09D7]|\u09CD(\s|$)|[\u09BE-\u09CC\u09D7][\u09BE-\u09CC\u09D7]/.test(t);   // spelling that cannot be right: a vowel sign at the start of a word, a dangling hasanta, two vowel signs in a row
+async function pdfToPptx(mode, dpi, pages, setStatus, opts) {
+  opts = opts || {};   // mode: 'edit' | 'pic' | 'pictext' | 'text'
   await loadLib('jszip');
   const zip = new JSZip(), n = pages.length;
   const p1 = await S.pdf.getPage(pages[0]), v1 = p1.getViewport({ scale: 1, rotation: (p1.rotate + S.rotation) % 360 });
-  const cx = Math.min(pptEmu(v1.width), 51206400), cy = Math.min(pptEmu(v1.height), 51206400);
+  const SW = Math.min(pptEmu(v1.width), 51206400), SH = Math.min(pptEmu(v1.height), 51206400);
   const ct = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/>',
     '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>'];
   const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -6465,49 +6528,70 @@ async function pdfToPptx(mode, dpi, pages, setStatus) {   // mode: 'pic' | 'pict
   zip.file('ppt/slideLayouts/slideLayout1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sldLayout ' + PPT_NS + ' type="blank" preserve="1"><p:cSld name="Blank"><p:spTree>' + PPT_GRP + '</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>');
   zip.file('ppt/slideLayouts/_rels/slideLayout1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>');
   const ids = [], prels = ['<Relationship Id="rId1" Type="' + R + '/slideMaster" Target="slideMasters/slideMaster1.xml"/>', '<Relationship Id="rId2" Type="' + R + '/theme" Target="theme/theme1.xml"/>'];
+  const notes = { scanned: 0, bn: 0, bnSuspect: 0, bnKept: 0 };
   for (let i = 0; i < n; i++) {
     setStatus('Slide ' + (i + 1) + ' / ' + n + '…');
     const page = await S.pdf.getPage(pages[i]), vp = page.getViewport({ scale: 1, rotation: (page.rotate + S.rotation) % 360 });
-    const k = Math.min(1, cx / pptEmu(vp.width), cy / pptEmu(vp.height));   // keeps odd sized pages inside PowerPoint's limit
-    let shapes = '', rid = 2;
+    const fit = Math.min(SW / pptEmu(vp.width), SH / pptEmu(vp.height)), s = Math.abs(fit - 1) < 0.001 ? 1 : fit;   // pages of another size are fitted onto the slide
+    const g = { s, ox: Math.round((SW - pptEmu(vp.width) * s) / 2), oy: Math.round((SH - pptEmu(vp.height) * s) / 2) };
+    let shapes = '', pic = null;
     const rels = ['<Relationship Id="rId1" Type="' + R + '/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>'];
-    if (mode !== 'text') {
-      const j = await pageToJpeg(page, dpi, 0.85); zip.file('ppt/media/page' + (i + 1) + '.jpeg', j.bytes);
-      rels.push('<Relationship Id="rId2" Type="' + R + '/image" Target="../media/page' + (i + 1) + '.jpeg"/>');
-      shapes += '<p:pic><p:nvPicPr><p:cNvPr id="2" name="Page ' + (i + 1) + '"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + pptEmu(vp.width) + '" cy="' + pptEmu(vp.height) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
-    }
+    let lines = [];
     if (mode !== 'pic') {
-      const lines = pdfLines(await page.getTextContent(), vp); let id = 10;
-      lines.slice(0, 600).forEach(l => { shapes += pptTextBox(id++, l, mode === 'text'); });
+      const tc = await page.getTextContent();
+      lines = pdfLines(tc, vp, page);
+      if (!lines.length && S.ocr && S.ocr[pages[i]] && mode !== 'text') lines = pptOcrLines(S.ocr[pages[i]], vp);
     }
+    if (mode === 'edit' && opts.bn === 'pic') { const keep = lines.filter(l => !l.bn); notes.bnKept += lines.length - keep.length; lines = keep; }
+    if (mode !== 'text') {
+      if (mode === 'edit' && lines.length) {
+        let sc = dpi / 72; const longest = Math.max(vp.width, vp.height) * sc; if (longest > 5000) sc *= 5000 / longest;
+        const v2 = page.getViewport({ scale: sc, rotation: (page.rotate + S.rotation) % 360 }), c = h('canvas'); c.width = Math.max(1, Math.round(v2.width)); c.height = Math.max(1, Math.round(v2.height));
+        const c2 = c.getContext('2d', { willReadFrequently: true }); c2.fillStyle = '#fff'; c2.fillRect(0, 0, c.width, c.height);
+        await page.render({ canvasContext: c2, viewport: v2 }).promise;
+        const again = pdfLines(await page.getTextContent(), vp, page).filter(l => !(opts.bn === 'pic' && l.bn)); if (again.length) lines = again;   // font names are known only after the page was drawn
+        pptCleanPage(c, lines, sc);
+        const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); pic = new Uint8Array(await blob.arrayBuffer()); c.width = c.height = 0;
+      } else { const j = await pageToJpeg(page, dpi, 0.85); pic = j.bytes; if (mode === 'edit') { notes.scanned++; } }
+      zip.file('ppt/media/page' + (i + 1) + '.jpeg', pic);
+      rels.push('<Relationship Id="rId2" Type="' + R + '/image" Target="../media/page' + (i + 1) + '.jpeg"/>');
+      shapes += '<p:pic><p:nvPicPr><p:cNvPr id="2" name="Page ' + (i + 1) + '"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="' + g.ox + '" y="' + g.oy + '"/><a:ext cx="' + Math.round(pptEmu(vp.width) * s) + '" cy="' + Math.round(pptEmu(vp.height) * s) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
+    }
+    lines.forEach(l => { if (l.bn) { notes.bn++; if (pptBnSuspect(l.text)) notes.bnSuspect++; } });
+    let id = 10;
+    if (mode === 'edit' && pic && lines.length) pptParas(lines.slice(0, 800), vp.width).forEach(p => { shapes += pptBox(id++, p, g); });
+    else if (mode === 'text') pptParas(lines.slice(0, 800), vp.width).forEach(p => { shapes += pptBox(id++, p, g); });
+    else if (mode === 'pictext') lines.slice(0, 600).forEach(l => { shapes += pptTextBox(id++, l, false, g); });
     zip.file('ppt/slides/slide' + (i + 1) + '.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld ' + PPT_NS + '><p:cSld><p:spTree>' + PPT_GRP + shapes + '</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>');
     zip.file('ppt/slides/_rels/slide' + (i + 1) + '.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + rels.join('') + '</Relationships>');
     ct.push('<Override PartName="/ppt/slides/slide' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>');
     prels.push('<Relationship Id="rId' + (i + 3) + '" Type="' + R + '/slide" Target="slides/slide' + (i + 1) + '.xml"/>'); ids.push('<p:sldId id="' + (256 + i) + '" r:id="rId' + (i + 3) + '"/>');
   }
   zip.file('[Content_Types].xml', ct.join('') + '</Types>');
-  zip.file('ppt/presentation.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:presentation ' + PPT_NS + '><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>' + ids.join('') + '</p:sldIdLst><p:sldSz cx="' + pptEmu(v1.width) + '" cy="' + pptEmu(v1.height) + '"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>');
+  zip.file('ppt/presentation.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:presentation ' + PPT_NS + '><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>' + ids.join('') + '</p:sldIdLst><p:sldSz cx="' + SW + '" cy="' + SH + '"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>');
   zip.file('ppt/_rels/presentation.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + prels.join('') + '</Relationships>');
-  return await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+  const out = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+  out.pptNotes = notes; return out;
 }
 function toolPdf2Ppt() {
   if (!pdfNeeded()) return;
   toolTitle.textContent = 'PDF → PowerPoint';
-  const mode = h('select', {}, opt('pictext', 'Exact look: page pictures + hidden text (can be searched and copied)'), opt('pic', 'Exact look: page pictures only (smallest)'), opt('text', 'Editable text: text boxes only, no pictures (layout is approximate)'));
+  const mode = h('select', {}, opt('edit', 'Best for editing: real text boxes (colour, font, size) over the page picture without its text'), opt('pictext', 'Exact look: page pictures + hidden text (can be searched and copied, not edited)'), opt('pic', 'Exact look: page pictures only (smallest)'), opt('text', 'Text only: text boxes without any picture, shapes or background'));
+  const bnSel = h('select', {}, opt('edit', 'Bengali text: make it editable (check the spelling afterwards)'), opt('pic', 'Bengali text: keep it in the picture (always looks right, cannot be edited)'));
   const dpi = h('select', {}, opt('100', '100 dpi (small)'), opt('150', '150 dpi (good)'), opt('200', '200 dpi (sharp, large)')); dpi.value = '150';
   const range = h('input', { type: 'text', placeholder: 'All pages, or e.g. 1-5' });
-  const status = h('div', { className: 'tool-hint' }), res = h('div');
+  const status = h('div', { className: 'tool-hint', style: 'white-space:pre-wrap' }), res = h('div');
   const go = h('button', { className: 'btn-primary', textContent: 'Make PowerPoint file' });
   go.onclick = guarded(async () => {
     res.replaceChildren(); const sel = parseRange(range.value, S.numPages); if (!sel || !sel.length) { toast('Invalid page range'); return; }
     if (sel.length > 100) { toast('Up to 100 slides at a time. Use a page range.'); return; }
     showLoading(true, 'Making slides…');
-    const blob = await pdfToPptx(mode.value, +dpi.value, sel, t => showLoading(true, t));
-    status.textContent = '✅ ' + sel.length + ' slide(s), ' + fmtSize(blob.size) + '.';
+    const blob = await pdfToPptx(mode.value, +dpi.value, sel, t => showLoading(true, t), { bn: bnSel.value });
+    status.textContent = '✅ ' + sel.length + ' slide(s), ' + fmtSize(blob.size) + '.' + (blob.pptNotes && blob.pptNotes.scanned ? '\n⚠ ' + blob.pptNotes.scanned + ' page(s) have no text to edit (scanned pictures). Run OCR first, then make the PowerPoint again.' : '') + (blob.pptNotes && blob.pptNotes.bnSuspect ? '\n⚠ ' + blob.pptNotes.bnSuspect + ' Bengali line(s) came out with broken letters (this PDF stores Bengali in pieces). Retype them in PowerPoint, or choose "keep it in the picture".' : '') + (blob.pptNotes && blob.pptNotes.bnKept ? '\n' + blob.pptNotes.bnKept + ' Bengali line(s) were kept in the picture.' : '');
     res.append(saveRow(blob, baseName() + '.pptx'));
   });
-  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Each PDF page becomes one slide. "Exact look" keeps the page as a picture, so it looks the same but cannot be edited. "Editable text" gives text boxes you can change, but fonts, pictures and lines are not kept.' }),
-    frow('Type', mode), frow('Picture sharpness', dpi), frow('Pages', range), go, status, res);
+  toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Each PDF page becomes one slide. "Best for editing" gives you real text boxes you can change (the page picture stays behind them, with the text removed from it). Pictures, shapes and lines stay as one flat background picture. "Exact look" keeps the whole page as a picture. Text in other directions and scanned pages stay as pictures.' }),
+    frow('Type', mode), frow('Bengali text', bnSel), frow('Picture sharpness', dpi), frow('Pages', range), go, status, res);
 }
 
 /* ---------- .pptx -> PDF (basic) ---------- */
@@ -6536,8 +6620,16 @@ async function pptxToDom(buf, notes) {
     const s = kid(node, 'srgbClr')[0], sc = kid(node, 'schemeClr')[0];
     if (s) return '#' + s.getAttribute('val'); if (sc) { const v = sc.getAttribute('val'); const c = clr[alias[v] || v]; return c ? '#' + c : ''; } return '';
   };
-  const fillOf = spPr => { if (!spPr) return ''; if (kid(spPr, 'noFill')[0]) return 'transparent'; const sf = kid(spPr, 'solidFill')[0]; if (sf) return colorOf(sf); if (kid(spPr, 'gradFill')[0]) { const g = el(kid(spPr, 'gradFill')[0], 'srgbClr')[0] || el(kid(spPr, 'gradFill')[0], 'schemeClr')[0]; return g ? colorOf(g.parentNode) || '' : ''; } return ''; };
-  const imgUrl = async path => { const f = zip.file(path), m = /\.(png|jpe?g|gif|bmp|webp)$/i.exec(path || ''); if (!f || !m) return ''; const b = await f.async('base64'); return 'data:image/' + (m[1].toLowerCase() === 'jpg' ? 'jpeg' : m[1].toLowerCase()) + ';base64,' + b; };
+  const gradCss = gf => {
+    const stops = el(gf, 'gs').map(g => ({ p: (+g.getAttribute('pos') || 0) / 1000, c: colorOf(g) })).filter(x => x.c); if (!stops.length) return '';
+    if (stops.length === 1) return stops[0].c;
+    const list = stops.map(x => x.c + ' ' + x.p.toFixed(1) + '%').join(',');
+    if (kid(gf, 'path')[0]) return 'radial-gradient(circle,' + list + ')';
+    const lin = kid(gf, 'lin')[0], ang = lin ? (+lin.getAttribute('ang') || 0) / 60000 : 90;
+    return 'linear-gradient(' + (ang + 90).toFixed(1) + 'deg,' + list + ')';
+  };
+  const fillOf = spPr => { if (!spPr) return ''; if (kid(spPr, 'noFill')[0]) return 'transparent'; const sf = kid(spPr, 'solidFill')[0]; if (sf) return colorOf(sf); if (kid(spPr, 'gradFill')[0]) return gradCss(kid(spPr, 'gradFill')[0]); return ''; };
+  const imgUrl = async path => { const f = zip.file(path), m = /\.(png|jpe?g|gif|bmp|webp|svg)$/i.exec(path || ''); if (!f || !m) return ''; const b = await f.async('base64'); const ex = m[1].toLowerCase(); return 'data:image/' + (ex === 'jpg' ? 'jpeg' : ex === 'svg' ? 'svg+xml' : ex) + ';base64,' + b; };
   const masterCache = {}, style = { title: 44, body: 18 };
   const root = h('div'); const phSizes = {};
   let skipped = 0;
@@ -6547,8 +6639,17 @@ async function pptxToDom(buf, notes) {
     const masterPath = (Object.values(lrel).find(r => r.type === 'slideMaster') || {}).target, mas = masterPath ? (masterCache[masterPath] = masterCache[masterPath] || xml(await rd(masterPath) || '<x/>')) : null;
     const layRel = lrel, masRel = masterPath ? await relsOf(masterPath) : {};
     const slide = h('div', { className: 'pptslide' }); slide.style.width = W + 'pt'; slide.style.height = H + 'pt';
-    const bgOf = d => { if (!d) return ''; const bg = el(d, 'bg')[0]; if (!bg) return ''; const sf = el(bg, 'solidFill')[0]; return sf ? colorOf(sf) : ''; };
-    slide.style.background = bgOf(sd) || bgOf(lay) || bgOf(mas) || '#fff';
+    const bgOf = async (d, rl) => {
+      if (!d) return ''; const bg = el(d, 'bg')[0]; if (!bg) return ''; const bp = kid(bg, 'bgPr')[0];
+      if (bp) {
+        const bf = kid(bp, 'blipFill')[0];
+        if (bf) { const blip = el(bf, 'blip')[0], rid = blip && blip.getAttributeNS(XL_NS_REL, 'embed'), u = rl[rid] ? await imgUrl(rl[rid].target) : ''; if (u) return 'url("' + u + '") center/100% 100% no-repeat'; }
+        const gf = kid(bp, 'gradFill')[0]; if (gf) { const g = gradCss(gf); if (g) return g; }
+      }
+      const sf = el(bg, 'solidFill')[0]; return sf ? colorOf(sf) : '';
+    };
+    let curRel = srel;
+    slide.style.background = (await bgOf(sd, srel)) || (await bgOf(lay, layRel)) || (await bgOf(mas, masRel)) || '#fff';
     const phPos = (type, idx) => { for (const d of [lay, mas]) { if (!d) continue; for (const s of el(d, 'sp')) { const ph = el(s, 'ph')[0]; if (!ph) continue; const t = ph.getAttribute('type') || 'body', i = ph.getAttribute('idx'); if ((idx != null && i === idx) || (idx == null && t === type)) { const x = el(s, 'xfrm')[0]; if (x) return x; } } } return null; };
     const mStyle = (kind) => { if (!mas) return 0; const st = el(mas, kind)[0]; const d = st && el(st, 'defRPr')[0]; return d && +d.getAttribute('sz') ? +d.getAttribute('sz') / 100 : 0; };
     const baseTitle = mStyle('titleStyle') || style.title, baseBody = mStyle('bodyStyle') || style.body;
@@ -6560,6 +6661,7 @@ async function pptxToDom(buf, notes) {
           if (off && ext && co && ce && +ce.getAttribute('cx') && +ce.getAttribute('cy')) { const sx = +ext.getAttribute('cx') / +ce.getAttribute('cx'), sy = +ext.getAttribute('cy') / +ce.getAttribute('cy'); t2 = { fx: v => tf.fx(+off.getAttribute('x') + (v - +co.getAttribute('x')) * sx), fy: v => tf.fy(+off.getAttribute('y') + (v - +co.getAttribute('y')) * sy), sx: tf.sx * sx, sy: tf.sy * sy }; } }
         for (const c of node.children) await place(c, t2, parent); return;
       }
+      if (ln === 'AlternateContent') { const ch = kid(node, 'Fallback')[0] || kid(node, 'Choice')[0]; if (ch) for (const c of ch.children) await place(c, tf, parent); return; }
       if (!['sp', 'pic', 'cxnSp', 'graphicFrame'].includes(ln)) return;
       const spPr = kid(node, 'spPr')[0], ph = el(node, 'ph')[0];
       let xf = (spPr && kid(spPr, 'xfrm')[0]) || (ln === 'graphicFrame' ? kid(node, 'xfrm')[0] : null);
@@ -6571,9 +6673,15 @@ async function pptxToDom(buf, notes) {
       const rot = +xf.getAttribute('rot') || 0; if (rot) box.style.transform = 'rotate(' + rot / 60000 + 'deg)';
       if (xf.getAttribute('flipH') === '1' && ln === 'pic') box.style.transform = (box.style.transform || '') + ' scaleX(-1)';
       if (ln === 'pic') {
-        const blip = el(node, 'blip')[0], rid = blip && blip.getAttributeNS(XL_NS_REL, 'embed'), rl = srel[rid];
+        const blip = el(node, 'blip')[0], rid = blip && blip.getAttributeNS(XL_NS_REL, 'embed'), rl = curRel[rid];
         const url = rl ? await imgUrl(rl.target) : ''; if (!url) { notes.add('Some pictures could not be shown (unsupported type such as SVG/EMF).'); return; }
-        const im = h('img', { src: url, alt: '' }); im.style.cssText = 'width:100%;height:100%;display:block'; box.append(im); slide.append(box); return;
+        const im = h('img', { src: url, alt: '' }), sr = el(node, 'srcRect')[0], cr = k => sr ? (+sr.getAttribute(k) || 0) / 100000 : 0, cl = cr('l'), ct = cr('t'), cw = 1 - cl - cr('r'), ch = 1 - ct - cr('b');
+        im.style.cssText = (cw > 0.01 && ch > 0.01 && (cl || ct || cw < 1 || ch < 1)) ? 'position:absolute;display:block;max-width:none;width:' + (100 / cw) + '%;height:' + (100 / ch) + '%;left:' + (-cl / cw * 100) + '%;top:' + (-ct / ch * 100) + '%' : 'width:100%;height:100%;display:block';
+        if (xf.getAttribute('flipV') === '1') box.style.transform = (box.style.transform || '') + ' scaleY(-1)';
+        const pg = spPr && el(spPr, 'prstGeom')[0], pgn = pg ? pg.getAttribute('prst') : '';
+        if (pgn === 'ellipse') box.style.borderRadius = '50%'; else if (pgn === 'roundRect') box.style.borderRadius = Math.min(w, hh) * 0.16 + 'pt';
+        const pl = spPr && kid(spPr, 'ln')[0]; if (pl && kid(pl, 'solidFill')[0]) box.style.border = ((+pl.getAttribute('w') || 12700) / EMU) + 'pt solid ' + (colorOf(kid(pl, 'solidFill')[0]) || '#444');
+        box.append(im); slide.append(box); return;
       }
       if (ln === 'cxnSp') {
         const lnN = spPr && kid(spPr, 'ln')[0], col = lnN ? colorOf(kid(lnN, 'solidFill')[0]) : '', wd = lnN && +lnN.getAttribute('w') ? +lnN.getAttribute('w') / EMU : 1;
@@ -6591,6 +6699,8 @@ async function pptxToDom(buf, notes) {
       // shape with optional text
       const geom = spPr && el(spPr, 'prstGeom')[0], g = geom ? geom.getAttribute('prst') : 'rect';
       const f = fillOf(spPr); if (f && f !== 'transparent') box.style.background = f;
+      const bfl = spPr && kid(spPr, 'blipFill')[0];
+      if (bfl) { const bl = el(bfl, 'blip')[0], br = bl && bl.getAttributeNS(XL_NS_REL, 'embed'), bu = curRel[br] ? await imgUrl(curRel[br].target) : ''; if (bu) box.style.background = 'url("' + bu + '") center/100% 100% no-repeat'; else notes.add('Some picture fills could not be shown.'); }
       const lnN = spPr && kid(spPr, 'ln')[0];
       if (lnN && !kid(lnN, 'noFill')[0] && kid(lnN, 'solidFill')[0]) box.style.border = ((+lnN.getAttribute('w') || 12700) / EMU) + 'pt solid ' + (colorOf(kid(lnN, 'solidFill')[0]) || '#444');
       if (g === 'ellipse') box.style.borderRadius = '50%'; else if (g === 'roundRect') box.style.borderRadius = Math.min(w, hh) * 0.16 + 'pt';
@@ -6629,11 +6739,16 @@ async function pptxToDom(buf, notes) {
       });
     };
     const tree = el(sd, 'spTree')[0]; const id0 = { fx: v => v, fy: v => v, sx: 1, sy: 1 };
+    const showM = sd.documentElement.getAttribute('showMasterSp') !== '0', layM = !lay || lay.documentElement.getAttribute('showMasterSp') !== '0';
+    const lt = lay && el(lay, 'spTree')[0], mt = mas && el(mas, 'spTree')[0], notPh = c => !el(c, 'ph')[0];
+    if (mt && showM && layM) { curRel = masRel; for (const c of mt.children) if (notPh(c)) await place(c, id0, slide); }
+    if (lt && showM) { curRel = layRel; for (const c of lt.children) if (notPh(c)) await place(c, id0, slide); }
+    curRel = srel;
     if (tree) for (const c of tree.children) await place(c, id0, slide);
     root.append(slide);
   }
   if (skipped) notes.add(skipped + ' object(s) without a position were left out.');
-  notes.add('Animations, transitions, charts, SmartArt, gradients and special fonts are not carried over.');
+  notes.add('Animations, transitions, charts, SmartArt and special fonts are not carried over.');
   return { root, W, H, count: slidePaths.length };
 }
 function toolPpt2Pdf() {

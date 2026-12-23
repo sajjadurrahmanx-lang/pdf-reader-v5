@@ -239,3 +239,19 @@ v61: Scanner tool (photos -> clean PDF pages, auto edges + drag 4 corners, B&W/g
 * পেজ নম্বর/সিল আছে এমন স্ক্যান পেজও "Pages without text" এ OCR হয়।
 * ঝুঁকে থাকা পেজ নিজে সোজা করে পড়ে (Prepare the image → Automatic)।
 * অফলাইনে আগের ডাউনলোড করা ভাষা-ডেটা ব্যবহারের চেষ্টা করে (পরীক্ষা করা হয়নি)।
+
+--- v63 (22 Dec 2026) ---
+PowerPoint (PDF -> PPTX) audit + fix:
+- Notun default "Best for editing": page-er chobi theke text mucche, oi jaygay asol text box (rong, font, size, bold/italic) boshay. Ekhon PowerPoint e text edit kora jabe.
+- Ek paragraph = ek text box (age proti line alada box chilo). Line-er order thik, centre alignment thik.
+- Alada size-er page gulo ekhon thik fit hoy.
+- Bengali: PDF theke text berokora kokhono bhanga hoy; tai "keep Bengali in the picture" option ache (dekhte thik, edit kora jay na).
+- Table, chart, ghuranо text chobi-i thake.
+
+--- v64 (23 Dec 2026) ---
+PowerPoint -> PDF te chobi harano fix:
+- Background chobi, gradient background, master/layout-er logo-chobi ekhon ashe.
+- Crop kora chobi ar goal/oval chobi, chobir border, ulte/ghuranо chobi thik.
+- Shape-er bhitore chobi-fill, SVG chobi, "AlternateContent" e thaka chobi ekhon ashe.
+- Gradient fill ekhon gradient-i thake (age ek rong hoto).
+- EMF/WMF chobi ekhono dekhano jay na (note dekhabe).
