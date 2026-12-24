@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-HpvDtTcdIzG0hGv4U9Mi6xZQ3hFt/IRMMvJIi4LL29E=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-sHflItp2P/o1V19V+Xt904IuYl0cp9PNZFbqUxlc94Q=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1696,7 +1696,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v68 · 24 Dec 2026';
+const APP_VERSION = 'v69 · 24 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -5859,7 +5859,7 @@ async function pageImages(n, pw, ph) {                 // small pictures on the 
   try {
     const page = await S.pdf.getPage(n), vp = page.getViewport({ scale: 1 }), ol = await page.getOperatorList(), O = pdfjsLib.OPS;
     const mul = (a, m) => [m[0] * a[0] + m[2] * a[1], m[1] * a[0] + m[3] * a[1], m[0] * a[2] + m[2] * a[3], m[1] * a[2] + m[3] * a[3], m[0] * a[4] + m[2] * a[5] + m[4], m[1] * a[4] + m[3] * a[5] + m[5]];
-    let m = vp.transform.slice(); const stack = [];
+    let m = vp.transform.slice(), pageCv = null; const stack = [];
     for (let i = 0; i < ol.fnArray.length && out.length < 12; i++) {
       const f = ol.fnArray[i], a = ol.argsArray[i];
       if (f === O.save) stack.push(m.slice()); else if (f === O.restore) { const t = stack.pop(); if (t) m = t; }
@@ -5870,7 +5870,7 @@ async function pageImages(n, pw, ph) {                 // small pictures on the 
         if (!img || !(img.width > 0) || Math.abs(m[1]) > 0.01 || Math.abs(m[2]) > 0.01) continue;           // rotated pictures are skipped
         const w = Math.hypot(m[0], m[1]), hh = Math.hypot(m[2], m[3]), x = m[4], y = Math.min(m[5], m[5] + m[3]);
         if (w < 8 || hh < 5 || w * hh > 0.55 * pw * ph) continue;        // tiny specks and full-page backgrounds are not copied
-        const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const cx = cv.getContext('2d');
+        let cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const cx = cv.getContext('2d');
         if (img.bitmap) cx.drawImage(img.bitmap, 0, 0);
         else if (img.data) {
           const id = cx.createImageData(img.width, img.height), d = img.data, o = id.data, N = img.width * img.height;
@@ -5879,6 +5879,16 @@ async function pageImages(n, pw, ph) {                 // small pictures on the 
           else continue;
           cx.putImageData(id, 0, 0);
         } else continue;
+        try {                                                          // a picture that came out as one flat dark colour (its transparency was lost) would cover the page with a black box: copy that spot from the rendered page instead
+          const px = cx.getImageData(0, 0, cv.width, cv.height).data, step = Math.max(1, Math.floor(px.length / 4 / 2000)) * 4; let tot = 0, op = 0, same = 0, dark = 0;
+          for (let k = 0; k < px.length; k += step) { tot++; if (px[k + 3] > 250) op++; if (Math.abs(px[k] - px[0]) < 8 && Math.abs(px[k + 1] - px[1]) < 8 && Math.abs(px[k + 2] - px[2]) < 8) same++; if (px[k] + px[k + 1] + px[k + 2] < 300) dark++; }
+          let clear = 0; for (let k = 3; k < px.length; k += step) if (px[k] < 5) clear++;
+          if (tot && clear >= 0.98 * tot) continue;                    // fully see-through picture: nothing to show
+          if (tot && op >= 0.98 * tot && same >= 0.97 * tot && dark >= 0.97 * tot) {
+            if (!pageCv) { const v2 = page.getViewport({ scale: 2 }); pageCv = document.createElement('canvas'); pageCv.width = Math.ceil(v2.width); pageCv.height = Math.ceil(v2.height); await page.render({ canvasContext: pageCv.getContext('2d'), viewport: v2 }).promise; }
+            const c3 = document.createElement('canvas'); c3.width = Math.max(1, Math.round(w * 2)); c3.height = Math.max(1, Math.round(hh * 2)); c3.getContext('2d').drawImage(pageCv, x * 2, y * 2, w * 2, hh * 2, 0, 0, c3.width, c3.height); cv = c3;
+          }
+        } catch (e) { console.warn('pic check', e); }
         const blob = await new Promise(r => cv.toBlob(r, 'image/png')); if (!blob) continue;
         out.push({ x, y, w, h: hh, png: new Uint8Array(await blob.arrayBuffer()) });
       }
@@ -6102,7 +6112,7 @@ function ruledTables(items, rules) {                  // tables drawn with real 
     const hs = lines.filter(l => l.y0 === l.y1), vs = lines.filter(l => l.x0 === l.x1);
     if (hs.length < 4 || vs.length < 4) continue;
     const xs = cluster(vs.map(l => l.x0)), ys = cluster(hs.map(l => l.y0)), C = xs.length - 1, R = ys.length - 1;
-    if (C < 2 || R < 2 || C * R < 12) continue;
+    if (C < 2 || R < 2 || C * R < 6) continue;
     const cover = (segs, a, b) => { const iv = segs.filter(s => s[1] >= a - TOL && s[0] <= b + TOL).sort((p, q) => p[0] - q[0]); let at = a; for (const s of iv) { if (s[0] > at + TOL + 0.8) return false; at = Math.max(at, s[1]); if (at >= b - TOL) return true; } return at >= b - TOL; };
     const vSeg = xs.map(x => vs.filter(l => Math.abs(l.x0 - x) <= TOL).map(l => [l.y0, l.y1])), hSeg = ys.map(y => hs.filter(l => Math.abs(l.y0 - y) <= TOL).map(l => [l.x0, l.x1]));
     const hasV = (i, ya, yb) => cover(vSeg[i], ya, yb), hasH = (i, xa, xb) => cover(hSeg[i], xa, xb);

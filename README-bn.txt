@@ -280,3 +280,6 @@ PDF -> Word table ekhon "floating" na, sadharon (inline) Word table.
 - Table-er bam-uporer kone-r handle (✥) diye pura table select kora jay, row/column select kore ekshathe move korano jay.
 - Age floating chhilo, tai select korte kosto hoto ar 2/3 line ekshathe move hoto na.
 - Table-er jayga PDF-er moto-i thake (uporer spacer diye).
+
+
+v69: PDF->Word: puro transparent chobi (kichu dekha jay na) ar loss-hoye-jawa-transparency er kalo box ar Word e ashe na; chhoto ruled table (6+ cell) ekhon asol Word table hoy. Note: 3 line ek-sathe move korte hole Word e Home > Select > Select Objects diye lasso korun, othoba 'Free text flow' layout bebohar korun.
