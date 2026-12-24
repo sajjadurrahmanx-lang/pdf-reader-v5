@@ -294,3 +294,5 @@ v72: PDF->Word: table-er khali (empty) pătla row ar Word-e 12pt hoye table lomb
 v72 extra: table-er line-spacing Word-er natural line-er cheye boro chilo (proti row-e ~0.5pt beshi), tai Word-e 30 row-e ~15pt lomba hoye page bhenge jacchilo; ekhon natural.
 
 v73: PDF->Word: table-er row-er unchai 4% kom (Word-e row ektu boro hoye page-er shesh row porer page-e porto), 1-line row fixed height, Word-er line-spacing natural.
+
+v74: PDF->Word: table-er cell-er daan-dik-e text border-e lege jeto (right margin barano), table-er opore-r lekha ar table-er majhe ektu jayga.
