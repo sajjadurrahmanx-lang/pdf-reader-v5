@@ -289,3 +289,5 @@ v70: PDF->Word: choto choto table (1 row, 1 cell box shoho) ekhon sobi asol Word
 
 v71: PDF->Word: table-er bhetore '1. ... 2. ... 3. ...' ba 'a) b)' list-er proti line ekhon alada paragraph (age ek line-e jure jeto).
 v71 extra: PDF-er ছোট tick box (Yes/No, Excellent/Good...) ekhon Word e ☐ box hishebe ashe, label-er pashe ek line-e.
+
+v72: PDF->Word: table-er khali (empty) pătla row ar Word-e 12pt hoye table lomba kortona; table-er niche-ghesha lekha table-er bhitor jay; text-er condense 6% (Word-e line bhenge extra line na hoy). Page 2 'To be filled by...' overlap kombe.
