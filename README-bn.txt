@@ -284,3 +284,5 @@ PDF -> Word table ekhon "floating" na, sadharon (inline) Word table.
 
 v69: PDF->Word: puro transparent chobi (kichu dekha jay na) ar loss-hoye-jawa-transparency er kalo box ar Word e ashe na; chhoto ruled table (6+ cell) ekhon asol Word table hoy. Note: 3 line ek-sathe move korte hole Word e Home > Select > Select Objects diye lasso korun, othoba 'Free text flow' layout bebohar korun.
 v69 extra: PDF-er table-er line (border) gulo ekhon Word er header-e boshe, tai body edit korar somoy line dhore tene kalo box banano jay na. Line gulo Word e halka dim dekhate pare, kintu print e thik thake.
+
+v70: PDF->Word: choto choto table (1 row, 1 cell box shoho) ekhon sobi asol Word table hoy, tai table-er kone-r handle diye select kore move kora jay. Ekta bor jora-lagano table-ke row-er column onujayi bhag kore alada table kora hoy. Table-er line (border) Word-er header-e thake, tai line tene kalo box hoy na. Notun: ekhon prottek table-er majhe line gap choto.

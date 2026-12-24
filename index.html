@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-n3USuunxzwOTeqnXENWAOXQqV0ehVHSlVqrmKMfQoeU=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-Ks9CSxGE15AyGkKmYGC37w542o1fbp6QnaI8J2poP8Q=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1696,7 +1696,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v69 · 24 Dec 2026';
+const APP_VERSION = 'v70 · 24 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -2113,7 +2113,7 @@ function toolPdf2Word() {
             b.cells.forEach(ce => { for (let k = 1; k < ce.rs; k++) { const a = cont.get(ce.r + k) || []; a.push(ce); cont.set(ce.r + k, a); } });
             const rowsG = [];
             for (let r = 0; r < R; r++) {
-              const all = byRow[r].concat(cont.get(r) || []).sort((p, q) => p.c - q.c), rh = Math.max(40, Math.round((b.ys[r + 1] - b.ys[r]) * 20));
+              const all = byRow[r].concat(cont.get(r) || []).sort((p, q) => p.c - q.c), rh = Math.max(40, Math.round((b.ys[r + 1] - b.ys[r]) * 20) - 10);
               rowsG.push(new TableRow({ height: { value: rh, rule: AT }, cantSplit: true, children: all.map(ce => {
                 const w = widths.slice(ce.c, ce.c + ce.cs).reduce((a2, c2) => a2 + c2, 0), isCont = ce.r !== r, fs = ce.fs || b.fs, lh = Math.max(40, Math.round(fs * (hasBn(ce.text) ? 1.5 : 1.2) * 20));
                 const cw = b.xs[ce.c + ce.cs] - b.xs[ce.c], grp = [];                         // lines of one wrapped sentence become one paragraph; lines with another font, size or a short line stay separate
@@ -2123,10 +2123,10 @@ function toolPdf2Word() {
               }) }));
             }
             const tw = widths.reduce((a2, c2) => a2 + c2, 0);
-            kids.push(new Paragraph({ spacing: { before: 0, after: 0, line: Math.max(20, Math.round((b.y0 - flowY) * 20)), lineRule: 'exact' }, children: [new TextRun({ text: '', size: 2 })] }));
+            const want = b.y0 - flowY, gapTw = Math.max(8, Math.round(want * 20));             // the thin gap before a table keeps two tables apart; the part that was too much is taken off the next gap
+            kids.push(new Paragraph({ spacing: { before: 0, after: 0, line: gapTw, lineRule: 'exact' }, children: [new TextRun({ text: '', size: 2 })] }));
             kids.push(new Table({ rows: rowsG, columnWidths: widths, layout: TL.FIXED, width: { size: tw, type: WidthType.DXA }, indent: { size: Math.max(0, Math.round(b.x0 * 20) - 200 + padL), type: WidthType.DXA } }));   // an ordinary table in the text (not floating): Word selects it with its corner handle, whole rows and columns select and move together
-            flowY = b.y1 + 1;
-            kids.push(spacer());
+            flowY = b.y1 + Math.max(0, gapTw / 20 - want);
           } else if (b.type === 'table') {                                                // a real Word table, floating at its place
             const lh = Math.round(lhOf(b) * 20), n = b.colX.length, ext = Math.max(40, b.right - b.left), left = Math.max(0, b.left), room = Math.max(60, pgx.w - left - 1);
             const tw = Math.round(Math.min(room * 20, ext * 20 * 1.1 + n * 400));
@@ -2149,7 +2149,7 @@ function toolPdf2Word() {
           }
         }
         kids.push(spacer());
-        pgx.framed = true; return { properties: { page: { size: { width: W, height: Hh }, margin: { top: 200, bottom: 200, left: 200, right: 200 } } }, children: kids };
+        pgx.framed = true; return { properties: { page: { size: { width: W, height: Hh }, margin: { top: 200, bottom: 20, left: 200, right: 200 } } }, children: kids };
       }
       const exact = exactMode && !pgx.scanned && pgx.blocks.length;
       let ML = Math.min(1134, Math.round(W * 0.08)), MR = ML, MT = ML, MB = ML;
@@ -6108,7 +6108,7 @@ function isRealTable(part, med, scanned) {            // a table has several row
 }
 function ruledTables(items, rules) {                  // tables drawn with real grid lines: one Word table per grid (merged cells included), text put into the cell it sits in
   const TOL = 1.6, H = rules.filter(r => r.y0 === r.y1 && r.x1 - r.x0 >= 4), V = rules.filter(r => r.x0 === r.x1 && r.y1 - r.y0 >= 4);
-  if (H.length < 4 || V.length < 4) return { tables: [], rest: items };
+  if (H.length < 2 || V.length < 2) return { tables: [], rest: items };
   const L = H.concat(V), par = L.map((_, i) => i), find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (a.x0 <= b.x1 + TOL && b.x0 <= a.x1 + TOL && a.y0 <= b.y1 + TOL && b.y0 <= a.y1 + TOL) par[find(i)] = find(j); }
   const comps = new Map(); L.forEach((l, i) => { const k = find(i); (comps.get(k) || comps.set(k, []).get(k)).push(l); });
@@ -6123,16 +6123,16 @@ function ruledTables(items, rules) {                  // tables drawn with real 
       last.lines = last.lines.concat(cp.lines, add); last.y1 = Math.max(last.y1, cp.y1);
     } else merged.push(cp);
   }
-  for (const { lines } of merged) {
+  const tryBuild = (lines, inSplit) => {
     const hs = lines.filter(l => l.y0 === l.y1), vs = lines.filter(l => l.x0 === l.x1);
-    if (hs.length < 4 || vs.length < 4) continue;
+    if (hs.length < 2 || vs.length < 2) return;
     const xs = cluster(vs.map(l => l.x0)), ys = cluster(hs.map(l => l.y0)), C = xs.length - 1, R = ys.length - 1;
-    if (C < 2 || R < 2 || C * R < 6) continue;
+    if (C < 1 || R < 1 || (!inSplit && C * R < 2)) return;
     const cover = (segs, a, b) => { const iv = segs.filter(s => s[1] >= a - TOL && s[0] <= b + TOL).sort((p, q) => p[0] - q[0]); let at = a; for (const s of iv) { if (s[0] > at + TOL + 0.8) return false; at = Math.max(at, s[1]); if (at >= b - TOL) return true; } return at >= b - TOL; };
     const vSeg = xs.map(x => vs.filter(l => Math.abs(l.x0 - x) <= TOL).map(l => [l.y0, l.y1])), hSeg = ys.map(y => hs.filter(l => Math.abs(l.y0 - y) <= TOL).map(l => [l.x0, l.x1]));
     const hasV = (i, ya, yb) => cover(vSeg[i], ya, yb), hasH = (i, xa, xb) => cover(hSeg[i], xa, xb);
     let tot = 0, ok = 0; for (let r = 0; r < R; r++) for (let c = 0; c <= C; c++) { tot++; if (hasV(c, ys[r], ys[r + 1])) ok++; } for (let r = 0; r <= R; r++) for (let c = 0; c < C; c++) { tot++; if (hasH(r, xs[c], xs[c + 1])) ok++; }
-    if (ok / tot < 0.7) continue;
+    if (ok / tot < 0.7) { if (!inSplit) splitBands(lines, ys, hs, vs); return; }
     const done = Array.from({ length: R }, () => new Array(C).fill(false)), cells = [];
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
       if (done[r][c]) continue;
@@ -6156,7 +6156,22 @@ function ruledTables(items, rules) {                  // tables drawn with real 
     });
     const fss = cells.map(c => c.fs).filter(Boolean).sort((a, b) => a - b);
     tables.push({ type: 'gtable', xs, ys, cells, x0: xs[0], x1: xs[C], y0: ys[0], y1: ys[R], fs: fss[fss.length >> 1] || 10, font: domFont(cells.map(c => ({ font: c.font, str: c.text })).filter(c => c.font)) });
-  }
+    };
+  const splitBands = (lines, ys, hs, vs) => {         // stacked tables that share their borders (one dark block on the page): cut it into bands that have the same columns and make one table of each
+    const bands = [];
+    for (let r = 0; r + 1 < ys.length; r++) { const ya = ys[r], yb = ys[r + 1]; if (yb - ya < 3) continue; const key = cluster(vs.filter(l => l.y0 <= ya + TOL && l.y1 >= yb - TOL).map(l => l.x0)); bands.push({ ya, yb, key }); }
+    const groups = [];
+    for (const bd of bands) { const g = groups[groups.length - 1]; if (g && g.key.length === bd.key.length && g.key.every((x, i) => Math.abs(x - bd.key[i]) <= TOL)) g.yb = bd.yb; else groups.push({ ya: bd.ya, yb: bd.yb, key: bd.key }); }
+    if (groups.length < 2 && groups.length && groups[0].ya <= ys[0] + TOL && groups[0].yb >= ys[ys.length - 1] - TOL) return;
+    for (const g of groups) {
+      if (g.key.length < 2) continue;
+      const sub = [];
+      hs.forEach(l => { if (l.y0 >= g.ya - TOL && l.y0 <= g.yb + TOL) sub.push(l); });
+      vs.forEach(l => { if (l.y1 > g.ya + TOL && l.y0 < g.yb - TOL) sub.push({ x0: l.x0, x1: l.x1, y0: Math.max(l.y0, g.ya), y1: Math.min(l.y1, g.yb), w: l.w }); });
+      tryBuild(sub, true);
+    }
+  };
+  for (const { lines } of merged) tryBuild(lines, false);
   return { tables, rest: items.filter((_, i) => !used.has(i)) };
 }
 function itemsToBlocks(items, scanned) {
