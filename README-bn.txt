@@ -291,3 +291,4 @@ v71: PDF->Word: table-er bhetore '1. ... 2. ... 3. ...' ba 'a) b)' list-er proti
 v71 extra: PDF-er ছোট tick box (Yes/No, Excellent/Good...) ekhon Word e ☐ box hishebe ashe, label-er pashe ek line-e.
 
 v72: PDF->Word: table-er khali (empty) pătla row ar Word-e 12pt hoye table lomba kortona; table-er niche-ghesha lekha table-er bhitor jay; text-er condense 6% (Word-e line bhenge extra line na hoy). Page 2 'To be filled by...' overlap kombe.
+v72 extra: table-er line-spacing Word-er natural line-er cheye boro chilo (proti row-e ~0.5pt beshi), tai Word-e 30 row-e ~15pt lomba hoye page bhenge jacchilo; ekhon natural.
