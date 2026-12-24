@@ -286,3 +286,6 @@ v69: PDF->Word: puro transparent chobi (kichu dekha jay na) ar loss-hoye-jawa-tr
 v69 extra: PDF-er table-er line (border) gulo ekhon Word er header-e boshe, tai body edit korar somoy line dhore tene kalo box banano jay na. Line gulo Word e halka dim dekhate pare, kintu print e thik thake.
 
 v70: PDF->Word: choto choto table (1 row, 1 cell box shoho) ekhon sobi asol Word table hoy, tai table-er kone-r handle diye select kore move kora jay. Ekta bor jora-lagano table-ke row-er column onujayi bhag kore alada table kora hoy. Table-er line (border) Word-er header-e thake, tai line tene kalo box hoy na. Notun: ekhon prottek table-er majhe line gap choto.
+
+v71: PDF->Word: table-er bhetore '1. ... 2. ... 3. ...' ba 'a) b)' list-er proti line ekhon alada paragraph (age ek line-e jure jeto).
+v71 extra: PDF-er ছোট tick box (Yes/No, Excellent/Good...) ekhon Word e ☐ box hishebe ashe, label-er pashe ek line-e.

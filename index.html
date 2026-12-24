@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-Ks9CSxGE15AyGkKmYGC37w542o1fbp6QnaI8J2poP8Q=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-+LkjFsqODuHw/1Shj+jeOswkBz64Eb9APKWjaYt1Yf8=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1696,7 +1696,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v70 · 24 Dec 2026';
+const APP_VERSION = 'v71 · 25 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -2039,7 +2039,7 @@ function toolPdf2Word() {
       let gts = [];
       if (mode.value === 'smart') {
         const its = await pageTextItems(n, true); scanned = !!its.ocr; let rest = its;
-        if (!scanned && layoutSel.value !== 'flow') { rules = await pageRuleLines(n); try { const g = ruledTables(its, rules); gts = g.tables; rest = g.rest; } catch (e) { console.warn('grid', e); gts = []; rest = its; } }
+        if (!scanned && layoutSel.value !== 'flow') { rules = pullTickBoxes(await pageRuleLines(n), its); try { const g = ruledTables(its, rules); gts = g.tables; rest = g.rest; } catch (e) { console.warn('grid', e); gts = []; rest = its; } }
         blocks = itemsToBlocks(rest, scanned);
         if (gts.length) { rules = rules.filter(r => !gts.some(t => r.x1 >= t.x0 - 2 && r.x0 <= t.x1 + 2 && r.y1 >= t.y0 - 2 && r.y0 <= t.y1 + 2)); blocks = blocks.concat(gts); blocks.sort((a, b) => (a.type === 'gtable' ? a.y0 : (a.y0 != null ? a.y0 : 0)) - (b.type === 'gtable' ? b.y0 : (b.y0 != null ? b.y0 : 0))); }
       }
@@ -2117,7 +2117,7 @@ function toolPdf2Word() {
               rowsG.push(new TableRow({ height: { value: rh, rule: AT }, cantSplit: true, children: all.map(ce => {
                 const w = widths.slice(ce.c, ce.c + ce.cs).reduce((a2, c2) => a2 + c2, 0), isCont = ce.r !== r, fs = ce.fs || b.fs, lh = Math.max(40, Math.round(fs * (hasBn(ce.text) ? 1.5 : 1.2) * 20));
                 const cw = b.xs[ce.c + ce.cs] - b.xs[ce.c], grp = [];                         // lines of one wrapped sentence become one paragraph; lines with another font, size or a short line stay separate
-                if (!isCont) (ce.lines || []).forEach(l => { const g = grp[grp.length - 1], sameF = g && JSON.stringify(g.font) === JSON.stringify(l.font) && Math.abs(g.fs - l.fs) < 0.3; if (g && sameF && b.xs[ce.c + ce.cs] - g.x1 < 0.25 * cw) { g.text += ' ' + l.text; g.x1 = l.x1; } else grp.push({ text: l.text, font: l.font, fs: l.fs, x1: l.x1 }); });
+                if (!isCont) (ce.lines || []).forEach(l => { const g = grp[grp.length - 1], sameF = g && JSON.stringify(g.font) === JSON.stringify(l.font) && Math.abs(g.fs - l.fs) < 0.3; if (g && sameF && b.xs[ce.c + ce.cs] - g.x1 < 0.25 * cw && !/^(\d+[.)]|[a-z][.)]|[•·▪-])\s/i.test(l.text.trim())) { g.text += ' ' + l.text; g.x1 = l.x1; } else grp.push({ text: l.text, font: l.font, fs: l.fs, x1: l.x1 }); });
                 const al = ce.align === 'ctr' ? AL.CENTER : ce.align === 'r' ? AL.RIGHT : AL.LEFT, pars = grp.length ? grp.map(g => new Paragraph({ run: { size: gsz(g.fs) }, alignment: al, spacing: { before: 0, after: 0, line: Math.max(40, Math.round(g.fs * (hasBn(g.text) ? 1.5 : 1.2) * 20)), lineRule: 'atLeast' }, children: [new TextRun({ text: g.text, size: gsz(g.fs), scale: gsc(g.fs), ...fontProps(g.font || ce.font || b.font || null, false) })] })) : [new Paragraph({ run: { size: gsz(fs) }, spacing: { before: 0, after: 0, line: lh, lineRule: 'atLeast' }, children: [] })];
                 return new TableCell({ width: { size: w, type: WidthType.DXA }, columnSpan: ce.cs > 1 ? ce.cs : undefined, verticalMerge: ce.rs > 1 ? (isCont ? VM.CONTINUE : VM.RESTART) : undefined, verticalAlign: (ce.lines && ce.lines.length > 1 && (ce.lines.length > 2 || ce.lines[0].fs !== ce.lines[1].fs)) ? VA.TOP : VA.CENTER, borders: bds, margins: { top: 0, bottom: 0, left: padL, right: 10 }, children: pars });
               }) }));
@@ -5911,6 +5911,26 @@ async function pageImages(n, pw, ph) {                 // small pictures on the 
   } catch (e) { console.warn('images', e); }
   return out;
 }
+function pullTickBoxes(rules, its) {                  // small separate squares (tick boxes) become a box character in the text, so they do not disturb the table grid
+  const T = 1.5, hs = rules.filter(r => r.y0 === r.y1), vs = rules.filter(r => r.x0 === r.x1), gone = new Set(), add = [];
+  const near = (a, b) => Math.abs(a - b) <= T;
+  for (const a of hs) {
+    const w = a.x1 - a.x0; if (w < 7 || w > 40 || gone.has(a)) continue;
+    const b = hs.find(q => q !== a && !gone.has(q) && near(q.x0, a.x0) && near(q.x1, a.x1) && q.y0 - a.y0 >= 7 && q.y0 - a.y0 <= 40 && Math.abs((q.y0 - a.y0) - w) <= 14);
+    if (!b) continue;
+    const l = vs.find(q => !gone.has(q) && near(q.x0, a.x0) && near(q.y0, a.y0) && near(q.y1, b.y0)), r = vs.find(q => !gone.has(q) && near(q.x0, a.x1) && near(q.y0, a.y0) && near(q.y1, b.y0));
+    if (!l || !r) continue;
+    const alone = !rules.some(q => !(q === a || q === b || q === l || q === r) && ((q.y0 === q.y1 && (near(q.y0, a.y0) || near(q.y0, b.y0)) && q.x1 > a.x0 - T && q.x0 < a.x1 + T) || (q.x0 === q.x1 && (near(q.x0, a.x0) || near(q.x0, a.x1)) && q.y1 > a.y0 - T && q.y0 < b.y0 + T)));
+    if (!alone) continue;
+    [a, b, l, r].forEach(q => gone.add(q));
+    const sz = Math.min(14, Math.max(8, Math.min(w, b.y0 - a.y0) * 0.9));
+    const lab = its.filter(i => i.y >= a.y0 && i.y <= b.y0 + 2 && i.x > a.x0 - 70 && i.x < a.x1 + 70 && !/^[\u2610\u25CB]$/.test(i.str)).sort((p, q) => Math.abs(p.x - a.x0) - Math.abs(q.x - a.x0))[0];   // a word beside the box sets the baseline, so 'Yes [ ] No [ ]' stays on one line
+    add.push({ x: a.x0, y: lab ? lab.y : b.y0 - Math.max(1, ((b.y0 - a.y0) - sz) / 2), w: sz, fs: sz, str: '\u2610', font: { name: 'Segoe UI Symbol', bold: false, italic: false } });
+  }
+  if (!add.length) return rules;
+  add.forEach(i => its.push(i));
+  return rules.filter(q => !gone.has(q));
+}
 async function pageRuleLines(n) {                     // straight lines and thin boxes drawn in the PDF (table grids, underlines): [{x0,y0,x1,y1,w}] in points from the top-left
   const out = [], seen = new Set();
   try {
@@ -6000,6 +6020,15 @@ async function pageTextItems(n, withFonts) {          // [{x, y (baseline, from 
     if (typeof it.str !== 'string' || !it.str.trim()) continue;
     const t = pdfjsLib.Util.transform(vp.transform, it.transform), fs = Math.hypot(t[2], t[3]) || 10;
     out.push({ x: t[4], y: t[5], w: (it.width || 0) * vp.scale, fs, str: it.str, font: fontOf(it.fontName) });
+  }
+  if (withFonts) {                                       // tick boxes of a fillable form are not text: put a box character where each one sits
+    try {
+      for (const an of await page.getAnnotations()) {
+        if (an.subtype !== 'Widget' || !(an.checkBox || an.radioButton) || !an.rect) continue;
+        const r = vp.convertToViewportRectangle(an.rect), x0 = Math.min(r[0], r[2]), x1 = Math.max(r[0], r[2]), y0 = Math.min(r[1], r[3]), y1 = Math.max(r[1], r[3]), sz = Math.min(14, Math.max(7, Math.min(x1 - x0, y1 - y0)));
+        out.push({ x: x0, y: y1 - 1, w: sz, fs: sz, str: an.radioButton ? '\u25CB' : '\u2610', font: { name: 'Segoe UI Symbol', bold: false, italic: false } });
+      }
+    } catch {}
   }
   if (out.reduce((a, x) => a + x.str.replace(/\s/g, '').length, 0) < 25 && S.ocr[n] && S.ocr[n].words) {
     out.length = 0;     // scanned page: use the OCR words
