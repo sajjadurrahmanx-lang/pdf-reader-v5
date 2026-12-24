@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-6JZTG0j/wPxiKnzwo2SpBlkhiTSzc4VvgT524VU4TR4=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-HpvDtTcdIzG0hGv4U9Mi6xZQ3hFt/IRMMvJIi4LL29E=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1696,7 +1696,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v66 · 23 Dec 2026';
+const APP_VERSION = 'v68 · 24 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -2079,6 +2079,7 @@ function toolPdf2Word() {
           return fontProps(f || b.font || null, !f && !b.font && ri === 0 && b.rows.length > 2);
         };
         const spacer = () => new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: [new TextRun({ text: '', size: 2 })] });
+        let flowY = 10 + 1 + (pgx.pics && pgx.pics.length ? 1 : 0);                            // where the next flowing (not floating) table can start, in pt from the page top
         for (const b of pgx.blocks) {
           if (b.type === 'p' && layoutSel.value !== 'frames' && b.lines.every(l => l.cells.length === 1)) {              // a paragraph: every line of the PDF stays one line, so the text can never run past the box edge of the PDF
             const ls = b.lines, pitch = ls.length > 1 ? (ls[ls.length - 1].y - ls[0].y) / (ls.length - 1) : 0, fs0 = b.fs || 11;
@@ -2103,6 +2104,7 @@ function toolPdf2Word() {
           } else if (b.type === 'gtable') {                                              // a table with drawn grid lines: one real Word table, same columns, rows and merged cells as the PDF
             const VM = D.VerticalMergeType || { RESTART: 'restart', CONTINUE: 'continue' }, AL = D.AlignmentType || { LEFT: 'left', CENTER: 'center', RIGHT: 'right' }, VA = D.VerticalAlign || { CENTER: 'center', TOP: 'top' };
             const C = b.xs.length - 1, R = b.ys.length - 1, widths = []; let acc = 0;
+            const gsz = f => Math.max(2, Math.round(f * 2)), gsc = f => Math.max(50, Math.min(100, Math.round(100 * f / (gsz(f) / 2) * 0.97)));   // tiny PDF text (under 3 pt) keeps its real size: nearest half point, the rest by narrowing the letters
             for (let c = 0; c < C; c++) { const e = Math.round((b.xs[c + 1] - b.xs[0]) * 20); widths.push(Math.max(20, e - acc)); acc += widths[c]; }
             const gaps = b.cells.filter(ce => ce.align === 'l' && ce.lines && ce.lines.length).map(ce => Math.min(...ce.lines.map(l => l.x)) - b.xs[ce.c]).sort((p2, q2) => p2 - q2), padL = Math.max(10, Math.min(60, Math.round((gaps[gaps.length >> 1] || 1) * 20)));   // the cell padding of the PDF
             const bd = { style: BorderStyle.SINGLE, size: 4, color: '404040' }, bds = { top: bd, bottom: bd, left: bd, right: bd };
@@ -2112,17 +2114,18 @@ function toolPdf2Word() {
             const rowsG = [];
             for (let r = 0; r < R; r++) {
               const all = byRow[r].concat(cont.get(r) || []).sort((p, q) => p.c - q.c), rh = Math.max(40, Math.round((b.ys[r + 1] - b.ys[r]) * 20));
-              rowsG.push(new TableRow({ height: { value: rh, rule: HR.EXACT }, cantSplit: true, children: all.map(ce => {
+              rowsG.push(new TableRow({ height: { value: rh, rule: AT }, cantSplit: true, children: all.map(ce => {
                 const w = widths.slice(ce.c, ce.c + ce.cs).reduce((a2, c2) => a2 + c2, 0), isCont = ce.r !== r, fs = ce.fs || b.fs, lh = Math.max(40, Math.round(fs * (hasBn(ce.text) ? 1.5 : 1.2) * 20));
                 const cw = b.xs[ce.c + ce.cs] - b.xs[ce.c], grp = [];                         // lines of one wrapped sentence become one paragraph; lines with another font, size or a short line stay separate
                 if (!isCont) (ce.lines || []).forEach(l => { const g = grp[grp.length - 1], sameF = g && JSON.stringify(g.font) === JSON.stringify(l.font) && Math.abs(g.fs - l.fs) < 0.3; if (g && sameF && b.xs[ce.c + ce.cs] - g.x1 < 0.25 * cw) { g.text += ' ' + l.text; g.x1 = l.x1; } else grp.push({ text: l.text, font: l.font, fs: l.fs, x1: l.x1 }); });
-                const al = ce.align === 'ctr' ? AL.CENTER : ce.align === 'r' ? AL.RIGHT : AL.LEFT, pars = grp.length ? grp.map(g => new Paragraph({ alignment: al, spacing: { before: 0, after: 0, line: Math.max(40, Math.round(g.fs * (hasBn(g.text) ? 1.5 : 1.2) * 20)), lineRule: 'exact' }, children: [new TextRun({ text: g.text, size: hs(g.fs), ...fontProps(g.font || ce.font || b.font || null, false) })] })) : [new Paragraph({ spacing: { before: 0, after: 0, line: lh, lineRule: 'exact' }, children: [] })];
+                const al = ce.align === 'ctr' ? AL.CENTER : ce.align === 'r' ? AL.RIGHT : AL.LEFT, pars = grp.length ? grp.map(g => new Paragraph({ run: { size: gsz(g.fs) }, alignment: al, spacing: { before: 0, after: 0, line: Math.max(40, Math.round(g.fs * (hasBn(g.text) ? 1.5 : 1.2) * 20)), lineRule: 'atLeast' }, children: [new TextRun({ text: g.text, size: gsz(g.fs), scale: gsc(g.fs), ...fontProps(g.font || ce.font || b.font || null, false) })] })) : [new Paragraph({ run: { size: gsz(fs) }, spacing: { before: 0, after: 0, line: lh, lineRule: 'atLeast' }, children: [] })];
                 return new TableCell({ width: { size: w, type: WidthType.DXA }, columnSpan: ce.cs > 1 ? ce.cs : undefined, verticalMerge: ce.rs > 1 ? (isCont ? VM.CONTINUE : VM.RESTART) : undefined, verticalAlign: (ce.lines && ce.lines.length > 1 && (ce.lines.length > 2 || ce.lines[0].fs !== ce.lines[1].fs)) ? VA.TOP : VA.CENTER, borders: bds, margins: { top: 0, bottom: 0, left: padL, right: 10 }, children: pars });
               }) }));
             }
             const tw = widths.reduce((a2, c2) => a2 + c2, 0);
-            kids.push(new Table({ rows: rowsG, columnWidths: widths, layout: TL.FIXED, width: { size: tw, type: WidthType.DXA },
-              float: { horizontalAnchor: TA.PAGE, verticalAnchor: TA.PAGE, absoluteHorizontalPosition: Math.max(0, Math.round(b.x0 * 20) - padL), absoluteVerticalPosition: Math.max(0, Math.round(b.y0 * 20)), overlap: OV.OVERLAP } }));
+            kids.push(new Paragraph({ spacing: { before: 0, after: 0, line: Math.max(20, Math.round((b.y0 - flowY) * 20)), lineRule: 'exact' }, children: [new TextRun({ text: '', size: 2 })] }));
+            kids.push(new Table({ rows: rowsG, columnWidths: widths, layout: TL.FIXED, width: { size: tw, type: WidthType.DXA }, indent: { size: Math.max(0, Math.round(b.x0 * 20) - 200 + padL), type: WidthType.DXA } }));   // an ordinary table in the text (not floating): Word selects it with its corner handle, whole rows and columns select and move together
+            flowY = b.y1 + 1;
             kids.push(spacer());
           } else if (b.type === 'table') {                                                // a real Word table, floating at its place
             const lh = Math.round(lhOf(b) * 20), n = b.colX.length, ext = Math.max(40, b.right - b.left), left = Math.max(0, b.left), room = Math.max(60, pgx.w - left - 1);

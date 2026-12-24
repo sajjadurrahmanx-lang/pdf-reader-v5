@@ -268,3 +268,15 @@ PDF -> PowerPoint ("Best for editing"):
 - Bold/italic font-er asol weight theke dhora hoy (font-er naam "7" hole-o).
 - PowerPoint-e font alada hole line-er width mil rakhar jonno size/letter-spacing ektu thik hoy.
 - Text edit korar jonno PowerPoint-e "Best for editing" mode-i use koro (default).
+
+--- v67 (23 Dec 2026) ---
+PDF -> Word table: text-er uporer ongsho kete jaoa fix.
+- Karon: ekhane PDF-er text khub chhoto (prai 1.8 pt), kintu Word-e minimum 3pt dhora hoto. Tai text boro hoye lombha hoto ar line-height choto hoye uporer dik kete jeto.
+- Ekhon text-er asol size (nearest 1.0/1.5/2.0 pt) + letter narrow kore PDF-er moto width-e boshano hoy.
+- Row height ekhon "at least" (kete jabe na), line-spacing o at-least. Table PDF-er moto 1 page-e thake.
+
+--- v68 (24 Dec 2026) ---
+PDF -> Word table ekhon "floating" na, sadharon (inline) Word table.
+- Table-er bam-uporer kone-r handle (✥) diye pura table select kora jay, row/column select kore ekshathe move korano jay.
+- Age floating chhilo, tai select korte kosto hoto ar 2/3 line ekshathe move hoto na.
+- Table-er jayga PDF-er moto-i thake (uporer spacer diye).
