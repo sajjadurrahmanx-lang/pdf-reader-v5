@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-pXiZ/8x745yHGERPi9mT7gADoU+cfAvsMzcExNjikwg=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-vqg5OgKXjH9IcHCiggsDs/9rnX6ZJYKQW9VDzut3jJk=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1696,7 +1696,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v76 · 25 Dec 2026';
+const APP_VERSION = 'v77 · 25 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -8574,6 +8574,10 @@ async function docxToDom(buf, notes) {
         const sp = Array.from(wsp.children).find(c => c.localName === 'spPr'), fe = sp && Array.from(sp.children).find(c => c.localName === 'solidFill'), fc = fe && fe.getElementsByTagNameNS('*', 'srgbClr')[0];
         if (fc && wdHex(fc.getAttribute('val'))) holder.style.backgroundColor = '#' + fc.getAttribute('val');
         const ln = sp && Array.from(sp.children).find(c => c.localName === 'ln'); if (ln && !Array.from(ln.children).some(c => c.localName === 'noFill') && ln.getElementsByTagNameNS('*', 'srgbClr')[0]) holder.style.border = Math.max(0.5, (+ln.getAttribute('w') || 9525) / 12700) + 'pt solid #' + ln.getElementsByTagNameNS('*', 'srgbClr')[0].getAttribute('val');
+        if (fc && !holder.style.border && (gb.h <= 3 || gb.w <= 3)) {   // a thin line drawn as a filled bar: make it a real border, which always prints
+          const col = '#' + fc.getAttribute('val'); holder.style.backgroundColor = '';
+          if (gb.h <= gb.w) { holder.style.height = '0'; holder.style.borderTop = Math.max(0.5, gb.h) + 'pt solid ' + col; } else { holder.style.width = '0'; holder.style.borderLeft = Math.max(0.5, gb.w) + 'pt solid ' + col; }
+        }
         if (!fc && !holder.style.border) return out;
       } else return out;
       absList.push(holder); return out;
@@ -8716,6 +8720,7 @@ async function docxToDom(buf, notes) {
     if (mg) { pg.mt = Math.max(0, (wdN(mg, 'top') ?? 1440) / 20); pg.mb = Math.max(0, (wdN(mg, 'bottom') ?? 1440) / 20); pg.ml = Math.max(0, (wdN(mg, 'left') ?? 1440) / 20); pg.mr = Math.max(0, (wdN(mg, 'right') ?? 1440) / 20); }
   }
   const root = document.createElement('div'); root.className = 'wdoc';
+  root.style.setProperty('print-color-adjust', 'exact'); root.style.setProperty('-webkit-print-color-adjust', 'exact');   // colours, shading and lines print even when the browser's 'Background graphics' box is off
   const partDom = async (typeName) => {
     if (!sect) return null; const ref = wdK(sect, typeName).find(r => (wdA(r, 'type') || 'default') === 'default'); if (!ref) return null;
     const rid = ref.getAttributeNS(WD_R, 'id') || ref.getAttribute('r:id'), rel = rels.get(rid); if (!rel) return null;
