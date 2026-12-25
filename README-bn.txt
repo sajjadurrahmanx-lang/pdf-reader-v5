@@ -298,3 +298,5 @@ v73: PDF->Word: table-er row-er unchai 4% kom (Word-e row ektu boro hoye page-er
 v74: PDF->Word: table-er cell-er daan-dik-e text border-e lege jeto (right margin barano), table-er opore-r lekha ar table-er majhe ektu jayga.
 
 v75: PDF->Word: table-er bam-dik-e cell-padding barano (lekha border-e lege jeto, jemon 10.13 'Has'). Notun bug (poro-por 3 version-e hoyechilo) nai.
+
+v76: Word->PDF: je Word file-e text box, line, ar vasha-jayga-r table ache (ei app-er PDF->Word file) shegulo ekhon PDF-e thik jayga-y boshe; table ar border ar gayeb hoy na. Sadharon Word file age-er moto.

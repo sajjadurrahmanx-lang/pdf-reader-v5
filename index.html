@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-uA638K6wCUWOhXUp/xp+zgBg8BFfo5WZuinFNM96uCE=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-pXiZ/8x745yHGERPi9mT7gADoU+cfAvsMzcExNjikwg=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1696,7 +1696,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v75 · 25 Dec 2026';
+const APP_VERSION = 'v76 · 25 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -8536,6 +8536,17 @@ async function docxToDom(buf, notes) {
     return sp;
   };
   const ptOf = emu => Math.max(1, Math.min(2000, (+emu || 0) / 12700));
+  const exact = docX.getElementsByTagNameNS('*', 'anchor').length > 0 && docX.getElementsByTagNameNS('*', 'wsp').length > 0;   // a page-exact file (text boxes and lines at fixed places, as this app makes them)
+  let absList = null; const curSec = { ml: 0, mt: 0 };
+  const emuPt = v => (+v || 0) / 12700;
+  const anchorBox = (anc) => {                            // where a floating object sits on the page, in points
+    const k = (e, n) => e && Array.from(e.children).find(c => c.localName === n);
+    const ph = k(anc, 'positionH'), pv = k(anc, 'positionV'), ex = k(anc, 'extent');
+    if (!ph || !pv || !ex) return null;
+    const oh = k(ph, 'posOffset'), ov = k(pv, 'posOffset'); if (!oh || !ov) return null;
+    const rh = ph.getAttribute('relativeFrom'), rv = pv.getAttribute('relativeFrom');
+    return { x: emuPt(oh.textContent) + (rh === 'margin' || rh === 'column' ? curSec.ml : 0), y: emuPt(ov.textContent) + (rv === 'margin' ? curSec.mt : 0), w: emuPt(ex.getAttribute('cx')), h: emuPt(ex.getAttribute('cy')), behind: anc.getAttribute('behindDoc') === '1' };
+  };
   async function drawingNodes(dr, ctx) {                 // pictures and text boxes inside a drawing / picture element
     const out = [];
     const walk = async (el, wsp) => {
@@ -8549,6 +8560,24 @@ async function docxToDom(buf, notes) {
         await walk(c, ln === 'wsp' || ln === 'shape' || ln === 'rect' || ln === 'roundrect' ? c : wsp);
       }
     };
+    const anc = exact && absList ? Array.from(dr.children).find(c => c.localName === 'anchor') : null, gb = anc ? anchorBox(anc) : null;
+    if (gb) {                                              // a floating object: put it at its place on the page and keep it out of the text flow
+      const holder = document.createElement('div'); bump(); holder.style.cssText = 'position:absolute;left:' + gb.x.toFixed(2) + 'pt;top:' + gb.y.toFixed(2) + 'pt;width:' + gb.w.toFixed(2) + 'pt;height:' + gb.h.toFixed(2) + 'pt;z-index:' + (gb.behind ? 0 : 2) + ';box-sizing:border-box';
+      const wsp = Array.from(anc.getElementsByTagNameNS('*', 'wsp'))[0], blip = anc.getElementsByTagNameNS('*', 'blip')[0], tbx = anc.getElementsByTagNameNS('*', 'txbxContent')[0];
+      if (tbx) {
+        const bp = wsp && Array.from(wsp.children).find(c => c.localName === 'bodyPr'), ins = (n, d) => bp && bp.getAttribute(n) != null ? emuPt(bp.getAttribute(n)) : d;
+        const bx = await textBox(tbx, wsp); bx.style.display = 'block'; bx.style.padding = [ins('tIns', 3.6), ins('rIns', 7.2), ins('bIns', 3.6), ins('lIns', 7.2)].map(v => v + 'pt').join(' ');
+        if (bp && bp.getAttribute('wrap') === 'none') bx.style.whiteSpace = 'nowrap'; bx.style.width = '100%'; bx.style.minHeight = '100%'; holder.append(bx);
+      } else if (blip) {
+        const rid = blip.getAttributeNS(WD_R, 'embed') || blip.getAttribute('r:embed'), url = rid && await image(rid); if (url) { const im = document.createElement('img'); bump(); im.src = url; im.alt = ''; im.style.cssText = 'width:100%;height:100%;display:block'; holder.append(im); }
+      } else if (wsp) {
+        const sp = Array.from(wsp.children).find(c => c.localName === 'spPr'), fe = sp && Array.from(sp.children).find(c => c.localName === 'solidFill'), fc = fe && fe.getElementsByTagNameNS('*', 'srgbClr')[0];
+        if (fc && wdHex(fc.getAttribute('val'))) holder.style.backgroundColor = '#' + fc.getAttribute('val');
+        const ln = sp && Array.from(sp.children).find(c => c.localName === 'ln'); if (ln && !Array.from(ln.children).some(c => c.localName === 'noFill') && ln.getElementsByTagNameNS('*', 'srgbClr')[0]) holder.style.border = Math.max(0.5, (+ln.getAttribute('w') || 9525) / 12700) + 'pt solid #' + ln.getElementsByTagNameNS('*', 'srgbClr')[0].getAttribute('val');
+        if (!fc && !holder.style.border) return out;
+      } else return out;
+      absList.push(holder); return out;
+    }
     await walk(dr, null);
     return out;
   }
@@ -8668,7 +8697,13 @@ async function docxToDom(buf, notes) {
     for (const c of Array.from(parent.children)) {
       const ln = c.localName;
       if (ln === 'p') { const ns = await paragraph(c, ctx), mt = ns.meta; if (mt && mt.ctx && prev && prev.ctx && prev.sid === mt.sid) { prev.last.style.marginBottom = '0'; mt.first.style.marginTop = '0'; } prev = mt && ns.length === 1 ? mt : null; ns.forEach(n => out.push(n)); }
-      else if (ln === 'tbl') { prev = null; out.push(await table(c, ctx)); const sp = document.createElement('div'); sp.style.height = '0'; out.push(sp); }
+      else if (ln === 'tbl') {
+        prev = null; const te = await table(c, ctx), tpp = exact && absList ? wdK1(wdK1(c, 'tblPr'), 'tblpPr') : null;
+        if (tpp && tpp.getAttribute('w:tblpX') != null || tpp && tpp.getAttribute('w:tblpY') != null) {   // a floating table: at its place on the page
+          const va = tpp.getAttribute('w:vertAnchor') || 'text', ha = tpp.getAttribute('w:horzAnchor') || 'text', X = (+tpp.getAttribute('w:tblpX') || 0) / 20, Y = (+tpp.getAttribute('w:tblpY') || 0) / 20;
+          te.style.position = 'absolute'; te.style.left = (X + (ha === 'margin' || ha === 'text' ? curSec.ml : 0)) + 'pt'; te.style.top = (Y + (va === 'margin' || va === 'text' ? curSec.mt : 0)) + 'pt'; te.style.zIndex = '1'; te.style.marginLeft = '0'; absList.push(te);
+        } else { out.push(te); const sp = document.createElement('div'); sp.style.height = '0'; out.push(sp); }
+      }
       else if (ln === 'sdt') { const sc = wdK1(c, 'sdtContent'); if (sc) (await blocks(sc, ctx)).forEach(n => out.push(n)); }
       else if (['customXml', 'ins', 'moveTo', 'smartTag'].includes(ln)) (await blocks(c, ctx)).forEach(n => out.push(n));
     }
@@ -8688,7 +8723,28 @@ async function docxToDom(buf, notes) {
   };
   const hdr = await partDom('headerReference');
   if (hdr) { const k = await blocks(hdr, { tblP: null, tblR: null }); if (k.some(n => (n.textContent || '').replace(/​/g, '').trim() || (n.querySelector && n.querySelector('img')))) { const d = document.createElement('div'); d.className = 'whdr'; k.forEach(n => d.append(n)); root.append(d); notes.add('The page header is shown once at the top (not repeated on every page).'); } }
-  (await blocks(body, { tblP: null, tblR: null })).forEach(n => root.append(n));
+  if (exact) {                                           // every section is one page: a box of the page size, with floating things placed inside it
+    const secOf = sp => { const sz = sp && wdK1(sp, 'pgSz'), mg = sp && wdK1(sp, 'pgMar'); return { w: sz ? (wdN(sz, 'w') || 11906) / 20 : pg.w, h: sz ? (wdN(sz, 'h') || 16838) / 20 : pg.h, mt: mg ? (wdN(mg, 'top') ?? 0) / 20 : 0, mr: mg ? (wdN(mg, 'right') ?? 0) / 20 : 0, mb: mg ? (wdN(mg, 'bottom') ?? 0) / 20 : 0, ml: mg ? (wdN(mg, 'left') ?? 0) / 20 : 0 }; };
+    const closeSec = async (items, sp, list) => {
+      const g = secOf(sp), box = document.createElement('div'); box.className = 'wpage'; box.style.cssText = 'position:relative;overflow:hidden;box-sizing:border-box;isolation:isolate;break-after:page;width:' + g.w + 'pt;height:' + g.h + 'pt;padding:' + g.mt + 'pt ' + g.mr + 'pt ' + g.mb + 'pt ' + g.ml + 'pt';
+      items.forEach(n => box.append(n)); list.forEach(n => box.append(n)); root.append(box);
+    };
+    const firstSp = Array.from(body.children).find(c => c.localName === 'p' && wdK1(wdK1(c, 'pPr'), 'sectPr')); const g0 = secOf(firstSp ? wdK1(wdK1(firstSp, 'pPr'), 'sectPr') : sect); pg.w = g0.w; pg.h = g0.h; pg.mt = pg.mr = pg.mb = pg.ml = 0;
+    let items = [], list = []; absList = list;
+    const hdrOf = async sp => {                          // lines and pictures kept in the page header: placed on this page, too
+      const ref = sp && wdK(sp, 'headerReference').find(r => (wdA(r, 'type') || 'default') === 'default'); if (!ref) return;
+      const rid = ref.getAttributeNS(WD_R, 'id') || ref.getAttribute('r:id'), rel = rels.get(rid); if (!rel) return;
+      const d = await parse('word/' + rel.t.replace(/^\/?word\//, '')); if (d) await blocks(d.documentElement, { tblP: null, tblR: null });
+    };
+    for (const c of Array.from(body.children)) {
+      if (c.localName === 'sectPr') continue;
+      const sp = c.localName === 'p' ? wdK1(wdK1(c, 'pPr'), 'sectPr') : null, g = secOf(sp || sect); curSec.ml = g.ml; curSec.mt = g.mt;
+      (await blocks({ children: [c] }, { tblP: null, tblR: null })).forEach(n => items.push(n));
+      if (sp) { await hdrOf(sp); await closeSec(items, sp, list); items = []; list = []; absList = list; }
+    }
+    if (items.length || list.length) { curSec.ml = secOf(sect).ml; curSec.mt = secOf(sect).mt; await hdrOf(sect); await closeSec(items, sect, list); }
+    absList = null; notes.add('This file was made with exact page positions: every page is placed as in the original.');
+  } else (await blocks(body, { tblP: null, tblR: null })).forEach(n => root.append(n));
   const ftr = await partDom('footerReference');
   if (ftr) { const k = await blocks(ftr, { tblP: null, tblR: null }); if (k.some(n => (n.textContent || '').replace(/​/g, '').trim() || (n.querySelector && n.querySelector('img')))) { const d = document.createElement('div'); d.className = 'wftr'; k.forEach(n => d.append(n)); root.append(d); notes.add('The page footer is shown once at the end (not repeated on every page).'); } }
   return { root, page: pg };
