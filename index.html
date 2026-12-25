@@ -5921,7 +5921,8 @@ function pullTickBoxes(rules, its) {                  // small separate squares 
     if (!b) continue;
     const l = vs.find(q => !gone.has(q) && near(q.x0, a.x0) && near(q.y0, a.y0) && near(q.y1, b.y0)), r = vs.find(q => !gone.has(q) && near(q.x0, a.x1) && near(q.y0, a.y0) && near(q.y1, b.y0));
     if (!l || !r) continue;
-    const alone = !rules.some(q => !(q === a || q === b || q === l || q === r) && ((q.y0 === q.y1 && (near(q.y0, a.y0) || near(q.y0, b.y0)) && q.x1 > a.x0 - T && q.x0 < a.x1 + T) || (q.x0 === q.x1 && (near(q.x0, a.x0) || near(q.x0, a.x1)) && q.y1 > a.y0 - T && q.y0 < b.y0 + T)));
+    const boxLen = Math.max(w, b.y0 - a.y0), maxLen = boxLen * 3 + 10;   // a nearby line much longer than the box itself is a real table/section border, not another checkbox of this same grid: it must not block reading this box as a lone tick-box
+    const alone = !rules.some(q => !(q === a || q === b || q === l || q === r) && ((q.y0 === q.y1 && (q.x1 - q.x0) <= maxLen && (near(q.y0, a.y0) || near(q.y0, b.y0)) && q.x1 > a.x0 - T && q.x0 < a.x1 + T) || (q.x0 === q.x1 && (q.y1 - q.y0) <= maxLen && (near(q.x0, a.x0) || near(q.x0, a.x1)) && q.y1 > a.y0 - T && q.y0 < b.y0 + T)));
     if (!alone) continue;
     [a, b, l, r].forEach(q => gone.add(q));
     const sz = Math.min(14, Math.max(8, Math.min(w, b.y0 - a.y0) * 0.9));
