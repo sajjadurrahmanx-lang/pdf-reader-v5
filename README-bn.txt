@@ -296,3 +296,5 @@ v72 extra: table-er line-spacing Word-er natural line-er cheye boro chilo (proti
 v73: PDF->Word: table-er row-er unchai 4% kom (Word-e row ektu boro hoye page-er shesh row porer page-e porto), 1-line row fixed height, Word-er line-spacing natural.
 
 v74: PDF->Word: table-er cell-er daan-dik-e text border-e lege jeto (right margin barano), table-er opore-r lekha ar table-er majhe ektu jayga.
+
+v75: PDF->Word: table-er bam-dik-e cell-padding barano (lekha border-e lege jeto, jemon 10.13 'Has'). Notun bug (poro-por 3 version-e hoyechilo) nai.

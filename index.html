@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-EZ9ezuXx6jcvm4AeVZuqaxhEJtWDAe4lNVvtvnpM++c=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-uA638K6wCUWOhXUp/xp+zgBg8BFfo5WZuinFNM96uCE=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1696,7 +1696,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v74 · 25 Dec 2026';
+const APP_VERSION = 'v75 · 25 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -2106,7 +2106,7 @@ function toolPdf2Word() {
             const C = b.xs.length - 1, R = b.ys.length - 1, widths = []; let acc = 0;
             const gsz = f => Math.max(2, Math.round(f * 2)), gsc = f => Math.max(50, Math.min(100, Math.round(100 * f / (gsz(f) / 2) * 0.94)));   // tiny PDF text (under 3 pt) keeps its real size: nearest half point, the rest by narrowing the letters
             for (let c = 0; c < C; c++) { const e = Math.round((b.xs[c + 1] - b.xs[0]) * 20); widths.push(Math.max(20, e - acc)); acc += widths[c]; }
-            const gaps = b.cells.filter(ce => ce.align === 'l' && ce.lines && ce.lines.length).map(ce => Math.min(...ce.lines.map(l => l.x)) - b.xs[ce.c]).sort((p2, q2) => p2 - q2), padL = Math.max(10, Math.min(60, Math.round((gaps[gaps.length >> 1] || 1) * 20)));   // the cell padding of the PDF
+            const gaps = b.cells.filter(ce => ce.align === 'l' && ce.lines && ce.lines.length).map(ce => Math.min(...ce.lines.map(l => l.x)) - b.xs[ce.c]).sort((p2, q2) => p2 - q2), padL = Math.max(50, Math.min(60, Math.round((gaps[gaps.length >> 1] || 1) * 20)));   // the cell padding of the PDF
             const bd = { style: BorderStyle.SINGLE, size: 4, color: '404040' }, bds = { top: bd, bottom: bd, left: bd, right: bd };
             const byRow = Array.from({ length: R }, () => []); b.cells.forEach(ce => byRow[ce.r].push(ce)); byRow.forEach(a => a.sort((p, q) => p.c - q.c));
             const cont = new Map();                                                      // cells hidden below a merged cell, per row
@@ -6174,7 +6174,7 @@ function ruledTables(items, rules) {                  // tables drawn with real 
     }
     const grid = Array.from({ length: R }, () => new Array(C)); cells.forEach(ce => { for (let a = ce.r; a < ce.r + ce.rs; a++) for (let b = ce.c; b < ce.c + ce.cs; b++) grid[a][b] = ce; });
     const find1 = (arr, v) => { let lo = 0, hi = arr.length - 2; if (v < arr[0] - 0.5 || v > arr[arr.length - 1] + 0.5) return -1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (arr[m] <= v) lo = m; else hi = m - 1; } return lo; };
-    items.forEach((it, idx) => { const c = find1(xs, it.x + it.w / 2), r = find1(ys, it.y - 0.3 * it.fs); if (r < 0 && c >= 0 && it.y - 0.3 * it.fs > ys[ys.length - 1] && it.y - 0.3 * it.fs - ys[ys.length - 1] <= 0.7 * it.fs && it.y - ys[ys.length - 1] < 1.2 * it.fs) r = ys.length - 2; if (c >= 0 && r >= 0 && grid[r][c]) { grid[r][c].its.push(it); used.add(idx); } });
+    items.forEach((it, idx) => { const c = find1(xs, it.x + it.w / 2), r = find1(ys, it.y - 0.3 * it.fs); if (c >= 0 && r >= 0 && grid[r][c]) { grid[r][c].its.push(it); used.add(idx); } });
     cells.forEach(ce => {
       const its = ce.its.sort((a, b) => a.y - b.y || a.x - b.x), ln = [];
       for (const it of its) { const l = ln[ln.length - 1]; if (l && Math.abs(it.y - l.y) <= 0.55 * Math.min(it.fs, l.fs)) { l.its.push(it); l.fs = Math.max(l.fs, it.fs); } else ln.push({ y: it.y, fs: it.fs, its: [it] }); }
