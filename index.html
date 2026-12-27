@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-YljYj8MttM2rN2N2oQoSdb4I549TSuFwMpC1PUC6cnM=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-bonzoqZlA5qCno8I6XAOvHm8wwBv0RWlbImMdIRLM3w=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -668,6 +668,11 @@ body.dark{
   body.dark .brand span{background:none;color:#fff!important}
   #empty .logo-lg{filter:drop-shadow(0 12px 22px rgba(196,18,31,.45))!important}
 }
+svg.icon{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.btn svg.icon{width:18px;height:18px;vertical-align:-3px}
+.toolbar .btn svg.icon{width:19px;height:19px}
+.tile .ti{color:#6d4aff}
+.tile .ti svg.icon{width:32px;height:32px}
 </style>
 </head>
 <body>
@@ -684,21 +689,72 @@ body.dark{
 <circle cx="372" cy="372" r="58" fill="#4f46e5"/>
 <path d="M372 334l9 25 25 9-25 9-9 25-9-25-25-9 25-9z" fill="#fff"/></symbol></svg>
 
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9H3z"/><path d="M3 9h18"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 12h8"/></symbol>
+<symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M19 12a7 7 0 0 0-12-5L5 9"/><path d="M4 17v-5h5"/><path d="M5 12a7 7 0 0 0 12 5l2-2"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h14v14l-4 4H5z"/><path d="M15 21v-5h5M8 8h8M8 12h8"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 20 4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11z"/><path d="m14.5 6.5 3 3"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M17 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></symbol>
+<symbol id="i-pages" viewBox="0 0 24 24"><rect x="4" y="4" width="13" height="16" rx="1"/><path d="M8 8h5M8 12h5M8 16h3M17 8h3v13H8v-1"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4"/><path d="M5 12v8h14v-8"/></symbol>
+<symbol id="i-tools" viewBox="0 0 24 24"><path d="m14 7 3-3 4 4-3 3M4 20l9-9M5 5l14 14M4 4l4 1 1 4-4 1-2-3z"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.6 1.7c-1.4 1.3-2.1 1.6-2.1 3.3M12 17.5v.1"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.5-3"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.5A8 8 0 0 1 8.5 4 8 8 0 1 0 20 15.5z"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M6 17H4V9h16v8h-2"/><path d="M7 14h10v7H7zM17 11h.01"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v4h16v-4"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></symbol>
+<symbol id="i-merge" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 13h7v7h-7zM11 7h3a3 3 0 0 1 3 3v3"/></symbol>
+<symbol id="i-organize" viewBox="0 0 24 24"><path d="M8 5h12M8 12h12M8 19h12"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 12 12M8 16 20 4"/></symbol>
+<symbol id="i-ocr" viewBox="0 0 24 24"><path d="M4 5V3h4M16 3h4v4M20 16v5h-4M8 21H4v-4"/><path d="M7 16 12 7l5 9M9 13h6"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/></symbol>
+<symbol id="i-word" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v5h4M8 12l1.5 5L12 12l2.5 5 1.5-5"/></symbol>
+<symbol id="i-ppt" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v5h4M8 16V11h3a2 2 0 0 1 0 4H8"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+<symbol id="i-html" viewBox="0 0 24 24"><path d="m8 5-5 7 5 7M16 5l5 7-5 7M14 4l-4 16"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM3 8V5a2 2 0 0 1 2-2M21 8V5a2 2 0 0 0-2-2M3 16v3a2 2 0 0 0 2 2M21 16v3a2 2 0 0 1-2 2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+<symbol id="i-straighten" viewBox="0 0 24 24"><path d="m4 18 12-12 4 4L8 20z"/><path d="m13 9 2 2M10 12l2 2M7 15l2 2"/></symbol>
+<symbol id="i-compress" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/><path d="m8 8 4 4m4-4-4 4m-4 4 4-4m4 4-4-4"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+<symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7-2M12 14v3"/></symbol>
+<symbol id="i-form" viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 11h2M14 11h2M9 15h2M14 15h2"/></symbol>
+<symbol id="i-invoice" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></symbol>
+<symbol id="i-create" viewBox="0 0 24 24"><path d="M5 3h10l4 4v8"/><path d="M15 3v5h4M5 21h7"/><path d="m15 19 5-5 2 2-5 5-3 1z"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h5l11-11a2.1 2.1 0 0 0-3-3L6 17z"/><path d="m15.5 7.5 3 3"/></symbol>
+<symbol id="i-number" viewBox="0 0 24 24"><path d="M8 4 6 20M16 4l-2 16M4 9h16M3 15h16"/></symbol>
+<symbol id="i-stamp" viewBox="0 0 24 24"><path d="M9 14a3 3 0 0 1 0-6c0-2 1-4 3-4s3 2 3 4a3 3 0 0 1 0 6l2 3H7zM5 20h14"/></symbol>
+<symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/><path d="M9 17a3 3 0 0 0 3 2"/></symbol>
+<symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13"/></symbol>
+<symbol id="i-redact" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/><path d="M3 4h18v16H3z"/></symbol>
+<symbol id="i-extract" viewBox="0 0 24 24"><rect x="3" y="4" width="12" height="16" rx="1"/><path d="M11 12h10m-4-4 4 4-4 4"/></symbol>
+<symbol id="i-convert" viewBox="0 0 24 24"><path d="M4 7h11m-3-3 3 3-3 3M20 17H9m3-3-3 3 3 3"/></symbol>
+</svg>
 
 <div class="toolbar" id="toolbar">
   <div class="brand" title="PDF Reader"><img src="icons/icon-192.png" alt="" width="32" height="32"><span>JS PDF Reader</span></div>
-  <button class="btn" id="btnSidebar" title="Sidebar (S)">☰</button>
-  <button class="btn" id="btnOpen" title="Open PDF (Ctrl+O)">📂<span class="hide-sm">Open</span></button>
+  <button class="btn" id="btnSidebar" title="Sidebar (S)"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+  <button class="btn" id="btnOpen" title="Open PDF (Ctrl+O)"><svg class="icon" aria-hidden="true"><use href="#i-open"></use></svg><span class="hide-sm">Open</span></button>
   <span class="sep"></span>
   <div class="page-ctl">
-    <button class="btn" id="btnPrev" title="Previous page">◀</button>
+    <button class="btn" id="btnPrev" title="Previous page"><svg class="icon" aria-hidden="true"><use href="#i-prev"></use></svg></button>
     <input id="pageInput" type="number" min="1" value="1" aria-label="Page number">
     <span class="muted">/ <span id="pageTotal">0</span></span>
-    <button class="btn" id="btnNext" title="Next page">▶</button>
+    <button class="btn" id="btnNext" title="Next page"><svg class="icon" aria-hidden="true"><use href="#i-next"></use></svg></button>
   </div>
   <span class="sep"></span>
-  <button class="btn" id="btnView" title="Page view: one page, two pages, book, many pages">📖</button>
-  <button class="btn" id="btnZoomOut" title="Zoom out (Ctrl −)">−</button>
+  <button class="btn" id="btnView" title="Page view: one page, two pages, book, many pages"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></button>
+  <button class="btn" id="btnZoomOut" title="Zoom out (Ctrl −)"><svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg></button>
   <select id="zoomSelect" title="Zoom">
     <option value="width">Fit width</option>
     <option value="page">Fit page</option>
@@ -706,29 +762,29 @@ body.dark{
     <option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option>
     <option value="3">300%</option>
   </select>
-  <button class="btn" id="btnZoomIn" title="Zoom in (Ctrl +)">+</button>
-  <button class="btn" id="btnRotate" title="Rotate (R)">⟳</button>
+  <button class="btn" id="btnZoomIn" title="Zoom in (Ctrl +)"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+  <button class="btn" id="btnRotate" title="Rotate (R)"><svg class="icon" aria-hidden="true"><use href="#i-rotate"></use></svg></button>
   <span class="grow"></span>
-  <button class="btn" id="btnSearch" title="Search (Ctrl+F)">🔍</button>
-  <button class="btn" id="btnBookmark" title="Bookmark this page (B)">☆</button>
-  <button class="btn" id="btnNoteTool" title="Place a sticky note on the page">🗒</button>
-  <button class="btn" id="btnStamp" title="Stamps: Approved, Draft, Confidential…">🏷</button>
-  <button class="btn" id="btnMark" title="Draw, type text and sign">✍</button>
-  <button class="btn" id="btnSpeak" title="Read aloud">🔊</button>
-  <button class="btn" id="btnEdit" title="Edit PDF: change text, add pictures">✏️</button>
-  <button class="btn" id="btnPageNum" title="Page numbers">🔢</button>
-  <button class="btn" id="btnTranslate" title="Translate this page">🌐</button>
-  <button class="btn" id="btnShare" title="Share this PDF (Gmail, WhatsApp…)">📤</button>
-  <button class="btn" id="btnForm" title="Fill form: save, flatten or clear" hidden>📋<span class="hide-sm">Form</span></button>
-  <button class="btn" id="btnTools" title="Tools &amp; converters">🧰<span class="hide-sm">Tools</span></button>
-  <button class="btn" id="btnHelp" title="Help and user manual">❓<span class="hide-sm">Help</span></button>
-  <button class="btn" id="btnUpdate" title="Check for update">🔄<span class="hide-sm">Update</span></button>
-  <button class="btn" id="btnInstall" title="Install as an app" hidden>📲<span class="hide-sm">Install</span></button>
-  <button class="btn" id="btnAcct" title="Sign in">👤</button>
-  <button class="btn" id="btnTheme" title="Dark mode (D)">🌙</button>
-  <button class="btn hide-sm" id="btnFull" title="Fullscreen (F)">⛶</button>
-  <button class="btn" id="btnPrint" title="Print (Ctrl+P)">🖨</button>
-  <button class="btn" id="btnDownload" title="Download (includes your highlights, notes and form entries)">⬇</button>
+  <button class="btn" id="btnSearch" title="Search (Ctrl+F)"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></button>
+  <button class="btn" id="btnBookmark" title="Bookmark this page (B)"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg></button>
+  <button class="btn" id="btnNoteTool" title="Place a sticky note on the page"><svg class="icon" aria-hidden="true"><use href="#i-note"></use></svg></button>
+  <button class="btn" id="btnStamp" title="Stamps: Approved, Draft, Confidential…"><svg class="icon" aria-hidden="true"><use href="#i-stamp"></use></svg></button>
+  <button class="btn" id="btnMark" title="Draw, type text and sign"><svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg></button>
+  <button class="btn" id="btnSpeak" title="Read aloud"><svg class="icon" aria-hidden="true"><use href="#i-volume"></use></svg></button>
+  <button class="btn" id="btnEdit" title="Edit PDF: change text, add pictures"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg></button>
+  <button class="btn" id="btnPageNum" title="Page numbers"><svg class="icon" aria-hidden="true"><use href="#i-number"></use></svg></button>
+  <button class="btn" id="btnTranslate" title="Translate this page"><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg></button>
+  <button class="btn" id="btnShare" title="Share this PDF (Gmail, WhatsApp…)"><svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg></button>
+  <button class="btn" id="btnForm" title="Fill form: save, flatten or clear" hidden><svg class="icon" aria-hidden="true"><use href="#i-form"></use></svg><span class="hide-sm">Form</span></button>
+  <button class="btn" id="btnTools" title="Tools &amp; converters"><svg class="icon" aria-hidden="true"><use href="#i-tools"></use></svg><span class="hide-sm">Tools</span></button>
+  <button class="btn" id="btnHelp" title="Help and user manual"><svg class="icon" aria-hidden="true"><use href="#i-help"></use></svg><span class="hide-sm">Help</span></button>
+  <button class="btn" id="btnUpdate" title="Check for update"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg><span class="hide-sm">Update</span></button>
+  <button class="btn" id="btnInstall" title="Install as an app" hidden><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg><span class="hide-sm">Install</span></button>
+  <button class="btn" id="btnAcct" title="Sign in"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg></button>
+  <button class="btn" id="btnTheme" title="Dark mode (D)"><svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg></button>
+  <button class="btn hide-sm" id="btnFull" title="Fullscreen (F)"><svg class="icon" aria-hidden="true"><use href="#i-full"></use></svg></button>
+  <button class="btn" id="btnPrint" title="Print (Ctrl+P)"><svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg></button>
+  <button class="btn" id="btnDownload" title="Download (includes your highlights, notes and form entries)"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg></button>
   <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
 </div>
 
@@ -1696,7 +1752,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v77 · 25 Dec 2026';
+const APP_VERSION = 'v79 · 27 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1740,6 +1796,7 @@ function toolHome() {
     ['⬛', 'Redact (black out)', 'Permanently hide names, numbers or any area', toolRedact, true],
     ['🏞', 'Extract images', 'Save the pictures inside the PDF as files (ZIP)', toolExtractImages, true]
   ];
+  const TOOL_ICON_NAMES = ['help', 'refresh', 'pages', 'image', 'merge', 'organize', 'cut', 'ocr', 'image', 'text', 'globe', 'table', 'word', 'ppt', 'convert', 'shield', 'word', 'html', 'table', 'text', 'scan', 'straighten', 'compress', 'lock', 'unlock', 'form', 'invoice', 'form', 'invoice', 'truck', 'create', 'edit', 'number', 'stamp', 'water', 'crop', 'redact', 'extract'];
   const tq = h('input', { type: 'search', className: 'tsearch', placeholder: '🔍 Search tools…  (e.g. invoice, merge, ocr)', autocomplete: 'off', spellcheck: false });
   tq.setAttribute('aria-label', 'Search tools');
   const tnone = h('div', { className: 'tool-hint', textContent: 'No tool found. Try another word.', hidden: true });
@@ -1751,11 +1808,14 @@ function toolHome() {
   tq.onkeydown = e => { if (e.key === 'Escape' && tq.value) { tq.value = ''; tq.oninput(); e.stopPropagation(); } else if (e.key === 'Enter') { const f = [...toolBody.querySelectorAll('.tile')].find(b => !b.hidden); if (f) f.click(); } };
   toolBody.replaceChildren(
     tq, tnone,
-    h('div', { className: 'tgrid' }, ...defs.map(([icon, title, desc, fn, needPdf, kw]) => {
+    h('div', { className: 'tgrid' }, ...defs.map(([icon, title, desc, fn, needPdf, kw], i) => {
       const b = h('button', { className: 'tile' + (needPdf && !S.pdf ? ' off' : ''), title: desc });
       b.dataset.k = (title + ' ' + desc + ' ' + (kw || '')).toLowerCase();
-      b.append(
-        h('span', { className: 'ti', textContent: icon }), h('span', { className: 'tl', textContent: title }));
+      const tiEl = h('span', { className: 'ti' });
+      const icName = TOOL_ICON_NAMES[i];
+      if (icName) tiEl.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-' + icName + '"></use></svg>';
+      else tiEl.textContent = icon;
+      b.append(tiEl, h('span', { className: 'tl', textContent: title }));
       b.setAttribute('aria-label', title + '. ' + desc);
       b.onclick = () => { if (needPdf && !S.pdf) { toast('Open a PDF first'); return; } fn(); };
       return b;

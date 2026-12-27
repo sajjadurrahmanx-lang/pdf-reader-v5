@@ -304,3 +304,5 @@ v76: Word->PDF: je Word file-e text box, line, ar vasha-jayga-r table ache (ei a
 v77: Word->PDF: browser-er print-e 'Background graphics' off thakleo table-er line/border/rong ekhon print hoy (age line gulo gayeb hoye jeto).
 
 v78: PDF->Word: form-er checkbox (☐) ekta row-er sathe lege thakle (jemon 9.13 form-er "1. Equipment meets intended use. Yes ☐ No ☐") age bhul kore notun ekta chhoto bhanga table hishebe dhora hoto, tai ei line ta upor-niche-r lekha-r sathe mishe/overlap hoye jeto. Ekhon eta thik dhora hoy, baki line-gulor moto (2. 3. 4.) sadharon lekha hishebe thake.
+
+v79: Toolbar-er upore r "Tools & converters" menu-r 38 ta tile-er purono emoji icon (📂 🔍 ✂ ইত্যাদি) ekhon notun pori-skar line-style SVG icon diye change kora hoyeche; shape/jaiga mottamuti age-r moto thakeche, khali icon-er design/color notun. Baki chhoto jaygay (Stamps, Invoice "Items", Help manual-er vitorer emoji) ekhono age-rokom ache.
