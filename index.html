@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-bonzoqZlA5qCno8I6XAOvHm8wwBv0RWlbImMdIRLM3w=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-jJ+e/gJogsXpy/egKXcdA08IaLY5Rasj1aqbxkAB17k=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -739,6 +739,7 @@ svg.icon{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:r
 <symbol id="i-redact" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/><path d="M3 4h18v16H3z"/></symbol>
 <symbol id="i-extract" viewBox="0 0 24 24"><rect x="3" y="4" width="12" height="16" rx="1"/><path d="M11 12h10m-4-4 4 4-4 4"/></symbol>
 <symbol id="i-convert" viewBox="0 0 24 24"><path d="M4 7h11m-3-3 3 3-3 3M20 17H9m3-3-3 3 3 3"/></symbol>
+<symbol id="i-seal" viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><path d="m9 10 2 2 4-4"/><path d="m8.5 16 -1.5 6 5-2.5 5 2.5-1.5-6"/></symbol>
 </svg>
 
 <div class="toolbar" id="toolbar">
@@ -1720,6 +1721,7 @@ const LIBS = {
   docx:    [['https://cdn.jsdelivr.net/npm/docx@7.5.0/build/index.js', 'https://cdn.jsdelivr.net/npm/docx@9.8.1/dist/index.umd.cjs'], 'docx'],
   mammoth: ['https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js', 'mammoth'],
   tesseract: ['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', 'Tesseract'],
+  forge:   ['https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js', 'forge'],
   pdfjs:   [CDN + '/build/pdf.min.js', 'pdfjsLib']
 };
 const libLoads = {};
@@ -1752,7 +1754,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v79 · 27 Dec 2026';
+const APP_VERSION = 'v80 · 28 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1794,9 +1796,10 @@ function toolHome() {
     ['💧', 'Watermark & page numbers', 'Stamp text on pages, number the pages (Bengali digits too)', toolStamp, true],
     ['📏', 'Crop pages', 'Cut white borders automatically or by margins', toolCrop, true],
     ['⬛', 'Redact (black out)', 'Permanently hide names, numbers or any area', toolRedact, true],
-    ['🏞', 'Extract images', 'Save the pictures inside the PDF as files (ZIP)', toolExtractImages, true]
+    ['🏞', 'Extract images', 'Save the pictures inside the PDF as files (ZIP)', toolExtractImages, true],
+    ['🪪', 'Digital signature (certificate)', 'Cryptographically sign the PDF with a device-only certificate (tamper-evident, with a Verify tool); self-signed, not identity-checked by an outside authority', toolDigitalSign, false, 'certificate sign signature legal validity pkcs7 cms self-signed ডিজিটাল স্বাক্ষর সার্টিফিকেট']
   ];
-  const TOOL_ICON_NAMES = ['help', 'refresh', 'pages', 'image', 'merge', 'organize', 'cut', 'ocr', 'image', 'text', 'globe', 'table', 'word', 'ppt', 'convert', 'shield', 'word', 'html', 'table', 'text', 'scan', 'straighten', 'compress', 'lock', 'unlock', 'form', 'invoice', 'form', 'invoice', 'truck', 'create', 'edit', 'number', 'stamp', 'water', 'crop', 'redact', 'extract'];
+  const TOOL_ICON_NAMES = ['help', 'refresh', 'pages', 'image', 'merge', 'organize', 'cut', 'ocr', 'image', 'text', 'globe', 'table', 'word', 'ppt', 'convert', 'shield', 'word', 'html', 'table', 'text', 'scan', 'straighten', 'compress', 'lock', 'unlock', 'form', 'invoice', 'form', 'invoice', 'truck', 'create', 'edit', 'number', 'stamp', 'water', 'crop', 'redact', 'extract', 'seal'];
   const tq = h('input', { type: 'search', className: 'tsearch', placeholder: '🔍 Search tools…  (e.g. invoice, merge, ocr)', autocomplete: 'off', spellcheck: false });
   tq.setAttribute('aria-label', 'Search tools');
   const tnone = h('div', { className: 'tool-hint', textContent: 'No tool found. Try another word.', hidden: true });
@@ -5178,6 +5181,308 @@ function toolUnlock() {
     res.append(resultBox(await out.save({ useObjectStreams: true }), baseName() + '-unlocked.pdf', 'The pages are now pictures, so text is not selectable. Run the OCR tool to make it searchable again. Notes you added in this session are not included.'));
   });
   toolBody.replaceChildren(backBtn(), h('div', { className: 'tool-hint', textContent: 'Open the locked PDF first (enter its password when asked). This makes a copy that needs no password and has no print/copy limits. Only use it on files you are allowed to open. Because the original cannot be edited safely inside the browser, the copy is made from page pictures.' }), frow('Quality', dpi), go, res);
+}
+
+/* ---------------- 7b. DIGITAL SIGNATURE (self-signed certificate, PKCS#7 / CMS) ----------------
+   A real, cryptographic PDF signature (ISO 32000 /Sig field, detached CMS over a SHA-256 hash of
+   the file's byte ranges), made and verified entirely on this device with no server and no upload.
+   The certificate is self-signed: it proves the document has not changed since signing and that
+   whoever holds the private key signed it, but — unlike a certificate bought from a recognised
+   authority — this app cannot vouch for who that person is. Good PDF readers (Acrobat, Foxit…)
+   will show the signature as "valid" for integrity but "identity not verified" for trust, unless
+   the two sides have exchanged and trusted each other's certificate beforehand. */
+const SIG_PLACEHOLDER_BYTES = 8192;
+function pdfDateStr(d) { const p = n => String(n).padStart(2, '0'); return `D:${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; }
+function u8ToBin(u8) { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return s; }
+function b64(u8) { return btoa(u8ToBin(u8)); }
+function unb64(s) { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+async function pbkdf2Key(pin, saltB64) {
+  const salt = saltB64 ? unb64(saltB64) : crypto.getRandomValues(new Uint8Array(16));
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  return { key, saltB64: b64(salt) };
+}
+async function encryptPem(pem, pin) {
+  const { key, saltB64 } = await pbkdf2Key(pin);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(pem));
+  return { ct: b64(new Uint8Array(ct)), iv: b64(iv), salt: saltB64 };
+}
+async function decryptPem(enc, pin) {
+  const { key } = await pbkdf2Key(pin, enc.salt);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(enc.iv) }, key, unb64(enc.ct));
+  return new TextDecoder().decode(pt);
+}
+function loadSignIdentity() { return Store.get('signid', null); }
+async function createSignIdentity(name, org, pin) {
+  await loadLib('forge');
+  const keys = await new Promise((res, rej) => forge.pki.rsa.generateKeyPair({ bits: 2048 }, (e, k) => e ? rej(e) : res(k)));
+  const cert = forge.pki.createCertificate();
+  cert.publicKey = keys.publicKey;
+  cert.serialNumber = String(Date.now());
+  cert.validity.notBefore = new Date();
+  cert.validity.notAfter = new Date(); cert.validity.notAfter.setFullYear(cert.validity.notBefore.getFullYear() + 10);
+  const attrs = [{ name: 'commonName', value: name }]; if (org) attrs.push({ name: 'organizationName', value: org });
+  cert.setSubject(attrs); cert.setIssuer(attrs);
+  cert.setExtensions([{ name: 'basicConstraints', cA: false }, { name: 'keyUsage', digitalSignature: true, nonRepudiation: true }]);
+  cert.sign(keys.privateKey, forge.md.sha256.create());
+  const stored = { name, org: org || '', certPem: forge.pki.certificateToPem(cert), createdAt: new Date().toISOString() };
+  const keyPem = forge.pki.privateKeyToPem(keys.privateKey);
+  if (pin) stored.keyEnc = await encryptPem(keyPem, pin); else stored.keyPem = keyPem;
+  Store.set('signid', stored);
+  return stored;
+}
+async function getSigningKey(pin) {
+  const id = loadSignIdentity(); if (!id) throw new Error('No signing identity yet');
+  await loadLib('forge');
+  const pem = id.keyEnc ? await decryptPem(id.keyEnc, pin || '') : id.keyPem;
+  return { privateKey: forge.pki.privateKeyFromPem(pem), cert: forge.pki.certificateFromPem(id.certPem), id };
+}
+async function cryptoSignPdf(doc, { name, reason, location, certify, pageIdx, corner, privateKey, cert }) {
+  const { PDFName, PDFString, PDFHexString, PDFNumber, PDFDict, PDFArray, StandardFonts, rgb } = PDFLib;
+  const ctx = doc.context;
+  const pages = doc.getPages();
+  const page = pages[Math.max(0, Math.min(pages.length - 1, pageIdx))];
+  const { width, height } = page.getSize();
+  const boxW = 230, boxH = 54, margin = 18;
+  let x = margin, y = margin;
+  if (corner === 'br') { x = width - boxW - margin; y = margin; }
+  if (corner === 'tr') { x = width - boxW - margin; y = height - boxH - margin; }
+  if (corner === 'tl') { x = margin; y = height - boxH - margin; }
+  // Rendered on a canvas (not pdf-lib's StandardFonts, which cannot encode Bengali or many symbols)
+  // so the signer's name shows correctly whatever script it is written in.
+  const stampScale = 3;
+  const stamp = h('canvas', { width: boxW * stampScale, height: boxH * stampScale });
+  const scx = stamp.getContext('2d');
+  scx.fillStyle = '#fff'; scx.fillRect(0, 0, stamp.width, stamp.height);
+  scx.strokeStyle = '#333'; scx.lineWidth = stampScale; scx.strokeRect(stampScale / 2, stampScale / 2, stamp.width - stampScale, stamp.height - stampScale);
+  scx.textBaseline = 'alphabetic';
+  scx.fillStyle = '#196b1e'; scx.font = 'bold ' + (10 * stampScale) + 'px ' + MARK_FONT; scx.fillText('Digitally signed', 8 * stampScale, 16 * stampScale);
+  scx.fillStyle = '#111'; scx.font = (9 * stampScale) + 'px ' + MARK_FONT; scx.fillText(name, 8 * stampScale, 30 * stampScale, (boxW - 16) * stampScale);
+  scx.fillStyle = '#595959'; scx.font = (7.5 * stampScale) + 'px ' + MARK_FONT; scx.fillText(new Date().toLocaleString(), 8 * stampScale, 42 * stampScale);
+  scx.fillStyle = '#808080'; scx.font = (6.3 * stampScale) + 'px ' + MARK_FONT; scx.fillText('Self-signed - check with Digital signature - Verify', 8 * stampScale, 52 * stampScale, (boxW - 16) * stampScale);
+  const stampBlob = await new Promise(res => stamp.toBlob(res, 'image/png'));
+  const stampBytes = new Uint8Array(await stampBlob.arrayBuffer());
+  stamp.width = stamp.height = 0;
+  const stampImg = await doc.embedPng(stampBytes);
+  page.drawImage(stampImg, { x, y, width: boxW, height: boxH });
+
+  const contentsPlaceholder = PDFHexString.of('00'.repeat(SIG_PLACEHOLDER_BYTES));
+  const byteRangeArr = ctx.obj([9999999999, 9999999999, 9999999999, 9999999999]);
+  const sigMap = new Map([
+    [PDFName.of('Type'), PDFName.of('Sig')], [PDFName.of('Filter'), PDFName.of('Adobe.PPKLite')],
+    [PDFName.of('SubFilter'), PDFName.of('adbe.pkcs7.detached')], [PDFName.of('ByteRange'), byteRangeArr],
+    [PDFName.of('Contents'), contentsPlaceholder], [PDFName.of('M'), PDFString.of(pdfDateStr(new Date()))],
+    [PDFName.of('Name'), PDFString.of(name)],
+  ]);
+  if (reason) sigMap.set(PDFName.of('Reason'), PDFString.of(reason));
+  if (location) sigMap.set(PDFName.of('Location'), PDFString.of(location));
+  const sigDict = PDFDict.fromMapWithContext(sigMap, ctx);
+  const sigRef = ctx.register(sigDict);
+  const widgetDict = PDFDict.fromMapWithContext(new Map([
+    [PDFName.of('Type'), PDFName.of('Annot')], [PDFName.of('Subtype'), PDFName.of('Widget')],
+    [PDFName.of('FT'), PDFName.of('Sig')], [PDFName.of('Rect'), ctx.obj([x, y, x + boxW, y + boxH])],
+    [PDFName.of('V'), sigRef], [PDFName.of('T'), PDFString.of('Signature' + Date.now())],
+    [PDFName.of('F'), PDFNumber.of(4)], [PDFName.of('P'), page.ref],
+  ]), ctx);
+  const widgetRef = ctx.register(widgetDict);
+  let annots = page.node.lookupMaybe(PDFName.of('Annots'), PDFArray);
+  if (!annots) { annots = ctx.obj([]); page.node.set(PDFName.of('Annots'), annots); }
+  annots.push(widgetRef);
+  let acroForm = doc.catalog.lookupMaybe(PDFName.of('AcroForm'), PDFDict);
+  if (!acroForm) { acroForm = ctx.obj({ Fields: [], SigFlags: 3 }); doc.catalog.set(PDFName.of('AcroForm'), acroForm); }
+  else acroForm.set(PDFName.of('SigFlags'), PDFNumber.of(3));
+  let fields = acroForm.lookupMaybe(PDFName.of('Fields'), PDFArray);
+  if (!fields) { fields = ctx.obj([]); acroForm.set(PDFName.of('Fields'), fields); }
+  fields.push(widgetRef);
+  if (certify) {
+    const tpRef = ctx.register(ctx.obj({ Type: PDFName.of('TransformParams'), P: PDFNumber.of(2), V: PDFName.of('1.2') }));
+    sigDict.set(PDFName.of('Reference'), ctx.obj([ctx.obj({ Type: PDFName.of('SigRef'), TransformMethod: PDFName.of('DocMDP'), TransformParams: tpRef, DigestMethod: PDFName.of('SHA256') })]));
+    doc.catalog.set(PDFName.of('Perms'), ctx.obj({ DocMDP: sigRef }));
+  }
+
+  let bytes = await doc.save({ useObjectStreams: false });
+  const bin = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const findBuf = (hay, needle, from = 0) => { outer: for (let i = from; i <= hay.length - needle.length; i++) { for (let j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) continue outer; return i; } return -1; };
+  const toBytes = s => Uint8Array.from(s, c => c.charCodeAt(0));
+  // search only for the short literal prefix (fast) — pdf-lib never writes a real page's content as a
+  // literal hex string, only our placeholder does, so the first match is ours; confirm with a quick check
+  const contentsPrefix = toBytes('/Contents <');
+  let contentsStart = -1, searchFrom = 0;
+  for (;;) {
+    const i = findBuf(bin, contentsPrefix, searchFrom);
+    if (i < 0) break;
+    let zeros = true; for (let k = 0; k < 32; k++) if (bin[i + 11 + k] !== 0x30) { zeros = false; break; }
+    if (zeros) { contentsStart = i; break; }
+    searchFrom = i + 1;
+  }
+  if (contentsStart < 0) throw new Error('Could not place the signature (internal placeholder not found).');
+  const hexStart = contentsStart + 11, hexEnd = hexStart + SIG_PLACEHOLDER_BYTES * 2;
+  const brIdx = findBuf(bin, toBytes('/ByteRange'));
+  const brOpen = bin.indexOf(0x5b, brIdx), brClose = bin.indexOf(0x5d, brOpen);
+  const r1 = [0, hexStart - 1], r2 = [hexEnd + 1, bin.length - (hexEnd + 1)];
+  const brStr = `[${r1[0]} ${r1[1]} ${r2[0]} ${r2[1]}]`;
+  const field = brClose + 1 - brOpen;
+  if (brStr.length > field) throw new Error('Could not place the signature (byte-range field too small).');
+  for (let i = 0; i < field; i++) bin[brOpen + i] = (i < brStr.length ? brStr : brStr + ' '.repeat(field - brStr.length)).charCodeAt(i);
+
+  const part1 = bin.subarray(r1[0], r1[0] + r1[1]), part2 = bin.subarray(r2[0], r2[0] + r2[1]);
+  const p7 = forge.pkcs7.createSignedData();
+  p7.content = forge.util.createBuffer(u8ToBin(part1) + u8ToBin(part2));
+  p7.addCertificate(cert);
+  p7.addSigner({
+    key: privateKey, certificate: cert, digestAlgorithm: forge.pki.oids.sha256,
+    authenticatedAttributes: [
+      { type: forge.pki.oids.contentType, value: forge.pki.oids.data },
+      { type: forge.pki.oids.messageDigest },
+      { type: forge.pki.oids.signingTime, value: new Date() },
+    ],
+  });
+  p7.sign({ detached: true });
+  const derHex = forge.util.bytesToHex(forge.asn1.toDer(p7.toAsn1()).getBytes());
+  if (derHex.length > SIG_PLACEHOLDER_BYTES * 2) throw new Error('The signature did not fit the reserved space.');
+  const padHex = derHex + '0'.repeat(SIG_PLACEHOLDER_BYTES * 2 - derHex.length);
+  for (let i = 0; i < padHex.length; i++) bin[hexStart + i] = padHex.charCodeAt(i);
+  return bin;
+}
+function findSigBlocks(bin) {                      // locate every /Sig signature's ByteRange+Contents in raw PDF bytes
+  const toBytes = s => Uint8Array.from(s, c => c.charCodeAt(0));
+  const findBuf = (hay, needle, from = 0) => { outer: for (let i = from; i <= hay.length - needle.length; i++) { for (let j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) continue outer; return i; } return -1; };
+  const out = []; let from = 0;
+  for (;;) {
+    const brIdx = findBuf(bin, toBytes('/ByteRange'), from);
+    if (brIdx < 0) break;
+    const brOpen = bin.indexOf(0x5b, brIdx), brClose = bin.indexOf(0x5d, brOpen);
+    const nums = new TextDecoder().decode(bin.subarray(brOpen, brClose + 1)).replace(/[[\]]/g, '').trim().split(/\s+/).map(Number);
+    const cIdx = findBuf(bin, toBytes('/Contents <'), Math.max(0, brIdx - 4000));
+    if (nums.length === 4 && cIdx >= 0) out.push({ byteRange: nums, contentsAt: cIdx + 11 });
+    from = brClose + 1;
+  }
+  return out;
+}
+async function verifySignatures(bin) {
+  await loadLib('forge');
+  const blocks = findSigBlocks(bin);
+  const results = [];
+  for (const b of blocks) {
+    try {
+      const [s1, l1, s2, l2] = b.byteRange;
+      const part1 = bin.subarray(s1, s1 + l1), part2 = bin.subarray(s2, s2 + l2);
+      const hexEnd = bin.indexOf(0x3e, b.contentsAt);
+      const hex = new TextDecoder().decode(bin.subarray(b.contentsAt, hexEnd));
+      const der = forge.util.hexToBytes(hex);
+      const asn1 = forge.asn1.fromDer(der, { strict: false, parseAllBytes: false });
+      const p7 = forge.pkcs7.messageFromAsn1(asn1);
+      const cert = p7.certificates[0];
+      const cn = (cert.subject.getField('CN') || {}).value || '(unknown)';
+      const signedAttrs = p7.rawCapture.authenticatedAttributes;
+      let claimedDigestHex = null, signingTime = null;
+      for (const attr of signedAttrs) {
+        const oid = forge.asn1.derToOid(attr.value[0].value);
+        if (oid === forge.pki.oids.messageDigest) claimedDigestHex = forge.util.bytesToHex(attr.value[1].value[0].value);
+        if (oid === forge.pki.oids.signingTime) signingTime = attr.value[1].value[0].value;
+      }
+      const md = forge.md.sha256.create(); md.update(u8ToBin(part1)); md.update(u8ToBin(part2));
+      const intact = claimedDigestHex === md.digest().toHex();
+      const set = forge.asn1.create(forge.asn1.Class.UNIVERSAL, forge.asn1.Type.SET, true, signedAttrs);
+      const attrMd = forge.md.sha256.create(); attrMd.update(forge.asn1.toDer(set).getBytes());
+      const sigValid = cert.publicKey.verify(attrMd.digest().getBytes(), p7.rawCapture.signature);
+      const selfSigned = cert.isIssuer(cert);
+      results.push({ cn, signingTime, intact, sigValid, selfSigned, notBefore: cert.validity.notBefore, notAfter: cert.validity.notAfter });
+    } catch (e) { results.push({ error: String(e && e.message || e) }); }
+  }
+  return results;
+}
+function toolDigitalSign() {
+  toolTitle.textContent = 'Digital signature (certificate)';
+  const body = h('div');
+  const render = (openTab) => {
+    const id2 = loadSignIdentity();
+
+    const tabs = h('div', { className: 'sigtabs' }), signPane = h('div'), verifyPane = h('div');
+    const tSign = h('button', { type: 'button', textContent: 'Sign this PDF' }), tVerify = h('button', { type: 'button', textContent: 'Verify a signature' });
+    const show = which => { signPane.hidden = which !== 'sign'; verifyPane.hidden = which !== 'verify'; tSign.classList.toggle('on', which === 'sign'); tVerify.classList.toggle('on', which === 'verify'); };
+    tSign.onclick = () => show('sign'); tVerify.onclick = () => show('verify'); tabs.append(tSign, tVerify);
+
+    // ---- Sign tab ----
+    if (!id2) {
+      const nm = h('input', { type: 'text', maxLength: 80, placeholder: 'Your name (appears on the certificate)' });
+      const org = h('input', { type: 'text', maxLength: 80, placeholder: 'Organization (optional)' });
+      const pin1 = h('input', { type: 'password', maxLength: 40, placeholder: 'Optional PIN to protect your key' });
+      const go = h('button', { className: 'btn-primary', textContent: '🪪 Create signing identity' });
+      go.onclick = guarded(async () => {
+        if (!nm.value.trim()) { toast('Enter your name'); return; }
+        showLoading(true, 'Generating a secure key and certificate… (a few seconds)');
+        try { await createSignIdentity(nm.value.trim(), org.value.trim(), pin1.value); toast('Signing identity created'); render('sign'); }
+        finally { showLoading(false); }
+      });
+      signPane.replaceChildren(
+        h('div', { className: 'tool-hint', textContent: 'No signing identity on this device yet. Make a private key and a self-signed certificate — stored only in this browser, never uploaded — to sign PDFs. This proves a document has not changed since signing and ties it to this device/key, but — unlike a certificate from a recognised authority — it does not prove who you are to someone else\'s reader.' }),
+        frow('Name', nm), frow('Organization', org), frow('PIN (optional)', pin1), go);
+    } else {
+      const idBox = h('div', { className: 'tool-hint' },
+        h('div', { textContent: '🪪 Signing as: ' + id2.name + (id2.org ? ' (' + id2.org + ')' : '') + (id2.keyEnc ? ' 🔒 PIN-protected' : '') }),
+        h('div', { className: 'muted', textContent: 'Self-signed certificate created ' + new Date(id2.createdAt).toLocaleDateString() + '. This identity is only on this device.' }));
+      const delBtn = h('button', { className: 'btn-block', textContent: '🗑 Delete this signing identity from this device' });
+      delBtn.onclick = () => { if (confirm('Delete your self-signed certificate and private key from this device? PDFs already signed stay valid; you will need to create a new identity to sign more.')) { Store.set('signid', null); render('sign'); } };
+
+      const reason = h('input', { type: 'text', maxLength: 120, placeholder: 'Reason (optional), e.g. Approved' });
+      const loc = h('input', { type: 'text', maxLength: 120, placeholder: 'Location (optional)' });
+      const pageSel = h('input', { type: 'number', min: 1, value: String(S.numPages || 1) });
+      const corner = h('select', {}, opt('br', 'Bottom-right'), opt('bl', 'Bottom-left'), opt('tr', 'Top-right'), opt('tl', 'Top-left'));
+      const certify = chk('Certify this document (readers will warn if it is changed after signing)', false);
+      const pin2 = h('input', { type: 'password', maxLength: 40, placeholder: 'Your PIN' });
+      const signRes = h('div');
+      const goSign = h('button', { className: 'btn-primary', textContent: '🪪 Sign and save' });
+      goSign.onclick = guarded(async () => {
+        if (!pdfNeeded()) return;
+        signRes.replaceChildren();
+        try {
+          await loadLib('pdflib'); await loadLib('forge');
+          showLoading(true, 'Signing…');
+          const { privateKey, cert } = await getSigningKey(id2.keyEnc ? pin2.value : '');
+          const { doc } = await prepareDoc();
+          const bin = await cryptoSignPdf(doc, { name: id2.name, reason: reason.value.trim(), location: loc.value.trim(), certify: certify.input.checked, pageIdx: (+pageSel.value || 1) - 1, corner: corner.value, privateKey, cert });
+          pin2.value = '';
+          signRes.append(resultBox(bin, baseName() + '-signed.pdf', 'A tamper-evident certificate signature was embedded. Open the Verify tab (or Acrobat/Foxit) to check it.'));
+        } catch (e) { console.error(e); toast(/pin|key/i.test(String(e && e.message)) ? 'Wrong PIN' : 'Could not sign the PDF'); }
+        finally { showLoading(false); }
+      });
+      signPane.replaceChildren(idBox, delBtn,
+        h('div', { className: 'tool-hint', textContent: 'Signs the currently open PDF (with your notes/marks/form entries included).' }),
+        frow('Reason', reason), frow('Location', loc), frow('Stamp on page', pageSel), frow('Corner', corner), certify.row,
+        id2.keyEnc ? frow('PIN', pin2) : '', goSign, signRes);
+    }
+
+    // ---- Verify tab (works with or without a local signing identity) ----
+    const vRes = h('div');
+    const goVerify = h('button', { className: 'btn-primary', textContent: '🔎 Verify the open PDF' });
+    goVerify.onclick = guarded(async () => {
+      if (!pdfNeeded()) return;
+      vRes.replaceChildren(); showLoading(true, 'Checking signature…');
+      try {
+        await loadLib('forge');
+        const rows = await verifySignatures(new Uint8Array(S.rawData));
+        if (!rows.length) { vRes.append(h('div', { className: 'tool-hint', textContent: 'No digital signature field was found in this PDF.' })); return; }
+        rows.forEach((r, i) => {
+          if (r.error) { vRes.append(h('div', { className: 'tool-hint', textContent: 'Signature ' + (i + 1) + ': could not be read (' + r.error + ')' })); return; }
+          const ok = r.intact && r.sigValid;
+          vRes.append(h('div', { className: 'tool-hint' },
+            h('div', { textContent: (ok ? '✅ ' : '⚠️ ') + 'Signature ' + (i + 1) + ' — signer: ' + r.cn }),
+            h('div', { textContent: 'Document unchanged since signing: ' + (r.intact ? 'yes' : 'NO — the file was modified after this signature') }),
+            h('div', { textContent: 'Signature cryptographically valid: ' + (r.sigValid ? 'yes' : 'no') }),
+            h('div', { textContent: r.selfSigned ? 'Certificate: self-signed — identity not checked by an outside authority' : 'Certificate: chain not evaluated by this tool' }),
+            h('div', { className: 'muted', textContent: 'Certificate valid ' + new Date(r.notBefore).toLocaleDateString() + ' to ' + new Date(r.notAfter).toLocaleDateString() })));
+        });
+      } catch (e) { console.error(e); toast('Could not check the signature'); } finally { showLoading(false); }
+    });
+    verifyPane.replaceChildren(h('div', { className: 'tool-hint', textContent: 'Checks every certificate signature in the currently open PDF: whether the file changed since signing, and whether the signature itself is cryptographically valid. Works on any such PDF, even one you did not sign yourself.' }), goVerify, vRes);
+
+    show(openTab || (id2 ? 'sign' : 'verify'));
+    body.replaceChildren(tabs, signPane, verifyPane);
+  };
+  render();
+  toolBody.replaceChildren(backBtn(), body);
 }
 
 /* ---------------- 8. WATERMARK + PAGE NUMBERS ---------------- */
