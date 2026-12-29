@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-jJ+e/gJogsXpy/egKXcdA08IaLY5Rasj1aqbxkAB17k=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-+4ZqoTxXs9HV3ikzMY6LABOc4HDKH3TN6bZ6QMf805Y=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -740,6 +740,9 @@ svg.icon{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:r
 <symbol id="i-extract" viewBox="0 0 24 24"><rect x="3" y="4" width="12" height="16" rx="1"/><path d="M11 12h10m-4-4 4 4-4 4"/></symbol>
 <symbol id="i-convert" viewBox="0 0 24 24"><path d="M4 7h11m-3-3 3 3-3 3M20 17H9m3-3-3 3 3 3"/></symbol>
 <symbol id="i-seal" viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><path d="m9 10 2 2 4-4"/><path d="m8.5 16 -1.5 6 5-2.5 5 2.5-1.5-6"/></symbol>
+<symbol id="i-batch" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></symbol>
+<symbol id="i-compare" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M12 2v20"/><path d="m9 9-2 2 2 2M15 9l2 2-2 2"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h.01"/></symbol>
 </svg>
 
 <div class="toolbar" id="toolbar">
@@ -842,7 +845,7 @@ svg.icon{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:r
 <div class="modal" id="noteModal" hidden>
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
     <div class="dlg-title" id="noteTitle"></div>
-    <textarea id="noteText" maxlength="5000" placeholder="Write your note…"></textarea>
+    <textarea id="noteText" maxlength="5000" placeholder="Write your note…" spellcheck="true"></textarea>
     <div class="actions">
       <button id="noteDelete" class="danger">Delete</button>
       <span class="grow"></span>
@@ -1722,6 +1725,8 @@ const LIBS = {
   mammoth: ['https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js', 'mammoth'],
   tesseract: ['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', 'Tesseract'],
   forge:   ['https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js', 'forge'],
+  qrgen:   ['https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js', 'qrcode'],
+  jsqr:    ['https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js', 'jsQR'],
   pdfjs:   [CDN + '/build/pdf.min.js', 'pdfjsLib']
 };
 const libLoads = {};
@@ -1745,7 +1750,7 @@ const baseName = () => safeFileName((S.fileName || 'document').replace(/\.pdf$/i
 const opt = (v, t) => h('option', { value: v, textContent: t });
 const frow = (label, ctl) => h('div', { className: 'frow' }, h('label', { textContent: label }), ctl);
 
-function releaseImgs() { imgItems.forEach(i => URL.revokeObjectURL(i.url)); imgItems = []; mergeItems = []; orgToken++; ocrRun++; }
+function releaseImgs() { imgItems.forEach(i => URL.revokeObjectURL(i.url)); imgItems = []; mergeItems = []; batchItems = []; orgToken++; ocrRun++; }
 function openTools() { toolModal.hidden = false; toolHome(); }
 function closeTools() { toolModal.hidden = true; toolBody.replaceChildren(); releaseImgs(); $('docPrint').replaceChildren(); try { setDocPageRules([]); } catch {} }
 function backBtn() {
@@ -1754,7 +1759,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v80 · 28 Dec 2026';
+const APP_VERSION = 'v81 · 29 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -1797,9 +1802,13 @@ function toolHome() {
     ['📏', 'Crop pages', 'Cut white borders automatically or by margins', toolCrop, true],
     ['⬛', 'Redact (black out)', 'Permanently hide names, numbers or any area', toolRedact, true],
     ['🏞', 'Extract images', 'Save the pictures inside the PDF as files (ZIP)', toolExtractImages, true],
-    ['🪪', 'Digital signature (certificate)', 'Cryptographically sign the PDF with a device-only certificate (tamper-evident, with a Verify tool); self-signed, not identity-checked by an outside authority', toolDigitalSign, false, 'certificate sign signature legal validity pkcs7 cms self-signed ডিজিটাল স্বাক্ষর সার্টিফিকেট']
+    ['🪪', 'Digital signature (certificate)', 'Cryptographically sign the PDF with a device-only certificate (tamper-evident, with a Verify tool); self-signed, not identity-checked by an outside authority', toolDigitalSign, false, 'certificate sign signature legal validity pkcs7 cms self-signed ডিজিটাল স্বাক্ষর সার্টিফিকেট'],
+    ['📚', 'Batch processing (multiple files)', 'Apply one change — compress, watermark or password-protect — to several PDF files at once and get a ZIP back', toolBatch, false, 'batch multiple files bulk zip convert compress watermark protect ব্যাচ একাধিক ফাইল'],
+    ['🆚', 'Compare 2 PDF versions', 'See what changed between two PDFs: added and removed text, page by page', toolCompare, false, 'compare diff difference versions changes তুলনা পার্থক্য'],
+    ['📑', 'Table of contents (auto-detect)', 'Finds headings by their size and boldness and turns them into bookmarks you can save as a real table of contents', toolToc, true, 'toc table of contents outline headings bookmarks সূচিপত্র'],
+    ['🔳', 'Barcode / QR code', 'Create a QR code and place it on a page, or read one from a picture or the open PDF', toolQr, false, 'barcode qr code scan generate read কিউআর বারকোড']
   ];
-  const TOOL_ICON_NAMES = ['help', 'refresh', 'pages', 'image', 'merge', 'organize', 'cut', 'ocr', 'image', 'text', 'globe', 'table', 'word', 'ppt', 'convert', 'shield', 'word', 'html', 'table', 'text', 'scan', 'straighten', 'compress', 'lock', 'unlock', 'form', 'invoice', 'form', 'invoice', 'truck', 'create', 'edit', 'number', 'stamp', 'water', 'crop', 'redact', 'extract', 'seal'];
+  const TOOL_ICON_NAMES = ['help', 'refresh', 'pages', 'image', 'merge', 'organize', 'cut', 'ocr', 'image', 'text', 'globe', 'table', 'word', 'ppt', 'convert', 'shield', 'word', 'html', 'table', 'text', 'scan', 'straighten', 'compress', 'lock', 'unlock', 'form', 'invoice', 'form', 'invoice', 'truck', 'create', 'edit', 'number', 'stamp', 'water', 'crop', 'redact', 'extract', 'seal', 'batch', 'compare', 'bookmark', 'qr'];
   const tq = h('input', { type: 'search', className: 'tsearch', placeholder: '🔍 Search tools…  (e.g. invoice, merge, ocr)', autocomplete: 'off', spellcheck: false });
   tq.setAttribute('aria-label', 'Search tools');
   const tnone = h('div', { className: 'tool-hint', textContent: 'No tool found. Try another word.', hidden: true });
@@ -2669,7 +2678,7 @@ function openFormTool() {
        so nothing you added is lost.
    ===================================================================== */
 const MAX_MERGE_FILE = 200 * 1024 * 1024, MAX_MERGE_TOTAL = 400 * 1024 * 1024, MAX_ORGANIZE_PAGES = 300;
-let mergeItems = [], orgToken = 0;
+let mergeItems = [], batchItems = [], orgToken = 0;
 const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 
 function addOutline(doc, entries) {                 // entries: [{ title, pageIndex }]  -> a real PDF table of contents
@@ -6765,6 +6774,374 @@ async function shareCurrentPdf() {
   finally { showLoading(false); }
 }
 $('btnShare').onclick = shareCurrentPdf;
+
+/* ---------------- 12. BATCH PROCESSING (one operation applied to several PDF files, ZIP out) ---------------- */
+async function batchWatermarkDoc(doc, o) {           // adds a text watermark to every page of doc (core of toolStamp's watermark, reused here per-file)
+  const pages = doc.getPages(), { rgb, degrees, StandardFonts } = PDFLib;
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const col = hex => rgb(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255));
+  const ascii = t => /^[\x20-\x7E\n]*$/.test(t);
+  let im = null, iw = 0, ih = 0;
+  if (!ascii(o.text)) { const r = await textPngBytes(o.text, o.size * 3, o.color); im = await doc.embedPng(r.bytes); iw = r.w / 3; ih = r.h / 3; }
+  for (const page of pages) {
+    const b = pageBox(page), th = (o.angle + b.rot) * Math.PI / 180;
+    let tw, tt, size = o.size;
+    if (!im) { tw = font.widthOfTextAtSize(o.text, size); if (tw > Math.max(b.Vw, b.Vh) * 0.9 && o.angle === 45) { size *= (Math.max(b.Vw, b.Vh) * 0.9) / tw; tw = font.widthOfTextAtSize(o.text, size); } tt = size * 0.7; }
+    else { tw = iw; tt = ih; }
+    const cxp = b.x0 + b.W / 2 - Math.cos(th) * tw / 2 + Math.sin(th) * tt / 2, cyp = b.y0 + b.H / 2 - Math.sin(th) * tw / 2 - Math.cos(th) * tt / 2;
+    if (im) page.drawImage(im, { x: cxp, y: cyp, width: iw, height: ih, opacity: o.opacity, rotate: degrees(o.angle + b.rot) });
+    else page.drawText(o.text, { x: cxp, y: cyp, size, font, color: col(o.color), opacity: o.opacity, rotate: degrees(o.angle + b.rot) });
+  }
+}
+function toolBatch() {
+  toolTitle.textContent = 'Batch processing (multiple files)';
+  const input = h('input', { type: 'file', multiple: true, accept: 'application/pdf,.pdf' }); input.hidden = true;
+  const addBtn = h('button', { className: 'btn-block', textContent: '＋ Add PDF files' }); addBtn.onclick = () => input.click();
+  const list = h('div'), info = h('div', { className: 'tool-hint' });
+  const op = h('select', {}, opt('compress', 'Compress (make files smaller)'), opt('watermark', 'Add a text watermark'), opt('protect', 'Protect with a password'));
+  const lvl = h('select', {}, opt('high', 'Good quality (smaller by a little)'), opt('med', 'Balanced'), opt('low', 'Smallest file (lower quality)')); lvl.value = 'med';
+  const wtxt = h('input', { type: 'text', value: 'CONFIDENTIAL', maxLength: 80 });
+  const wsize = h('input', { type: 'number', value: '64', min: '10', max: '200' });
+  const wop = h('select', {}, opt('0.12', 'Very light'), opt('0.2', 'Light'), opt('0.35', 'Medium'), opt('0.6', 'Strong')); wop.value = '0.2';
+  const wcol = h('select', {}, opt('#9ca3af', 'Gray'), opt('#dc2626', 'Red'), opt('#1d4ed8', 'Blue'), opt('#000000', 'Black'));
+  const wang = h('select', {}, opt('45', 'Diagonal'), opt('0', 'Straight'));
+  const pw1 = h('input', { type: 'password', autocomplete: 'new-password', maxLength: 127, spellcheck: false, placeholder: 'Password to open the PDF' });
+  const pw2 = h('input', { type: 'password', autocomplete: 'new-password', maxLength: 127, spellcheck: false, placeholder: 'Type it again' });
+  const cp = chk('Allow printing', true), cc = chk('Allow copying text', true);
+  const secC = h('div', {}, frow('Level', lvl));
+  const secW = h('div', {}, frow('Text', wtxt), frow('Size', wsize), frow('Strength', wop), frow('Color', wcol), frow('Direction', wang));
+  const secP = h('div', {}, frow('Password', pw1), frow('Again', pw2), cp.row, cc.row);
+  const sync = () => { secC.hidden = op.value !== 'compress'; secW.hidden = op.value !== 'watermark'; secP.hidden = op.value !== 'protect'; };
+  op.onchange = sync; sync();
+  const draw = () => {
+    list.replaceChildren();
+    batchItems.forEach((it, i) => {
+      const rm = h('button', { textContent: '✕', title: 'Remove' }); rm.onclick = () => { batchItems.splice(i, 1); draw(); };
+      list.append(h('div', { className: 'img-row' }, h('span', { textContent: '📄' }),
+        h('span', { className: 'nm', textContent: (i + 1) + '. ' + it.name + ' · ' + fmtSize(it.bytes.length) }), rm));
+    });
+    info.textContent = batchItems.length ? batchItems.length + ' file(s) ready.' : 'Add one or more PDF files.';
+  };
+  input.onchange = async () => {
+    showLoading(true, 'Reading files…');
+    try {
+      for (const f of input.files) {
+        if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { toast('Skipped (not a PDF): ' + safeFileName(f.name)); continue; }
+        if (f.size > MAX_MERGE_FILE) { toast('Skipped (over 200 MB): ' + safeFileName(f.name)); continue; }
+        if (batchItems.length >= 60) { toast('Up to 60 files at once'); break; }
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        if (!new TextDecoder('latin1').decode(bytes.subarray(0, 1024)).includes('%PDF-')) { toast('Skipped (not a valid PDF): ' + safeFileName(f.name)); continue; }
+        batchItems.push({ name: safeFileName(f.name), bytes });
+      }
+    } catch (e) { toast(e.message || 'Could not read the files'); }
+    finally { showLoading(false); input.value = ''; draw(); }
+  };
+  const status = h('div', { className: 'tool-hint' }), res = h('div');
+  const go = h('button', { className: 'btn-primary', textContent: '⚙ Process all and download (ZIP)' });
+  go.onclick = guarded(async () => {
+    res.replaceChildren(); status.textContent = ''; status.style.whiteSpace = 'pre-wrap';
+    if (!batchItems.length) { toast('Add at least one PDF'); return; }
+    if (op.value === 'watermark' && !wtxt.value.trim()) { toast('Type the watermark text'); return; }
+    if (op.value === 'protect') {
+      if (pw1.value.length < 6) { toast('Use at least 6 characters'); return; }
+      if (pw1.value !== pw2.value) { toast('The two passwords are not the same'); return; }
+    }
+    await loadLib('pdflib'); await loadLib('jszip');
+    const zip = new JSZip(); let ok = 0; const failed = [], used = new Set();
+    const suffix = { compress: '-small', watermark: '-stamped', protect: '-protected' }[op.value];
+    for (let i = 0; i < batchItems.length; i++) {
+      const it = batchItems[i];
+      showLoading(true, 'Processing ' + (i + 1) + ' / ' + batchItems.length + ': ' + it.name + '…');
+      try {
+        const doc = await PDFLib.PDFDocument.load(it.bytes, { updateMetadata: false });
+        let outBytes;
+        if (op.value === 'compress') {
+          const L = { high: { q: 0.82, dim: 2000 }, med: { q: 0.68, dim: 1400 }, low: { q: 0.5, dim: 1000 } }[lvl.value];
+          await shrinkImages(doc, L.q, L.dim, () => {});
+          outBytes = await doc.save({ useObjectStreams: true });
+        } else if (op.value === 'watermark') {
+          await batchWatermarkDoc(doc, { text: wtxt.value.trim(), size: +wsize.value || 64, opacity: +wop.value, color: wcol.value, angle: +wang.value });
+          outBytes = await doc.save();
+        } else {
+          await encryptPdfDoc(doc, pw1.value, '', (cp.input.checked ? PERM_BITS.print : 0) | (cc.input.checked ? PERM_BITS.copy : 0));
+          outBytes = await doc.save({ useObjectStreams: false });
+        }
+        let nm = it.name.replace(/\.pdf$/i, '') + suffix + '.pdf';
+        if (used.has(nm)) { const base = nm.replace(/\.pdf$/i, ''); let k = 2; while (used.has(base + ' (' + k + ').pdf')) k++; nm = base + ' (' + k + ').pdf'; }
+        used.add(nm); zip.file(nm, outBytes); ok++;
+      } catch (e) { failed.push(it.name + (isEncryptedError(e) ? ' (password-protected — unlock it first, one at a time)' : '')); }
+    }
+    if (!ok) { showLoading(false); status.textContent = 'Nothing could be processed.' + (failed.length ? '\n' + failed.join('\n') : ''); return; }
+    showLoading(true, 'Making ZIP…');
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+    showLoading(false);
+    status.textContent = ok + ' file(s) processed.' + (failed.length ? '\n' + failed.length + ' could not be processed:\n' + failed.join('\n') : '');
+    res.append(saveRow(blob, 'batch' + suffix + '.zip'));
+  });
+  toolBody.replaceChildren(backBtn(),
+    h('div', { className: 'tool-hint', textContent: 'Apply one change to several PDF files at once and get a single ZIP back. Password-protected files are skipped (unlock them first, one at a time, from the Unlock tool).' }),
+    addBtn, input, list, info, h('hr'), frow('Operation', op), secC, secW, secP, go, status, res);
+  draw();
+}
+
+/* ---------------- 13. COMPARE 2 PDF VERSIONS (text diff, page by page) ---------------- */
+function diffWords(a, b) {                           // classic LCS word diff: [-1 removed | 0 same | 1 added, word]
+  const n = a.length, m = b.length, dp = new Array(n + 1);
+  for (let i = 0; i <= n; i++) dp[i] = new Uint32Array(m + 1);
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n && j < m) { if (a[i] === b[j]) { out.push([0, a[i]]); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push([-1, a[i]]); i++; } else { out.push([1, b[j]]); j++; } }
+  while (i < n) out.push([-1, a[i++]]);
+  while (j < m) out.push([1, b[j++]]);
+  return out;
+}
+const MAX_DIFF_WORDS = 900;                           // keeps the comparison table a safe size (900×900 ≈ 0.8M cells)
+const wordsOf = text => text.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+async function pdfPageText(doc, n) { try { return (await (await doc.getPage(n)).getTextContent()).items.map(it => it.str).join(' '); } catch { return ''; } }
+function toolCompare() {
+  toolTitle.textContent = 'Compare 2 PDF versions';
+  const inA = h('input', { type: 'file', accept: 'application/pdf,.pdf' }), inB = h('input', { type: 'file', accept: 'application/pdf,.pdf' });
+  const lblA = h('div', { className: 'tool-hint', textContent: 'No file chosen' }), lblB = h('div', { className: 'tool-hint', textContent: 'No file chosen' });
+  let fileA = null, fileB = null;
+  inA.onchange = () => { fileA = inA.files[0] ? { name: inA.files[0].name, file: inA.files[0] } : null; lblA.textContent = fileA ? fileA.name : 'No file chosen'; };
+  inB.onchange = () => { fileB = inB.files[0] ? { name: inB.files[0].name, file: inB.files[0] } : null; lblB.textContent = fileB ? fileB.name : 'No file chosen'; };
+  const useOpen = h('button', { className: 'btn', textContent: 'Use the open PDF as "Original"' });
+  useOpen.onclick = () => { if (!S.pdf) { toast('No document is open'); return; } fileA = { name: (S.fileName || 'document.pdf') + ' (open document)', bytes: S.rawData }; lblA.textContent = fileA.name; };
+  const res = h('div'), status = h('div', { className: 'tool-hint' });
+  const go = h('button', { className: 'btn-primary', textContent: '🔍 Compare' });
+  go.onclick = guarded(async () => {
+    res.replaceChildren(); status.textContent = '';
+    if (!fileA || !fileB) { toast('Choose both files (Original and Changed)'); return; }
+    await loadLib('pdflib');
+    showLoading(true, 'Reading files…');
+    let docA, docB;
+    try {
+      const bytesA = fileA.bytes || new Uint8Array(await fileA.file.arrayBuffer());
+      const bytesB = fileB.bytes || new Uint8Array(await fileB.file.arrayBuffer());
+      docA = await openPdfjsBytes(bytesA); docB = await openPdfjsBytes(bytesB);
+      const n = Math.max(docA.numPages, docB.numPages);
+      let changedPages = 0, identicalPages = 0, addedWords = 0, removedWords = 0;
+      const blocks = [];
+      for (let p = 1; p <= n; p++) {
+        showLoading(true, 'Comparing page ' + p + ' / ' + n + '…');
+        const ta = p <= docA.numPages ? await pdfPageText(docA, p) : '';
+        const tb = p <= docB.numPages ? await pdfPageText(docB, p) : '';
+        if (ta === tb) { identicalPages++; continue; }
+        changedPages++;
+        let wa = wordsOf(ta), wb = wordsOf(tb), note = '';
+        if (wa.length > MAX_DIFF_WORDS || wb.length > MAX_DIFF_WORDS) { wa = wa.slice(0, MAX_DIFF_WORDS); wb = wb.slice(0, MAX_DIFF_WORDS); note = ' (long page — showing the first part only)'; }
+        const ops = diffWords(wa, wb), spans = []; let run = null;
+        for (const [t, w] of ops) {
+          if (t === 1) addedWords++; else if (t === -1) removedWords++;
+          if (run && run.t === t) run.ws.push(w); else { run = { t, ws: [w] }; spans.push(run); }
+        }
+        blocks.push({ p, spans, note });
+      }
+      showLoading(false);
+      status.textContent = n + ' page(s) checked. ' + identicalPages + ' unchanged, ' + changedPages + ' different. +' + addedWords + ' word(s) added, −' + removedWords + ' word(s) removed.';
+      if (!changedPages) { res.append(h('div', { className: 'tool-hint', textContent: 'The two files have the same text.' })); return; }
+      blocks.forEach(b => {
+        const card = h('div', { style: 'margin:10px 0;padding:8px;border:1px solid var(--border);border-radius:8px' });
+        card.append(h('div', { style: 'font-weight:600;margin-bottom:4px', textContent: 'Page ' + b.p + b.note }));
+        const txt = h('div', { style: 'line-height:1.7;font-size:14px;word-break:break-word' });
+        b.spans.forEach(s => {
+          const style = s.t === 1 ? 'background:rgba(34,197,94,.3)' : s.t === -1 ? 'background:rgba(239,68,68,.3);text-decoration:line-through' : '';
+          txt.append(h('span', { style, textContent: s.ws.join(' ') + ' ' }));
+        });
+        card.append(txt); res.append(card);
+      });
+    } catch (e) { console.error(e); showLoading(false); toast(isEncryptedError(e) ? 'One of the files is password-protected. Unlock it first.' : (e.message || 'Could not compare the files')); }
+    finally { closePj(docA); closePj(docB); }
+  });
+  toolBody.replaceChildren(backBtn(),
+    h('div', { className: 'tool-hint', textContent: 'Finds the differences in the text between two PDFs, page by page. Added words are shown in green, removed words in red with a strikethrough. Pictures and layout are not compared, only the text.' }),
+    frow('Original', h('div', {}, inA, lblA)), useOpen, frow('Changed', h('div', {}, inB, lblB)), go, status, res);
+}
+
+/* ---------------- 14. TABLE OF CONTENTS (detect headings by size/boldness, turn into bookmarks) ---------------- */
+async function detectHeadings() {
+  const n = Math.min(S.numPages, MAX_EXPORT_PAGES), perPage = [], sizeCount = new Map();
+  for (let p = 1; p <= n; p++) {
+    showLoading(true, 'Reading page ' + p + ' / ' + n + '…');
+    let lines = [];
+    try { const page = await S.pdf.getPage(p), vp = page.getViewport({ scale: 1 }); lines = pdfLines(await page.getTextContent(), vp, page); } catch {}
+    perPage.push(lines);
+    lines.forEach(l => { const k = Math.round(l.fs); sizeCount.set(k, (sizeCount.get(k) || 0) + l.text.length); });
+  }
+  let bodyFs = 11, best = 0;
+  sizeCount.forEach((cnt, fs) => { if (cnt > best) { best = cnt; bodyFs = fs; } });
+  const seenText = new Map();
+  perPage.forEach(lines => lines.forEach(l => { const t = l.text.trim(); if (t.length >= 3 && t.length <= 90) seenText.set(t, (seenText.get(t) || 0) + 1); }));
+  const cands = [];
+  perPage.forEach((lines, idx) => {
+    const p = idx + 1; let onPage = 0;
+    lines.forEach(l => {
+      const t = l.text.trim();
+      if (t.length < 2 || t.length > 90 || onPage >= 6) return;
+      if (!/[A-Za-z\u0980-\u09FF]/.test(t)) return;                        // must contain letters, not just numbers/punctuation
+      if ((seenText.get(t) || 0) > Math.max(2, n * 0.25)) return;          // repeats on many pages: a running header/footer, not a heading
+      const big = l.fs > bodyFs * 1.2, boldish = l.bold && l.fs >= bodyFs * 0.98;
+      if (big || boldish) { cands.push({ page: p, text: t }); onPage++; }
+    });
+  });
+  showLoading(false);
+  return cands.slice(0, 200);
+}
+function toolToc() {
+  if (!pdfNeeded()) return;
+  toolTitle.textContent = 'Table of contents (auto-detect)';
+  const list = h('div'), status = h('div', { className: 'tool-hint' });
+  const clearFirst = chk('Clear the current bookmarks first', false);
+  let cands = [];
+  const draw = () => {
+    list.replaceChildren();
+    cands.forEach(c => {
+      const on = h('input', { type: 'checkbox' }); on.checked = true; c.__on = on;
+      const txt = h('input', { type: 'text', value: c.text, maxLength: 120, style: 'flex:1;min-width:120px' }); txt.oninput = () => { c.text = txt.value; };
+      list.append(h('div', { className: 'img-row' }, on, h('span', { textContent: 'p.' + c.page }), txt));
+    });
+  };
+  const scan = h('button', { className: 'btn-primary', textContent: '🔎 Scan for headings' });
+  scan.onclick = guarded(async () => {
+    status.textContent = ''; list.replaceChildren();
+    cands = await detectHeadings();
+    if (!cands.length) { status.textContent = 'No clear headings were found. You can still bookmark pages by hand from the Bookmarks panel (☆).'; return; }
+    status.textContent = cands.length + ' possible heading(s) found. Untick any that are wrong, and fix the text if you like.';
+    draw();
+  });
+  const add = h('button', { className: 'btn-block', textContent: '★ Add the checked items as bookmarks' });
+  add.onclick = () => {
+    const chosen = cands.filter(c => c.__on && c.__on.checked && c.text.trim());
+    if (!chosen.length) { toast('Nothing is checked'); return; }
+    if (clearFirst.input.checked) S.bookmarks = [];
+    chosen.forEach(c => { if (!S.bookmarks.some(b => b.page === c.page && b.label === c.text.trim())) S.bookmarks.push({ page: c.page, label: c.text.trim().slice(0, 80) }); });
+    S.bookmarks.sort((a, b) => a.page - b.page);
+    renderBookmarks(); updateBookmarkUI(); saveDocState();
+    toast(chosen.length + ' bookmark(s) added');
+    closeTools();
+  };
+  toolBody.replaceChildren(backBtn(),
+    h('div', { className: 'tool-hint', textContent: 'Looks at the text size and boldness of the open PDF to guess its headings, and turns them into bookmarks (the ★ list in the side panel). Afterwards, open the Bookmarks panel and press "Save these bookmarks inside the PDF" to turn them into a real, clickable table of contents.' }),
+    clearFirst.row, scan, status, list, add);
+}
+
+/* ---------------- 15. BARCODE / QR CODE (generate + read, fully offline) ---------------- */
+async function makeQrPng(text, px, fg, bg) {
+  await loadLib('qrgen');
+  if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];  // default mode mangles non-Latin text (e.g. Bengali); force proper UTF-8 bytes
+  const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+  const n = qr.getModuleCount(), cell = Math.max(3, Math.round(px / n)), quiet = cell * 4, size = n * cell + quiet * 2;
+  const c = h('canvas'); c.width = size; c.height = size;
+  const cx = c.getContext('2d'); cx.fillStyle = bg || '#ffffff'; cx.fillRect(0, 0, size, size); cx.fillStyle = fg || '#000000';
+  for (let r = 0; r < n; r++) for (let cc = 0; cc < n; cc++) if (qr.isDark(r, cc)) cx.fillRect(quiet + cc * cell, quiet + r * cell, cell, cell);
+  const blob = await new Promise(res => c.toBlob(res, 'image/png')), bytes = new Uint8Array(await blob.arrayBuffer());
+  c.width = c.height = 0;
+  return { bytes, size };
+}
+async function decodeQrFromImageData(id) { await loadLib('jsqr'); return jsQR(id.data, id.width, id.height); }
+function toolQr() {
+  toolTitle.textContent = 'Barcode / QR code';
+  const body = h('div');
+  const render = openTab => {
+    const tabs = h('div', { className: 'sigtabs' }), genPane = h('div'), readPane = h('div');
+    const tGen = h('button', { type: 'button', textContent: 'Generate a QR code' }), tRead = h('button', { type: 'button', textContent: 'Read a QR code' });
+    const show = which => { genPane.hidden = which !== 'gen'; readPane.hidden = which !== 'read'; tGen.classList.toggle('on', which === 'gen'); tRead.classList.toggle('on', which === 'read'); };
+    tGen.onclick = () => show('gen'); tRead.onclick = () => show('read'); tabs.append(tGen, tRead);
+
+    // ---- Generate tab ----
+    const txt = h('textarea', { rows: 3, maxLength: 1200, placeholder: 'Text, a link, Wi-Fi details, contact info… anything', spellcheck: true });
+    const size = h('input', { type: 'number', value: '120', min: '40', max: '400' });
+    const prev = h('div'), place = h('div');
+    const dl = h('button', { className: 'btn-block', textContent: '⬇ Download as a picture (PNG)' });
+    const go = h('button', { className: 'btn-primary', textContent: '🔳 Create the QR code' });
+    let lastPng = null;
+    go.onclick = guarded(async () => {
+      prev.replaceChildren(); place.replaceChildren();
+      if (!txt.value.trim()) { toast('Type something to encode'); return; }
+      showLoading(true, 'Creating…');
+      try {
+        const r = await makeQrPng(txt.value.trim(), Math.max(40, Math.min(1000, +size.value || 120)));
+        lastPng = r.bytes;
+        const img = h('img', { alt: 'QR code' }); img.style.width = '160px'; img.style.height = '160px'; img.style.imageRendering = 'pixelated';
+        img.src = URL.createObjectURL(new Blob([r.bytes], { type: 'image/png' }));
+        prev.replaceChildren(img);
+        if (S.pdf) {
+          const pg2 = h('input', { type: 'number', min: '1', max: String(S.numPages), value: String(S.current) });
+          const corner = h('select', {}, opt('br', 'Bottom right'), opt('bl', 'Bottom left'), opt('tr', 'Top right'), opt('tl', 'Top left'));
+          const addBtn = h('button', { className: 'btn-block', textContent: '📌 Add to a page of the open PDF' });
+          const res2 = h('div');
+          addBtn.onclick = guarded(async () => {
+            await loadLib('pdflib');
+            showLoading(true, 'Adding…');
+            const { doc } = await prepareDoc(), pages = doc.getPages();
+            const n = Math.max(1, Math.min(pages.length, Math.floor(+pg2.value) || 1)), page = pages[n - 1], b = pageBox(page);
+            const img2 = await doc.embedPng(lastPng), m = 24, s = Math.min(b.Vw, b.Vh) * 0.22;
+            const vx = corner.value[1] === 'l' ? m : b.Vw - m - s, vy = corner.value[0] === 'b' ? m : b.Vh - m - s;
+            const [x, y] = visToPage(b, vx, vy);
+            page.drawImage(img2, { x, y, width: s, height: s, rotate: PDFLib.degrees(b.rot) });
+            showLoading(false);
+            res2.replaceChildren(resultBox(await doc.save(), baseName() + '-qr.pdf', 'The QR code was added to page ' + n + '.'));
+          });
+          place.append(frow('Page', pg2), frow('Corner', corner), addBtn, res2);
+        }
+      } catch (e) { console.error(e); toast(e.message || 'Could not create the QR code'); } finally { showLoading(false); }
+    });
+    dl.onclick = () => { if (!lastPng) { toast('Create the QR code first'); return; } saveBlob(new Blob([lastPng], { type: 'image/png' }), 'qrcode.png'); };
+    genPane.replaceChildren(h('div', { className: 'tool-hint', textContent: 'Only QR codes are supported (not 1D barcodes like Code128 or EAN). Works fully offline — nothing is sent anywhere.' }),
+      txt, frow('Size (approx., px)', size), go, prev, dl, place);
+
+    // ---- Read tab ----
+    const fin = h('input', { type: 'file', accept: 'image/*' }); fin.hidden = true;
+    const fbtn = h('button', { className: 'btn-block', textContent: '🖼 Choose a picture of a QR code' }); fbtn.onclick = () => fin.click();
+    const pg = h('input', { type: 'number', min: '1', value: String(S.pdf ? S.current : 1) });
+    const pgBtn = h('button', { className: 'btn-block', textContent: '📄 Read from a page of the open PDF' });
+    const out = h('div');
+    const showResult = r => {
+      out.replaceChildren();
+      if (!r) { out.append(h('div', { className: 'tool-hint', textContent: 'No QR code was found. Try a clearer picture, or a higher-quality render of the page.' })); return; }
+      const box = h('div', { style: 'padding:10px;border:1px solid var(--border);border-radius:8px;word-break:break-all' },
+        h('div', { style: 'font-weight:600;margin-bottom:4px', textContent: 'Decoded text:' }), h('div', { textContent: r.data }));
+      const copy = h('button', { className: 'btn-block', textContent: '📋 Copy' });
+      copy.onclick = async () => { try { await navigator.clipboard.writeText(r.data); toast('Copied'); } catch { toast('Could not copy'); } };
+      out.append(box, copy);
+      if (/^https?:\/\//i.test(r.data.trim())) { const a = h('a', { href: r.data, target: '_blank', rel: 'noopener', className: 'btn-block', textContent: '🔗 Open the link' }); a.style.display = 'block'; a.style.textAlign = 'center'; out.append(a); }
+    };
+    fin.onchange = async () => {
+      const f = fin.files[0]; if (!f) return;
+      showLoading(true, 'Reading picture…');
+      try {
+        const bmp = await createImageBitmap(f), sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * sc), hh = Math.round(bmp.height * sc);
+        const c = h('canvas'); c.width = w; c.height = hh; const cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0, w, hh);
+        const id = cx.getImageData(0, 0, w, hh); c.width = c.height = 0; bmp.close && bmp.close();
+        showResult(await decodeQrFromImageData(id));
+      } catch (e) { toast('Could not read this picture'); } finally { showLoading(false); fin.value = ''; }
+    };
+    pgBtn.onclick = guarded(async () => {
+      if (!pdfNeeded()) return;
+      const n = Math.max(1, Math.min(S.numPages, Math.floor(+pg.value) || 1));
+      showLoading(true, 'Rendering page ' + n + '…');
+      let found = null;
+      try {
+        const page = await S.pdf.getPage(n);
+        for (const scale of [2.5, 4, 1.5]) {
+          const vp = page.getViewport({ scale }), c = h('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+          const cx = c.getContext('2d', { willReadFrequently: true }); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+          await page.render({ canvasContext: cx, viewport: vp }).promise;
+          const id = cx.getImageData(0, 0, c.width, c.height); c.width = c.height = 0;
+          found = await decodeQrFromImageData(id); if (found) break;
+        }
+      } catch (e) {} finally { showLoading(false); }
+      showResult(found);
+    });
+    readPane.replaceChildren(h('div', { className: 'tool-hint', textContent: 'Reads a QR code from a picture you choose, or from a page of the open PDF (tries a few sizes automatically).' }),
+      fbtn, fin, h('hr'), frow('Page number', pg), pgBtn, h('hr'), out);
+
+    show(openTab || 'gen');
+    body.replaceChildren(tabs, genPane, readPane);
+  };
+  render();
+  toolBody.replaceChildren(backBtn(), body);
+}
 
 /* ---------------- TRANSLATE ---------------- */
 const TR_LANGS = [['en', 'English'], ['bn', 'Bengali (বাংলা)'], ['hi', 'Hindi (हिन्दी)'], ['ur', 'Urdu'], ['ar', 'Arabic'], ['fr', 'French'], ['es', 'Spanish'], ['de', 'German'], ['pt', 'Portuguese'], ['it', 'Italian'], ['ru', 'Russian'], ['tr', 'Turkish'], ['id', 'Indonesian'], ['zh', 'Chinese'], ['ja', 'Japanese'], ['ko', 'Korean']];
