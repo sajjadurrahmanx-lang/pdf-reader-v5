@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- SECURITY: only this file's own script (by hash) and the jsDelivr CDN may run code. No inline
      handlers, no eval, no frames, no plugins, no form posts. Nothing is ever uploaded. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-J1n5euNeiNNS/1TOy0Sbb5anrwBm5l97esjEQ5a24GI=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://accounts.google.com/gsi/client 'sha256-/Dqfyx3O+PxTG5O7exl6OMlbAdnrxxulWUrPp0V79Rw=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; manifest-src 'self'; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/ https://www.googleapis.com https://api.mymemory.translated.net blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://accounts.google.com/gsi/">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f8aa99">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1760,7 +1760,7 @@ function backBtn() {
   return b;
 }
 
-const APP_VERSION = 'v82 · 30 Dec 2026';
+const APP_VERSION = 'v83 · 30 Dec 2026';
 function toolHome() {
   releaseImgs();
   toolTitle.textContent = 'Tools & converters';
@@ -4120,9 +4120,9 @@ function toolStraighten() {
       const blob = await new Promise(rs => r.canvas.toBlob(rs, 'image/png')), jpg = await new Promise(rs => r.canvas.toBlob(rs, 'image/jpeg', 0.92));
       const nm = safeFileName(f.name.replace(/\.[^.]+$/, '')) + '-straight';
       const d1 = saveRow(jpg, nm + '.jpg'), d2 = h('div', {}, h('div', { className: 'tool-hint', textContent: 'Or as PNG (sharper, larger):' }), saveRow(blob, nm + '.png'));
-      const d3 = h('button', { className: 'btn-block', textContent: '📄 Make a PDF from it' });
-      d3.onclick = async () => { showLoading(true, 'Making PDF…'); try { await loadLib('pdflib'); const doc = await PDFLib.PDFDocument.create(), im = await doc.embedJpg(new Uint8Array(await jpg.arrayBuffer())), pg = doc.addPage([im.width * 0.75, im.height * 0.75]); pg.drawImage(im, { x: 0, y: 0, width: pg.getWidth(), height: pg.getHeight() }); saveBytes(await doc.save(), nm + '.pdf'); } catch { toast('Could not make the PDF'); } finally { showLoading(false); } };
-      res.append(d1, d2, d3);
+      const d3 = h('button', { className: 'btn-block', textContent: '📄 Make a PDF from it' }), d3out = h('div');
+      d3.onclick = async () => { showLoading(true, 'Making PDF…'); try { await loadLib('pdflib'); const doc = await PDFLib.PDFDocument.create(), im = await doc.embedJpg(new Uint8Array(await jpg.arrayBuffer())), pg = doc.addPage([im.width * 0.75, im.height * 0.75]); pg.drawImage(im, { x: 0, y: 0, width: pg.getWidth(), height: pg.getHeight() }); d3out.replaceChildren(resultBox(await doc.save(), nm + '.pdf')); } catch { toast('Could not make the PDF'); } finally { showLoading(false); } };
+      res.append(d1, d2, d3, d3out);
     } catch (e) { console.error(e); toast('Could not read this picture'); status.textContent = ''; }
     finally { showLoading(false); }
   };
